@@ -133,15 +133,17 @@ public class AllTests
                         _background.ice_twoway().ice_ping();
                     }
                     _background.op();
-                    try
-                    {
-                        Thread.sleep(1);
-                    }
-                    catch(java.lang.InterruptedException ex)
-                    {
-                    }
                 }
                 catch(com.zeroc.Ice.LocalException ex)
+                {
+                }
+
+                // A tight reconnect loop overflows the server's accept queue.
+                try
+                {
+                    Thread.sleep(1);
+                }
+                catch(java.lang.InterruptedException ex)
                 {
                 }
             }
