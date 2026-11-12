@@ -399,20 +399,20 @@ Slice::setDiagnosticHandler(function<void(const Diagnostic&)> handler)
 }
 
 void
-Slice::emitError(string_view file, int line, string_view message)
+Slice::emitError(const SourceSpan& span, string_view message)
 {
     if (diagnosticHandler)
     {
-        diagnosticHandler({Diagnostic::Severity::Error, string{file}, line, string{message}});
+        diagnosticHandler({Diagnostic::Severity::Error, span, string{message}});
         return;
     }
 
-    if (!file.empty())
+    if (!span.filename.empty())
     {
-        consoleErr << file;
-        if (line != -1)
+        consoleErr << span.filename;
+        if (span.firstLine != 0)
         {
-            consoleErr << ':' << line;
+            consoleErr << ':' << span.firstLine;
         }
         consoleErr << ": ";
     }
@@ -420,20 +420,20 @@ Slice::emitError(string_view file, int line, string_view message)
 }
 
 void
-Slice::emitWarning(string_view file, int line, string_view message)
+Slice::emitWarning(const SourceSpan& span, string_view message)
 {
     if (diagnosticHandler)
     {
-        diagnosticHandler({Diagnostic::Severity::Warning, string{file}, line, string{message}});
+        diagnosticHandler({Diagnostic::Severity::Warning, span, string{message}});
         return;
     }
 
-    if (!file.empty())
+    if (!span.filename.empty())
     {
-        consoleErr << file;
-        if (line != -1)
+        consoleErr << span.filename;
+        if (span.firstLine != 0)
         {
-            consoleErr << ':' << line;
+            consoleErr << ':' << span.firstLine;
         }
         consoleErr << ": ";
     }
@@ -481,7 +481,7 @@ Slice::emitRaw(const char* message)
         {
             rest.remove_prefix(errorPrefix.size());
         }
-        diagnosticHandler({severity, string{text.substr(0, colon)}, line, string{rest}});
+        diagnosticHandler({severity, SourceSpan{string{text.substr(0, colon)}, line, 0, line, 0}, string{rest}});
         return;
     }
 }

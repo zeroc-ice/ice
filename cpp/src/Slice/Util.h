@@ -32,11 +32,10 @@ namespace Slice
 
         Severity severity;
 
-        /// The file the diagnostic is about, or empty when it isn't about a file.
-        std::string file;
-
-        /// The line the diagnostic is about, counted from 1, or -1 when it isn't about a line.
-        int line;
+        /// The text the diagnostic is about. Its filename is empty when the diagnostic isn't about a file, and its
+        /// lines are 0 when it isn't about a line. A preprocessor diagnostic has a line but no columns: its span is
+        /// empty, at the start of that line.
+        SourceSpan span;
 
         std::string message;
     };
@@ -45,8 +44,8 @@ namespace Slice
     /// handler applies to the whole process, and a null handler restores standard error.
     void setDiagnosticHandler(std::function<void(const Diagnostic&)> handler);
 
-    void emitError(std::string_view file, int line, std::string_view message);
-    void emitWarning(std::string_view file, int line, std::string_view message);
+    void emitError(const SourceSpan& span, std::string_view message);
+    void emitWarning(const SourceSpan& span, std::string_view message);
 
     /// Emits a line of mcpp's error output: a '<file>:<line>: error: <text>' or '<file>:<line>: warning: <text>'
     /// diagnostic, or a line of context such as the offending source line. A diagnostic handler receives only the

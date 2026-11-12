@@ -4669,7 +4669,7 @@ Slice::Unit::setSeenDefinition()
 void
 Slice::Unit::error(const SourceSpan& span, string_view message)
 {
-    emitError(span.filename, span.firstLine, message);
+    emitError(span, message);
     _errors++;
 }
 
@@ -4682,7 +4682,7 @@ Slice::Unit::warning(const SourceSpan& span, WarningCategory category, string_vi
     // Determine whether the warning should be ignored by checking for any 'suppress-warning' metadata in this context.
     if (!dc->isSuppressed(category))
     {
-        emitWarning(span.filename, span.firstLine, message);
+        emitWarning(span, message);
     }
 }
 

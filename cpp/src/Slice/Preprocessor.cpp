@@ -118,7 +118,9 @@ Slice::Preprocessor::~Preprocessor()
         _cppHandle = nullptr;
         if (status != 0)
         {
-            emitWarning(_fileName, -1, "failed to close preprocessor file: " + IceInternal::lastErrorToString());
+            emitWarning(
+                SourceSpan{_fileName},
+                "failed to close preprocessor file: " + IceInternal::lastErrorToString());
         }
     }
 }
