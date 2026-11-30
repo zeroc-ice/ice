@@ -86,7 +86,6 @@ override_dh_auto_install-indep:
 override_dh_auto_clean-arch:
 	$(MAKE) $(MAKEOPTS) OPTIMIZE=$(OPTIMIZE) LANGUAGES="cpp" CONFIGS="shared static" distclean
 ifeq (,$(filter nopython,$(DEB_BUILD_PROFILES)))
-	$(MAKE) $(MAKEOPTS) OPTIMIZE=$(OPTIMIZE) PYTHON=python3 LANGUAGES="python" distclean
 	for v in $(PY3_VERSIONS); do \
 	  rm -rf python-$${v}; \
 	done

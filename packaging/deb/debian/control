@@ -5,7 +5,6 @@ Maintainer: José Gutiérrez de la Concha <jose@zeroc.com>
 Uploaders: Ondřej Surý <ondrej@debian.org>
 Build-Depends: debhelper,
                debhelper-compat (= 13),
-               dh-exec,
                dh-php (>= 0.20),
                dh-python,
                dh-sequence-installsysusers,
