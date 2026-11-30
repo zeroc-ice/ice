@@ -5,3 +5,4 @@ StructMembers.ice:46: ';' missing after definition
 StructMembers.ice:51: missing name
 StructMembers.ice:56: missing name
 StructMembers.ice:56: ';' missing after definition
+StructMembers.ice:62: initializer of type 'string' is incompatible with the type 'int' of data member 'x'

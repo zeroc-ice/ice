@@ -138,7 +138,7 @@ namespace
 
 %}
 
-// Directs Bison to generate a re-entrant parser.
+// Directs Bison to generate a fully re-entrant parser.
 %define api.pure full
 // Specifies what type to back the tokens with (their semantic values).
 %define api.value.type {Slice::GrammarBasePtr}

@@ -96,9 +96,11 @@ module Test
     /// But whitespace around the identifier is fine: {@link CommentDummy }
     exception UnterminatedLink {}
 
-    /// Test that warnings are reported on the line of the definition's name, not on the line of its opening brace.
+    //
+    // Test that warnings are reported on the line of the definition's name, not on the line of its opening brace.
+    //
     /// @param foo Not real.
-    struct BraceOnNextLine
+    struct StructBraceOnNextLine
     {
         int x;
     }
