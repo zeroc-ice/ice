@@ -53,7 +53,7 @@ MAKEOPTS = V=1 prefix=/usr DESTDIR=$(DESTDIR)
 override_dh_auto_build-arch:
 	$(MAKE) $(MAKEOPTS) OPTIMIZE=$(OPTIMIZE) LANGUAGES="cpp" CONFIGS="shared static" srcs
 ifeq (,$(filter nopython,$(DEB_BUILD_PROFILES)))
-	for v in $(PY3_VERSIONS); do \
+	set -e; for v in $(PY3_VERSIONS); do \
 	  cp -a python python-$${v}; \
 	  $(MAKE) $(MAKEOPTS) OPTIMIZE=$(OPTIMIZE) PYTHON=python$${v} -C python-$${v} srcs; \
 	done
@@ -72,7 +72,7 @@ override_dh_auto_build-indep:
 override_dh_auto_install-arch:
 	$(MAKE) $(MAKEOPTS) OPTIMIZE=$(OPTIMIZE) LANGUAGES="cpp" CONFIGS="shared static" install
 ifeq (,$(filter nopython,$(DEB_BUILD_PROFILES)))
-	for v in $(PY3_VERSIONS); do \
+	set -e; for v in $(PY3_VERSIONS); do \
 	  $(MAKE) $(MAKEOPTS) OPTIMIZE=$(OPTIMIZE) PYTHON=python$${v} -C python-$${v} install; \
 	done
 endif
