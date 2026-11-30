@@ -11,106 +11,117 @@ particular aspect of Ice.
 - [Changes in Ice 3.7.12](#changes-in-ice-3712)
   - [General Changes](#general-changes)
   - [C++ Changes](#c-changes)
-  - [Swift Changes](#swift-changes)
-  - [Ice Service Changes](#ice-service-changes)
-    - [IceGrid and Glacier2](#icegrid-and-glacier2)
-- [Changes in Ice 3.7.11](#changes-in-ice-3711)
-  - [General Changes](#general-changes-1)
-  - [C++ Changes](#c-changes-1)
-  - [C# Changes](#c-changes-2)
+  - [C# Changes](#c-changes-1)
   - [Java Changes](#java-changes)
   - [JavaScript Changes](#javascript-changes)
   - [MATLAB Changes](#matlab-changes)
+  - [PHP Changes](#php-changes)
   - [Python Changes](#python-changes)
   - [Ruby Changes](#ruby-changes)
+  - [Swift Changes](#swift-changes)
+  - [Ice Service Changes](#ice-service-changes)
+    - [IceGrid and Glacier2](#icegrid-and-glacier2)
+    - [Glacier2](#glacier2)
+    - [IceGrid](#icegrid)
+    - [IceStorm](#icestorm)
+  - [Packaging Changes](#packaging-changes)
+- [Changes in Ice 3.7.11](#changes-in-ice-3711)
+  - [General Changes](#general-changes-1)
+  - [C++ Changes](#c-changes-2)
+  - [C# Changes](#c-changes-3)
+  - [Java Changes](#java-changes-1)
+  - [JavaScript Changes](#javascript-changes-1)
+  - [MATLAB Changes](#matlab-changes-1)
+  - [Python Changes](#python-changes-1)
+  - [Ruby Changes](#ruby-changes-1)
   - [Swift Changes](#swift-changes-1)
   - [IceSSL Changes](#icessl-changes)
   - [IceStorm Changes](#icestorm-changes)
 - [Changes in Ice 3.7.10](#changes-in-ice-3710)
-  - [C++ Changes](#c-changes-3)
-  - [C# Changes](#c-changes-4)
-  - [Java Changes](#java-changes-1)
-  - [Python Changes](#python-changes-1)
-- [Changes in Ice 3.7.9](#changes-in-ice-379)
-  - [C++ Changes](#c-changes-5)
-  - [C# Changes](#c-changes-6)
+  - [C++ Changes](#c-changes-4)
+  - [C# Changes](#c-changes-5)
   - [Java Changes](#java-changes-2)
-  - [PHP Changes](#php-changes)
   - [Python Changes](#python-changes-2)
-  - [Ruby Changes](#ruby-changes-1)
-  - [Swift Changes](#swift-changes-2)
-- [Changes in Ice 3.7.8](#changes-in-ice-378)
-  - [C++ Changes](#c-changes-7)
-  - [JavaScript Changes](#javascript-changes-1)
-  - [MATLAB Changes](#matlab-changes-1)
+- [Changes in Ice 3.7.9](#changes-in-ice-379)
+  - [C++ Changes](#c-changes-6)
+  - [C# Changes](#c-changes-7)
+  - [Java Changes](#java-changes-3)
   - [PHP Changes](#php-changes-1)
   - [Python Changes](#python-changes-3)
-- [Changes in Ice 3.7.7](#changes-in-ice-377)
+  - [Ruby Changes](#ruby-changes-2)
+  - [Swift Changes](#swift-changes-2)
+- [Changes in Ice 3.7.8](#changes-in-ice-378)
   - [C++ Changes](#c-changes-8)
-  - [Java Changes](#java-changes-3)
-- [Changes in Ice 3.7.6](#changes-in-ice-376)
-  - [General Changes](#general-changes-2)
+  - [JavaScript Changes](#javascript-changes-2)
+  - [MATLAB Changes](#matlab-changes-2)
+  - [PHP Changes](#php-changes-2)
+  - [Python Changes](#python-changes-4)
+- [Changes in Ice 3.7.7](#changes-in-ice-377)
   - [C++ Changes](#c-changes-9)
   - [Java Changes](#java-changes-4)
-  - [JavaScript Changes](#javascript-changes-2)
+- [Changes in Ice 3.7.6](#changes-in-ice-376)
+  - [General Changes](#general-changes-2)
+  - [C++ Changes](#c-changes-10)
+  - [Java Changes](#java-changes-5)
+  - [JavaScript Changes](#javascript-changes-3)
   - [Swift Changes](#swift-changes-3)
 - [Changes in Ice 3.7.5](#changes-in-ice-375)
   - [General Changes](#general-changes-3)
-  - [C++ Changes](#c-changes-10)
-  - [C# Changes](#c-changes-11)
-  - [JavaScript Changes](#javascript-changes-3)
-  - [PHP Changes](#php-changes-2)
-  - [Python Changes](#python-changes-4)
-  - [Ruby Changes](#ruby-changes-2)
+  - [C++ Changes](#c-changes-11)
+  - [C# Changes](#c-changes-12)
+  - [JavaScript Changes](#javascript-changes-4)
+  - [PHP Changes](#php-changes-3)
+  - [Python Changes](#python-changes-5)
+  - [Ruby Changes](#ruby-changes-3)
   - [Swift Changes](#swift-changes-4)
 - [Changes in Ice 3.7.4](#changes-in-ice-374)
   - [General Changes](#general-changes-4)
-  - [C++ Changes](#c-changes-12)
-  - [C# Changes](#c-changes-13)
-  - [JavaScript Changes](#javascript-changes-4)
-  - [MATLAB Changes](#matlab-changes-2)
-  - [Python Changes](#python-changes-5)
-  - [Ruby Changes](#ruby-changes-3)
-  - [Swift Changes](#swift-changes-5)
-- [Changes in Ice 3.7.3](#changes-in-ice-373)
-  - [General Changes](#general-changes-5)
-  - [C++ Changes](#c-changes-14)
-  - [C# Changes](#c-changes-15)
-  - [Java Changes](#java-changes-5)
+  - [C++ Changes](#c-changes-13)
+  - [C# Changes](#c-changes-14)
   - [JavaScript Changes](#javascript-changes-5)
   - [MATLAB Changes](#matlab-changes-3)
   - [Python Changes](#python-changes-6)
-- [Changes in Ice 3.7.2](#changes-in-ice-372)
-  - [General Changes](#general-changes-6)
-  - [C++ Changes](#c-changes-16)
-  - [C# Changes](#c-changes-17)
+  - [Ruby Changes](#ruby-changes-4)
+  - [Swift Changes](#swift-changes-5)
+- [Changes in Ice 3.7.3](#changes-in-ice-373)
+  - [General Changes](#general-changes-5)
+  - [C++ Changes](#c-changes-15)
+  - [C# Changes](#c-changes-16)
   - [Java Changes](#java-changes-6)
   - [JavaScript Changes](#javascript-changes-6)
   - [MATLAB Changes](#matlab-changes-4)
-  - [Objective-C Changes](#objective-c-changes)
-  - [PHP Changes](#php-changes-3)
   - [Python Changes](#python-changes-7)
-- [Changes in Ice 3.7.1](#changes-in-ice-371)
-  - [General Changes](#general-changes-7)
-  - [C++ Changes](#c-changes-18)
-  - [C# Changes](#c-changes-19)
+- [Changes in Ice 3.7.2](#changes-in-ice-372)
+  - [General Changes](#general-changes-6)
+  - [C++ Changes](#c-changes-17)
+  - [C# Changes](#c-changes-18)
   - [Java Changes](#java-changes-7)
   - [JavaScript Changes](#javascript-changes-7)
   - [MATLAB Changes](#matlab-changes-5)
-  - [Objective-C Changes](#objective-c-changes-1)
+  - [Objective-C Changes](#objective-c-changes)
   - [PHP Changes](#php-changes-4)
   - [Python Changes](#python-changes-8)
-  - [Ruby Changes](#ruby-changes-4)
-- [Changes in Ice 3.7.0](#changes-in-ice-370)
-  - [General Changes](#general-changes-8)
-  - [C++ Changes](#c-changes-20)
-  - [C# Changes](#c-changes-21)
+- [Changes in Ice 3.7.1](#changes-in-ice-371)
+  - [General Changes](#general-changes-7)
+  - [C++ Changes](#c-changes-19)
+  - [C# Changes](#c-changes-20)
   - [Java Changes](#java-changes-8)
   - [JavaScript Changes](#javascript-changes-8)
-  - [Objective-C Changes](#objective-c-changes-2)
+  - [MATLAB Changes](#matlab-changes-6)
+  - [Objective-C Changes](#objective-c-changes-1)
   - [PHP Changes](#php-changes-5)
   - [Python Changes](#python-changes-9)
   - [Ruby Changes](#ruby-changes-5)
+- [Changes in Ice 3.7.0](#changes-in-ice-370)
+  - [General Changes](#general-changes-8)
+  - [C++ Changes](#c-changes-21)
+  - [C# Changes](#c-changes-22)
+  - [Java Changes](#java-changes-9)
+  - [JavaScript Changes](#javascript-changes-9)
+  - [Objective-C Changes](#objective-c-changes-2)
+  - [PHP Changes](#php-changes-6)
+  - [Python Changes](#python-changes-10)
+  - [Ruby Changes](#ruby-changes-6)
 
 # Changes in Ice 3.7.12
 
@@ -120,6 +131,11 @@ These are the changes since Ice 3.7.11.
 
 - Fixed the WebSocket transport to enforce the RFC 6455 limits on control frames.
 
+- Fixed a WebSocket bug where an Ice server echoed a received ping's payload in the pong without unmasking it, so a
+  non-Ice WebSocket peer that sends payload-bearing pings and validates the echoed pong (e.g. an L7 load balancer or
+  gateway health check) could drop the connection (RFC 6455 §5.5.3). The common cases — browser/JS clients and empty
+  keepalive pings — were unaffected.
+
 - Hardened the unmarshaling code to detect and reject invalid data sent by a peer:
   - Fixed an unbounded memory allocation when unmarshaling a proxy with a large endpoint count.
   - Fixed an integer overflow in the sequence-size validation performed while unmarshaling.
@@ -128,6 +144,25 @@ These are the changes since Ice 3.7.11.
   - Fixed the unmarshaling of a batch request message to reject a request count larger than the remaining message
     data could hold.
   - Fixed the unmarshaling of IP endpoints to reject a port value outside the 0..65535 range.
+
+- Fixed a data race in batch request queuing that could corrupt batch-message framing (or crash) when one thread flushed
+  batch requests on a connection, proxy, or communicator while another thread was making batch invocations on the same
+  batch queue. This race could only occur in the multi-threaded mappings: C++, C#, Java, Objective-C, and Python
+  (Objective-C and Python use the C++ runtime).
+
+- Fixed `Communicator::flushBatchRequests` in C++, in the language mappings built on the C++ runtime, and in C#. When a
+  connection was closed while the communicator was flushing its batch requests, the call could fail with an internal,
+  non-Ice exception, and the batch requests queued on the remaining connections were not flushed. The closed connection
+  is now skipped and the remaining connections are flushed.
+
+- Fixed the handling of an invalid response from an HTTP proxy (configured with `Ice.HTTPProxyHost`). Connection
+  establishment now fails promptly with a `ProtocolException`, instead of hanging until the connection times out.
+
+- Fixed the TrustManager in C# and Java to properly handle the rare situation where Ice's RFC 2253 parser cannot parse a
+  certificate's subject DN string produced by the platform's SSL stack. Previously, a parse failure could bypass
+  `IceSSL.TrustOnly` reject rules.
+
+- The Windows binary distributions now include bzip2 1.0.8 and Expat 2.11.0.
 
 ## C++ Changes
 
@@ -140,6 +175,134 @@ These are the changes since Ice 3.7.11.
 
 - Updated the OpenSSL SSL engine to reject peer-initiated TLS renegotiation. This applies to all SSL-based transports
   (`ssl`, `wss`, `bts`).
+
+- On Windows, the Ice runtime now calls `abort` when its I/O completion port fails with an internal error. Such an
+  error indicates a fatal condition, such as an application bug or a malfunctioning system. There is no clean way to
+  recover from it, and keeping a malfunctioning system running is of no help; aborting the application allows the
+  replica management system to take over in a replicated setup.
+
+- Fixed `Connection::setCloseCallback` and `Connection::setHeartbeatCallback`. Setting or clearing a callback destroyed
+  the callback it replaced while holding the connection's lock, so a callback whose destructor called back into the
+  connection could abort the process. This affected the language mappings that attach a finalizer to the callback, such
+  as Ice for Python.
+
+- Fixed a bug in the iOS (CFStream) transport where a connection could intermittently stall.
+
+- Fixed a socket leak in the IceBT transport: when an outgoing Bluetooth connection completed after the connection
+  attempt was aborted, for example after a connect timeout, the socket of the new connection was never closed.
+
+- IceSSL with OpenSSL on Windows (`icesslopenssl`) is now built with OpenSSL 3.5 instead of OpenSSL 1.1.1. An
+  application that loads this plug-in must now deploy the OpenSSL 3.5 DLLs.
+
+## C# Changes
+
+- Fixed a hang in IceLocatorDiscovery where a request could fail to complete when a failed locator invocation was
+  retried and locator rediscovery returned the same locator proxy.
+
+- Fixed `iceboxnet` rejecting valid per-service command-line options (`--<service>.*`) with "unknown option" and failing
+  to start.
+
+- Fixed a leak in asynchronous proxy invocations that supply a cancellation token: each invocation remained registered
+  with this token after completing, so a long-lived token retained the memory of all its completed invocations.
+
+## Java Changes
+
+- Fixed a bug in `slice2java` that emitted broken code for dictionaries using `java:type:<instance-type>:<formal-type>`
+  metadata to specify a formal type. This bug affected dictionaries used in classes or exceptions, or as the return type
+  of operations with `["marshaled-result"]` (Java mapping) or `["amd"]` (Java Compat mapping).
+
+- Fixed a bug in IceLocatorDiscovery where a request could fail to complete (worst case, overflow the stack) when a
+  failed locator invocation was retried and locator rediscovery returned the same locator proxy.
+
+- Fixed a race condition in `ObjectAdapter`: when `destroy` raced with another `destroy` or with `deactivate` on the
+  same object adapter, the destroyed adapter could be marked as merely deactivated, and a subsequent `destroy` call
+  would then fail with a `NullPointerException`.
+
+## JavaScript Changes
+
+- Fixed the `InputStream` constructor's handling of buffer arguments. A `Uint8Array` view that does not span its
+  entire underlying buffer was read from the wrong byte range.
+
+- Fixed a bug where a batch auto-flush that could not be delivered terminated the process in Node.js with an
+  unhandled promise rejection. The auto-flush failure is now discarded, as in the other language mappings.
+
+- Fixed a bug where an invocation made with an invocation timeout released its memory, including the marshaled
+  request and reply, only when the timeout elapsed instead of when the invocation completed.
+
+- Fixed `Connection.flushBatchRequests` on a closed connection: the returned promise is now rejected with the exception
+  that closed the connection, such as `ConnectionManuallyClosedException`, instead of an internal Ice exception.
+
+## MATLAB Changes
+
+- Fixed the `ice_getConnectionAsync` proxy method: retrieving the result of the returned future always failed, even when
+  the connection was successfully established.
+
+- Fixed the unmarshaling of unknown optional values with tags greater than or equal to 30: such a value desynchronized
+  the input stream, causing a spurious `MarshalException`.
+
+- Fixed `Ice.Future.wait('sent')`, which could block indefinitely or time out even after the request had been sent. The
+  wait now completes as soon as the invocation reaches or passes the requested state.
+
+- Fixed a memory leak that occurred each time a proxy was marshaled, unmarshaled, or had its encoding version set with
+  `ice_encodingVersion`. Each of these operations leaked a small amount of memory that accumulated over the lifetime of
+  a MATLAB session.
+
+- Fixed `Communicator.getImplicitContext`, which crashed the MATLAB process under the default configuration
+  (`Ice.ImplicitContext=None`). It now returns an empty array, as documented, when no implicit context is configured.
+
+- Fixed a memory leak in `Communicator.proxyToProperty`, `ImplicitContext.getContext`, `ObjectPrx.ice_getContext`,
+  `Properties.getPropertiesForPrefix`, and `Connection.getInfo` on a WebSocket connection. Each call leaked memory
+  proportional to the size of the `containers.Map` it returned.
+
+- Fixed the code generated by `slice2matlab` for an optional return value or out parameter whose type is a proxy. When
+  the server did not set this value, the call failed with a MATLAB error instead of returning `Ice.Unset`. Regenerate
+  your code with `slice2matlab` to get this fix.
+
+## PHP Changes
+
+- Fixed invoking an operation that combines a non-optional return value with an optional out parameter, such as:
+
+  ```slice
+  string getName(out optional(0) int id);
+  ```
+
+  The invocation could fail with `Ice\UnknownException` after receiving a valid reply.
+
+- Fixed a crash when unmarshaling a non-empty dictionary whose value type is a class (for example
+  `dictionary<string, SomeClass>`) contained in a class or exception marshaled with the sliced format. With the 1.0
+  encoding, the crash occurred for any such dictionary.
+
+- Fixed a bug where a non-empty optional `sequence<string>` was marshaled incorrectly.
+
+- Added support for PHP 8.6.
+
+## Python Changes
+
+- Fixed `Connection.setCloseCallback` and `Connection.setHeartbeatCallback` to accept any callable. They previously
+  rejected everything except plain functions and lambdas, so passing a bound method, a `functools.partial`, a callable
+  instance or a builtin function raised `ValueError`.
+
+- Fixed `ice_getConnection` on a proxy to release the global interpreter lock while it establishes the connection.
+  It previously stalled every other Python thread for the duration of the connection establishment, up to the connect
+  timeout when the peer was slow or unreachable.
+
+- Fixed a Python interpreter crash that could occur after the destruction of a communicator configured with a custom
+  logger, thread hook, thread start/stop callbacks, or a batch request interceptor.
+
+- Fixed interpreter crashes in `ObjectAdapter.getCommunicator` and `ObjectPrx.ice_getCommunicator` when called
+  after the communicator was destroyed. These methods now raise `CommunicatorDestroyedException` in this situation;
+  previously, `ice_getCommunicator` could also return `None`.
+
+## Ruby Changes
+
+- Fixed a crash in `Communicator#getImplicitContext`: with the default `Ice.ImplicitContext=None` configuration, this
+  method returned a broken `ImplicitContext` object whose methods crashed the Ruby interpreter. It now returns `nil`
+  when the communicator has no implicit context.
+
+- Fixed `Ice::createProperties` to accept `nil` as the defaults argument (equivalent to omitting it). Passing `nil`
+  previously crashed the interpreter.
+
+- Fixed the marshaling of an empty `sequence<byte>` supplied as a string, which corrupted the rest of the message.
 
 ## Swift Changes
 
@@ -161,6 +324,71 @@ These are the changes since Ice 3.7.11.
   - Fixed Glacier2CryptPermissionsVerifier to reject password files with malformed entries. Each line must contain
     exactly two whitespace-separated tokens (user id and password hash); lines with extra fields were previously parsed
     incorrectly without raising an error.
+
+### Glacier2
+
+- Fixed the Glacier2 address filters, `Glacier2.Filter.Address.Accept` and `Glacier2.Filter.Address.Reject`: a rule that
+  did not end with a wildcard matched hosts that it does not describe. A rule without any wildcard, such as
+  `api.example.com`, matched every host name ending with it, such as `notapi.example.com`, and a rule ending with a
+  numeric range, such as `192.168.[0-255]`, matched every host name starting with it. An address rule now matches the
+  host name in full. Review your address filters if a rule relied on the previous behavior: prepend `*` to restore a
+  suffix match (`*api.example.com` matches `notapi.example.com` again), and append `*` to restore a prefix match
+  (`192.168.[0-255]*` matches `192.168.5.5` again).
+
+- Additional fixes and improvements to the address filters:
+  - Host names now match regardless of case, like DNS names.
+  - The filters now ignore the trailing dot of a fully-qualified DNS name, in the endpoint host and in the Accept and
+    Reject rules alike: a rule written for `backend.example.com` matches the host `backend.example.com.`, and vice
+    versa.
+  - When address filters are configured, the router now rejects a proxy when any of its endpoints has a host that writes
+    an IPv4 address in a non-canonical form: for example, `0x7f000001`, `2130706433`, and `127.1` are all non-canonical
+    forms of `127.0.0.1`. Previously, such a host matched neither the Accept nor the Reject rules written for the usual
+    dotted-quad form.
+  - The `Glacier2.Filter.Address.Reject` filter now filters multi-endpoint proxies correctly.
+  - A rule that contains a numeric range preceded by a wildcard, such as `*.[0-255]`, no longer sends the router into an
+    infinite loop while checking a proxy.
+  - A rule with an inverted numeric range (such as `[5-1]`) or with a stray `[` inside a group was accepted and then
+    silently did not match the hosts it appears to describe. The router now rejects such a rule at startup.
+
+- The Glacier2 Crypt permissions verifier now supports bcrypt password hashes (`$2a$`, `$2b$`, `$2y$`) on Linux.
+
+### IceGrid
+
+- Deploying an application whose descriptor contains a self-referential or cyclic variable definition now fails with a
+  deployment error. Previously, such a descriptor crashed the IceGrid registry.
+
+- Fixed a registry-wide stall in IceGrid. Previously, when a client that allocated a server with the `session`
+  allocation mode suddenly disconnected, the registry could temporarily stop accepting all new sessions.
+
+- Fixed a potential crash at startup in an IceGrid slave registry. A master registry registering with a slave while the
+  slave was still initializing could crash the slave.
+
+### IceStorm
+
+- Fixed a hang that could prevent IceStorm from shutting down cleanly after a topic received messages whose
+  cost prevented their propagation on one of its links.
+
+- Fixed a bug where a batch subscriber subscribed with a `retryCount` QoS stopped receiving events after a failed
+  delivery. IceStorm could then also hang on shutdown.
+
+- Fixed a hang that could prevent IceStorm from shutting down cleanly when a subscriber still had requests outstanding
+  to an unreachable endpoint.
+
+- Fixed a race in IceStorm where destroying a topic concurrently with a subscribe or link to the same topic could leave
+  an orphaned record in the database, causing the destroyed topic to reappear the next time IceStorm was restarted.
+
+- Fixed the `icestormadmin` `replica` command when run against a non-replicated IceStorm instance. After reporting
+  that the instance is not replicated, the command no longer reports a spurious `NullHandleException` error.
+
+- Fixed `icestormdb --import`: after restoring a backup with this command, the IceStorm service could fail to find some
+  subscriber and topic records. Backups produced by `icestormdb --export` are not affected: you can restore an existing
+  backup with the fixed `icestormdb --import` to produce a correct database.
+
+## Packaging Changes
+
+- Fixed the LMDB command line tools installed by the Windows installer (`mdb_copy`, `mdb_dump`, `mdb_load` and
+  `mdb_stat`), which failed to start unless MSYS2 was installed because they required `msys-2.0.dll`. The installer now
+  ships the LMDB 0.9.36 tools, which only depend on system DLLs.
 
 # Changes in Ice 3.7.11
 
