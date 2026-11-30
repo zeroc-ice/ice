@@ -52,7 +52,7 @@ jobs:
             --name icegridgui-jar `
             --dir java/lib
 
-          nuget install zeroc.lmdb-tools  -OutputDirectory cpp/msbuild/packages
+          nuget install ZeroC.LMDB.Tools -Version 0.9.36 -OutputDirectory cpp/msbuild/packages
 
       - name: Install Advanced Installer
         run: |
