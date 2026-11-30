@@ -1,1 +1,0 @@
-- The Windows binary distributions now include bzip2 1.0.8 and Expat 2.11.0.
