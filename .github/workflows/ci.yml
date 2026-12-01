@@ -108,6 +108,8 @@ jobs:
 
       - name: Setup Python
         uses: ./.github/actions/setup-python
+        with:
+          python-version: "3.15"
 
       - name: Setup PHP
         uses: ./.github/actions/setup-php
