@@ -69,13 +69,13 @@ This builds Ice for Python for the default platform and configuration (i.e., `x6
 
 By default, the Windows build uses the Python installation located at:
 
-* `C:\Program Files\Python314` for `x64` builds
-* `C:\Program Files (x86)\Python314-32` for `Win32` builds
+* `C:\Program Files\Python315` for `x64` builds
+* `C:\Program Files (x86)\Python315-32` for `Win32` builds
 
 If your Python installation is in a different location, set the `PythonHome` MSBuild property:
 
 ```shell
-MSBuild msbuild\ice.proj /p:PythonHome=C:\Python314
+MSBuild msbuild\ice.proj /p:PythonHome=C:\Python315
 ```
 
 You can select a different platform and configuration by setting the MSBuild `Platform` and `Configuration` properties. For example, to build for `Win32` in debug mode:
