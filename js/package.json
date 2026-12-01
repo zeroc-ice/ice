@@ -29,7 +29,7 @@
     "hogan.js": "^3.0.2",
     "plugin-error": "^2.0.1",
     "pump": "^3.0.3",
-    "rollup": "^4.55.1",
+    "rollup": "^4.69.2",
     "source-map": "^0.7.6",
     "through2": "^4.0.2",
     "typescript": "^5.9.3",
