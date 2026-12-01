@@ -76,6 +76,7 @@ declare -A CODENAMES=(
     ["debian13"]="trixie"
     ["ubuntu22.04"]="jammy"
     ["ubuntu24.04"]="noble"
+    ["ubuntu26.04"]="resolute"
 )
 
 CODENAME="${CODENAMES[$DISTRIBUTION]}"

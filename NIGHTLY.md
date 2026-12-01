@@ -318,6 +318,14 @@ To enable the nightly repository for your distribution run:
   rm ice-repo-3.7-nightly.deb
   ```
 
+- Ubuntu 26.04
+
+  ```shell
+  wget "https://download.zeroc.com/ice/nightly/3.7/ubuntu26.04/ice-repo-3.7-nightly_1.0.0_all.deb" -O ice-repo-3.7-nightly.deb
+  sudo dpkg -i ice-repo-3.7-nightly.deb
+  rm ice-repo-3.7-nightly.deb
+  ```
+
 - Ubuntu 24.04
 
   ```shell
