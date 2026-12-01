@@ -212,7 +212,8 @@ function bundle(args) {
 
                 var sourceMap = new sourcemap.SourceMapGenerator(
                     {
-                        file: path.basename(args.target)
+                        file: path.basename(args.target),
+                        sourceRoot: "/src"
                     });
                 var lineOffset = 0;
 

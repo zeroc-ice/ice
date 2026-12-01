@@ -19,7 +19,6 @@ import path from "path";
 import paths from "vinyl-paths";
 import pump from "pump";
 import * as rollup from "rollup";
-import sourcemaps from "gulp-sourcemaps";
 import terser from "gulp-terser";
 import tsc from "gulp-typescript";
 import rename from "gulp-rename";
@@ -166,15 +165,13 @@ for(const lib of libs)
               cb =>
               {
                   pump([gulp.src(libSources(lib, sources)),
-                        sourcemaps.init(),
                         bundle(
                             {
                                 srcDir: srcDir(lib),
                                 modules: sources.modules,
                                 target: libFile(lib)
                             }),
-                        sourcemaps.write("../lib", {sourceRoot: "/src", addComment: false}),
-                        gulp.dest("lib"),
+                        gulp.dest("lib", {sourcemaps: "."}),
                         gzip(),
                         gulp.dest("lib")], cb);
               });
@@ -182,13 +179,11 @@ for(const lib of libs)
     gulp.task(minLibTask(lib),
               cb =>
               {
-                  pump([gulp.src(libFile(lib)),
+                  pump([gulp.src(libFile(lib), {sourcemaps: true}),
                         newer(libFileMin(lib)),
-                        sourcemaps.init({loadMaps: false}),
                         terser(),
                         extreplace(".min.js"),
-                        sourcemaps.write(".", {includeContent: false, addComment: false}),
-                        gulp.dest(path.join(root, "lib")),
+                        gulp.dest(path.join(root, "lib"), {sourcemaps: "."}),
                         gzip(),
                         gulp.dest(path.join(root, "lib"))], cb);
               });
