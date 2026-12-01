@@ -246,6 +246,31 @@ jobs:
             python_version: "3.13"
             python_tests: true
 
+          # Python 3.14 testing
+          - os: windows-2025
+            config: "Python314"
+            working_directory: "python"
+            build_flags: "/p:Platform=x64"
+            msbuild_project: "msbuild/ice.proj"
+            build_cpp_and_python: true
+            python_version: "3.14"
+            python_tests: true
+
+          - os: macos-26
+            config: "Python314"
+            working_directory: "python"
+            build_cpp_and_python: true
+            python_version: "3.14"
+            python_tests: true
+
+          - os: ubuntu-24.04
+            config: "Python314"
+            working_directory: "python"
+            build_cpp_and_python: true
+            skip_lto: true
+            python_version: "3.14"
+            python_tests: true
+
           # C++ IceBT over a pair of virtual Bluetooth controllers. arm64 only: the runners' 6.x azure
           # kernels ship the Bluetooth modules for arm64 but not for amd64 (7.0 kernels ship them for both).
           #
@@ -303,7 +328,7 @@ jobs:
       - name: Setup Python
         uses: ./.github/actions/setup-python
         with:
-          python-version: ${{ matrix.python_version || '3.14' }}
+          python-version: ${{ matrix.python_version || '3.15' }}
 
       - name: Setup .NET
         if: ${{ !startsWith(matrix.config, 'android') }}

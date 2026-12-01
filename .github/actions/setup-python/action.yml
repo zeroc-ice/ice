@@ -4,7 +4,7 @@ description: Installs Python and configures the environment for the current plat
 inputs:
   python-version:
     description: "The version of Python to set up."
-    default: "3.14"
+    default: "3.15"
 
 runs:
   using: "composite"
