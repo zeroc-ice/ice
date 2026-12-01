@@ -18,7 +18,7 @@
         <PackageReadmeFile>README.md</PackageReadmeFile>
         <Copyright>Copyright (c) ZeroC, Inc.</Copyright>
         <Description>The Ice framework provides everything you need to build networked applications, including RPC, pub/sub, server deployment, and more.</Description>
-        <PackageReleaseNotes>https://archive.zeroc.com/rel/ice-releases/ice-3-7/ice-3-7-12-release-notes</PackageReleaseNotes>
+        <PackageReleaseNotes>https://docs.zeroc.com/ice/3.7/releases/ice-3-7-12/release-notes</PackageReleaseNotes>
         <PackageRequireLicenseAcceptance>false</PackageRequireLicenseAcceptance>
         <PackageTags>ice</PackageTags>
         <IncludeSymbols>true</IncludeSymbols>
