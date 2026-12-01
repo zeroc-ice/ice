@@ -120,6 +120,7 @@ $(icetoolbox_file):: $(icethunk_target) $(slice2matlab_path) $(lang_srcdir)/lib/
 	cp -rf $(cpp_bindir)/slice2matlab $(lang_srcdir)/toolbox/build/
 	# Doc files
 	cp -rf $(lang_srcdir)/toolbox/doc $(lang_srcdir)/toolbox/build
+	cp -f $(lang_srcdir)/toolbox/THIRD_PARTY_LICENSE.txt $(lang_srcdir)/toolbox/build
 ifneq (,$(MATLAB_COMMAND))
 	cd $(lang_srcdir)/toolbox && $(MATLAB_COMMAND) "addFolderToPath '`realpath build`'"
 	cd $(lang_srcdir)/toolbox && $(MATLAB_COMMAND) "buildToolbox '$(ICE_TOOLBOX_VERSION)'"

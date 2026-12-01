@@ -28,6 +28,7 @@
             Exclude="$(RootDir)..\slice\IceDiscovery\*.ice;
                      $(RootDir)..\slice\IceLocatorDiscovery\*.ice" />
     <Doc Include="$(MSBuildThisFileDirectory)doc\*.html;$(MSBuildThisFileDirectory)doc\*.xml;$(MSBuildThisFileDirectory)doc\**\*.css" />
+    <Licenses Include="$(RootDir)toolbox\THIRD_PARTY_LICENSE.txt" />
   </ItemGroup>
 
   <!-- Copy required files to the package specific directories -->
@@ -38,5 +39,6 @@
     <Copy SourceFiles="@(Tools)" DestinationFolder="$(MSBuildThisFileDirectory)..\toolbox\build" />
     <Copy SourceFiles="@(Slices)" DestinationFolder="$(MSBuildThisFileDirectory)..\toolbox\build\slice\%(Slices.RecursiveDir)" />
     <Copy SourceFiles="@(Doc)" DestinationFolder="$(MSBuildThisFileDirectory)..\toolbox\build\doc\%(Doc.RecursiveDir)" />
+    <Copy SourceFiles="@(Licenses)" DestinationFolder="$(MSBuildThisFileDirectory)..\toolbox\build" />
   </Target>
 </Project>
