@@ -23,6 +23,9 @@ jobs:
     # fallback (a `runs-on` array is AND-matched, not OR), so we pin the
     # custom runner directly.
     runs-on: linux-latest-copilot
+    # Copilot always runs this file from main, but checks out the branch it
+    # works on, which may lack our actions or have older ones. So the steps
+    # take our actions from main rather than from the checkout through `./`.
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -30,27 +33,27 @@ jobs:
           persist-credentials: false
 
       - name: Print System Info
-        uses: ./.github/actions/system-info
+        uses: zeroc-ice/ice/.github/actions/system-info@main
 
       - name: Setup C++
-        uses: ./.github/actions/setup-cpp
+        uses: zeroc-ice/ice/.github/actions/setup-cpp@main
 
       - name: Setup PHP
-        uses: ./.github/actions/setup-php
+        uses: zeroc-ice/ice/.github/actions/setup-php@main
 
       - name: Setup Python
-        uses: ./.github/actions/setup-python
+        uses: zeroc-ice/ice/.github/actions/setup-python@main
 
       - name: Setup .NET
-        uses: ./.github/actions/setup-dotnet
+        uses: zeroc-ice/ice/.github/actions/setup-dotnet@main
         with:
           include_net10: true
 
       - name: Setup Java
-        uses: ./.github/actions/setup-java
+        uses: zeroc-ice/ice/.github/actions/setup-java@main
 
       - name: Setup Node
-        uses: ./.github/actions/setup-node
+        uses: zeroc-ice/ice/.github/actions/setup-node@main
 
       - name: Setup Ruby
-        uses: ./.github/actions/setup-ruby
+        uses: zeroc-ice/ice/.github/actions/setup-ruby@main
