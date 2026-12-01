@@ -55,8 +55,10 @@ jobs:
           esac
 
           mkdir -p dist
-          # Collect all matching package files into dist/
-          find staging -name 'zeroc_ice-*' -type f -exec cp -vf {} dist/ \;
+          find staging -name 'zeroc_ice-*.whl' -type f -exec cp -v {} dist/ \;
+          # Every pip job builds its own sdist, and the sdists built on Windows have CRLF line endings. Publish the
+          # sdist of a single macOS job.
+          cp -v staging/pip-packages-macos-26-3.14/zeroc_ice-*.tar.gz dist/
 
           # Upload using Twine in a fresh venv
           python3 -m venv venv
