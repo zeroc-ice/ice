@@ -1035,7 +1035,7 @@ allTests(Test::TestHelper* helper)
         auto f = test->SBSUnknownDerivedAsSBaseCompactAsync();
         try
         {
-            f.get();
+            static_cast<void>(f.get());
             test(false);
         }
         catch(const Ice::NoValueFactoryException&)
@@ -1072,7 +1072,7 @@ allTests(Test::TestHelper* helper)
                 auto f = test->SUnknownAsObjectAsync();
                 try
                 {
-                    f.get();
+                    static_cast<void>(f.get());
                     test(false);
                 }
                 catch(const Ice::NoValueFactoryException&)

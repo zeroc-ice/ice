@@ -15,7 +15,7 @@ module Xcodeproj
 end
 
 $projectVersion = "3.7.12"
-$macOSDeploymentTarget = "11"
+$macOSDeploymentTarget = "14.0"
 $iOSDeploymentTarget = "12.0"
 
 $tests = [
