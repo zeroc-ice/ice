@@ -34,7 +34,7 @@ jobs:
             build_flags: "/p:Platform=x64 /p:Configuration=Release"
             cross_test_flags: "--all-cross --platform=x64"
 
-          - os: macos-26
+          - os: xcode-27
             config: release
             cross_test_flags: "--all-cross"
 
@@ -52,7 +52,7 @@ jobs:
             test_flags: "--platform=x64 --config Cpp11-Release"
             working_directory: cpp
 
-          - os: macos-26
+          - os: xcode-27
             config: cpp11-release
             build_flags: "CONFIGS=cpp11-shared"
             test_flags: "--config=cpp11-shared"
@@ -67,7 +67,7 @@ jobs:
             build_only: true
 
           # JavaScript in Chrome, Firefox, and Safari, each in its own test step.
-          - os: macos-26
+          - os: xcode-27
             config: browser
             build_flags: "LANGUAGES='cpp python js'"
 

@@ -1288,7 +1288,7 @@ allTests(Test::TestHelper* helper)
             {
                 sent.set_value(value);
             });
-        sent.get_future().get(); // Wait for sent
+        sent.get_future().wait();
     }
 
     {
@@ -1303,7 +1303,7 @@ allTests(Test::TestHelper* helper)
             {
                 sent.set_value(value);
             });
-        sent.get_future().get(); // Wait for sent
+        sent.get_future().wait();
     }
 
     {
@@ -1318,7 +1318,7 @@ allTests(Test::TestHelper* helper)
             {
                 sent.set_value(value);
             });
-        sent.get_future().get(); // Wait for sent
+        sent.get_future().wait();
     }
 
     {
@@ -1333,7 +1333,7 @@ allTests(Test::TestHelper* helper)
             {
                 sent.set_value(value);
             });
-        sent.get_future().get(); // Wait for sent
+        sent.get_future().wait();
     }
 
     {
@@ -1348,7 +1348,7 @@ allTests(Test::TestHelper* helper)
             {
                 sent.set_value(value);
             });
-        sent.get_future().get(); // Wait for sent
+        sent.get_future().wait();
     }
 
     {
@@ -1363,7 +1363,7 @@ allTests(Test::TestHelper* helper)
             {
                 sent.set_value(value);
             });
-        sent.get_future().get(); // Wait for sent
+        sent.get_future().wait();
     }
 #else
     {

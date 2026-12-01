@@ -154,7 +154,7 @@ allTests(Test::TestHelper* helper)
             ++value;
             if(value % 100 == 0)
             {
-                sent->get_future().get();
+                sent->get_future().wait();
             }
 
             if(value > 1000000)
@@ -228,7 +228,7 @@ allTests(Test::TestHelper* helper)
             ++value;
             if(value % 100 == 0)
             {
-                sent->get_future().get();
+                sent->get_future().wait();
             }
         }
 #else

@@ -1452,7 +1452,7 @@ allTests(Test::TestHelper* helper, bool collocated)
 
         try
         {
-            p->opWithResultAndUEAsync().get();
+            static_cast<void>(p->opWithResultAndUEAsync().get());
             test(false);
         }
         catch(const Test::TestIntfException&)
@@ -1464,7 +1464,7 @@ allTests(Test::TestHelper* helper, bool collocated)
 
         try
         {
-            p->opWithResultAndUEAsync(ctx).get();
+            static_cast<void>(p->opWithResultAndUEAsync(ctx).get());
             test(false);
         }
         catch(const Test::TestIntfException&)
@@ -1570,7 +1570,7 @@ allTests(Test::TestHelper* helper, bool collocated)
 
         try
         {
-            p->ice_oneway()->opWithResultAsync().get();
+            static_cast<void>(p->ice_oneway()->opWithResultAsync().get());
             test(false);
         }
         catch(const Ice::TwowayOnlyException&)
@@ -1619,7 +1619,7 @@ allTests(Test::TestHelper* helper, bool collocated)
                 });
             try
             {
-                promise.get_future().get();
+                static_cast<void>(promise.get_future().get());
                 test(false);
             }
             catch(const Ice::NoEndpointException&)
@@ -1760,8 +1760,8 @@ allTests(Test::TestHelper* helper, bool collocated)
                     sent.set_value(sentAsync);
                 });
 
-            sent.get_future().get();
-            response.get_future().get();
+            sent.get_future().wait();
+            static_cast<void>(response.get_future().get());
         }
 
         {
@@ -1782,7 +1782,7 @@ allTests(Test::TestHelper* helper, bool collocated)
                     sent.set_value(sentAsync);
                 });
 
-            sent.get_future().get();
+            sent.get_future().wait();
             response.get_future().get();
         }
 
@@ -1804,8 +1804,8 @@ allTests(Test::TestHelper* helper, bool collocated)
                     sent.set_value(sentAsync);
                 });
 
-            sent.get_future().get();
-            response.get_future().get();
+            sent.get_future().wait();
+            static_cast<void>(response.get_future().get());
         }
 
         {
@@ -1826,8 +1826,8 @@ allTests(Test::TestHelper* helper, bool collocated)
                     sent.set_value(sentAsync);
                 });
 
-            sent.get_future().get();
-            response.get_future().get();
+            sent.get_future().wait();
+            static_cast<void>(response.get_future().get());
         }
 
         {
@@ -1848,7 +1848,7 @@ allTests(Test::TestHelper* helper, bool collocated)
                     sent.set_value(sentAsync);
                 });
 
-            sent.get_future().get();
+            sent.get_future().wait();
             response.get_future().get();
         }
 
