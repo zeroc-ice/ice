@@ -677,4 +677,4 @@ compiler you are using.
 [LMDB]: https://symas.com/lmdb.php
 [mcpp]: https://github.com/zeroc-ice/mcpp
 [OpenSSL]: https://www.openssl.org/
-[supported platforms]: https://archive.zeroc.com/ice/3.7/release-notes/supported-platforms-for-ice-3-7-12
+[supported platforms]: https://docs.zeroc.com/ice/3.7/releases/ice-3-7-12/supported-platforms

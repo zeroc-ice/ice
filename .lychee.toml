@@ -38,7 +38,7 @@ exclude = [
     # Symbol server
     "^https?://symbols\\.zeroc\\.com",
     # Release notes for unreleased version
-    "archive\\.zeroc\\.com/rel/ice-releases/ice-3-7/ice-3-7-12",
+    "docs\\.zeroc\\.com/ice/3\\.7/releases/ice-3-7-12/",
 ]
 
 # Exclude paths from being checked

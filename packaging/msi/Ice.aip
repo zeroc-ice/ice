@@ -523,7 +523,7 @@
     <ROW Action="SET_APPDIR" Type="307" Source="APPDIR" Target="[ProgramFilesFolder]ZeroC\Ice-3.7.12" MultiBuildTarget="DefaultBuild:[ProgramFiles64Folder]ZeroC\Ice-3.7.12"/>
     <ROW Action="SET_SHORTCUTDIR" Type="307" Source="SHORTCUTDIR" Target="[ProgramMenuFolder][ProductName]"/>
     <ROW Action="SET_TARGETDIR_TO_APPDIR" Type="51" Source="TARGETDIR" Target="[APPDIR]"/>
-    <ROW Action="ViewReleaseNotes" Type="194" Source="viewer.exe" Target="https://archive.zeroc.com/rel/ice-releases/ice-3-7/ice-3-7-12-release-notes" WithoutSeq="true" Options="1"/>
+    <ROW Action="ViewReleaseNotes" Type="194" Source="viewer.exe" Target="https://docs.zeroc.com/ice/3.7/releases/ice-3-7-12/release-notes" WithoutSeq="true" Options="1"/>
     <ROW Action="cleanpath.vbs" Type="7174" Source="cleanpath.vbs" AdditionalSeq="AI_DATA_SETTER_4"/>
     <ROW Action="fixinstalldir.vbs" Type="3078" Source="fixinstalldir.vbs" AdditionalSeq="AI_DATA_SETTER_12"/>
     <ROW Action="notifyenvchanges" Type="3137" Source="PowerShellScriptLauncher.dll" Target="RunPowerShellScript" Options="1" AdditionalSeq="AI_DATA_SETTER"/>
