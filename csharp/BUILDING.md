@@ -109,7 +109,7 @@ The `zeroc.ice.net` NuGet package includes:
 
 - Ice assemblies for .NET Standard 2.0
 - Slice files for Glacier2, Ice, IceBox, IceGrid, IcePatch2, IceStorm
-- The `iceboxnet` host application for .NET 8.0 (and .NET Framework 4.7.2 on Windows)
+- The `iceboxnet` host application for .NET 8.0 and .NET 10.0 (and .NET Framework 4.7.2 on Windows)
 - The `slice2cs` compiler for compiling Slice files to C#
 
 To automatically compile Slice files during your build, use the [zeroc.icebuilder.msbuild] package, which invokes

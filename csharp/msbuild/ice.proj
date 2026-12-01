@@ -44,6 +44,12 @@
                  Targets="Restore;Publish"
                  />
 
+        <!-- Build iceboxnet with net10.0 target framework -->
+        <MSBuild Projects="$(MSBuildThisFileDirectory)..\src\IceBox\msbuild\icebox\icebox.csproj"
+                 Properties="Configuration=$(Configuration);Platform=Any CPU;AppTargetFramework=net10.0;BaseIntermediateOutputPath=obj\net10.0\"
+                 Targets="Restore;Publish"
+                 />
+
         <!-- Build iceboxnet with net472 target framework (Windows only) -->
         <MSBuild Projects="$(MSBuildThisFileDirectory)..\src\IceBox\msbuild\icebox\icebox.csproj"
                  Properties="Configuration=$(Configuration);Platform=Any CPU;AppTargetFramework=net472;BaseIntermediateOutputPath=obj\net472\"

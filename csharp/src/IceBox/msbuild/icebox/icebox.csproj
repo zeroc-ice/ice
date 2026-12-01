@@ -7,6 +7,9 @@
     <Version>$(IceVersion)</Version>
     <OutputPath>../../../../bin</OutputPath>
     <TargetFramework>$(AppTargetFramework)</TargetFramework>
+    <!-- Without its own major .NET version, iceboxnet runs on the next installed major version. LatestMajor would
+         instead always run it on the newest installed version, including versions that Ice 3.7 is not tested with. -->
+    <RollForward>Major</RollForward>
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../../AssemblyInfoExe.cs" />

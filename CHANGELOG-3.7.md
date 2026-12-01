@@ -390,6 +390,11 @@ These are the changes since Ice 3.7.11.
   `mdb_stat`), which failed to start unless MSYS2 was installed because they required `msys-2.0.dll`. The installer now
   ships the LMDB 0.9.36 tools, which only depend on system DLLs.
 
+- The `zeroc.ice.net` NuGet package now includes `iceboxnet` for .NET 10.0 (`tools/net10.0`), in addition to .NET 8.0
+  (`tools/net8.0`) and .NET Framework 4.7.2. Use the `iceboxnet` that matches the target framework of your IceBox
+  services. When its .NET version is not installed, `iceboxnet` now runs on the next installed major version instead of
+  failing to start: for example, `tools/net8.0/iceboxnet.dll` runs on .NET 10.0 on a machine without .NET 8.0.
+
 # Changes in Ice 3.7.11
 
 These are the changes since Ice 3.7.10.
