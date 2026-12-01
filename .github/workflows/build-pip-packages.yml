@@ -67,6 +67,9 @@ jobs:
           - os: macos-26
             python-version: "3.14"
 
+          - os: macos-26
+            python-version: "3.15"
+
           - os: windows-2022
             python-version: "3.12"
 
@@ -75,6 +78,9 @@ jobs:
 
           - os: windows-2022
             python-version: "3.14"
+
+          - os: windows-2022
+            python-version: "3.15"
 
     runs-on: ${{ matrix.os }}
 
