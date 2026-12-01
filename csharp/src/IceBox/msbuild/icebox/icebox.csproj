@@ -7,6 +7,7 @@
     <Version>$(IceVersion)</Version>
     <OutputPath>../../../../bin</OutputPath>
     <TargetFramework>$(AppTargetFramework)</TargetFramework>
+    <RollForward>Major</RollForward>
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../../AssemblyInfoExe.cs" />
