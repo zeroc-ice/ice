@@ -390,9 +390,6 @@ These are the changes since Ice 3.7.11.
   `mdb_stat`), which failed to start unless MSYS2 was installed because they required `msys-2.0.dll`. The installer now
   ships the LMDB 0.9.36 tools, which only depend on system DLLs.
 
-- The Ice for C++ NuGet packages no longer include the OpenSSL DLLs. These packages do not include the IceSSL
-  plug-in based on OpenSSL (`icesslopenssl`), the only Ice component that uses OpenSSL.
-
 # Changes in Ice 3.7.11
 
 These are the changes since Ice 3.7.10.

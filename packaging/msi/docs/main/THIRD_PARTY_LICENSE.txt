@@ -264,7 +264,7 @@ EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 License agreement for OpenJFX:
 ------------------------------
 
-IceGridGUI (icegridgui.jar) includes OpenJFX 11.0.2.
+IceGridGUI (icegridgui.jar) includes OpenJFX.
 
 The GNU General Public License (GPL)
 
@@ -617,8 +617,8 @@ exception as provided by Oracle in the LICENSE file that accompanied this code."
 License agreement for the Independent JPEG Group's JPEG library:
 ----------------------------------------------------------------
 
-OpenJFX includes the Independent JPEG Group's JPEG library (IJG JPEG v9c). This software is based in
-part on the work of the Independent JPEG Group.
+OpenJFX includes the Independent JPEG Group's JPEG library. This software is based in part on the work of
+the Independent JPEG Group.
 
 /*
  * jcapimin.c
