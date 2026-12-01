@@ -293,6 +293,8 @@ These are the changes since Ice 3.7.11.
   after the communicator was destroyed. These methods now raise `CommunicatorDestroyedException` in this situation;
   previously, `ice_getCommunicator` could also return `None`.
 
+- Added support for Python 3.15.
+
 ## Ruby Changes
 
 - Fixed a crash in `Communicator#getImplicitContext`: with the default `Ice.ImplicitContext=None` configuration, this
