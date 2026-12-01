@@ -167,7 +167,7 @@ function sourceMapRelativePath(file) {
         basename;
     while (true) {
         basename = path.basename(filepath);
-        rel = path.join(basename, rel);
+        rel = path.posix.join(basename, rel);
         filepath = path.dirname(filepath);
         if (modules.indexOf(basename) != -1) {
             break;
@@ -212,7 +212,8 @@ function bundle(args) {
 
                 var sourceMap = new sourcemap.SourceMapGenerator(
                     {
-                        file: path.basename(args.target)
+                        file: path.basename(args.target),
+                        sourceRoot: "/src"
                     });
                 var lineOffset = 0;
 
