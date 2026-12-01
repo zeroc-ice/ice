@@ -33,9 +33,16 @@
 %endif
 
 %if "%{dist}" == ".amzn2023"
-# We only build for php8.4 on Amazon Linux 2023
+# We only build for php8.4 on Amazon Linux 2023. Every php8.x-devel package provides php-devel, so we require
+# php8.4-devel by name.
 %define phpname php8.4
 %define phpcommon %{phpname}
+%define phpdevel %{phpname}-devel
+%endif
+
+%if "%{dist}" == ".el10"
+# We build for the default PHP 8.3 on EL10. php8.4-devel also provides php-devel, and dnf prefers it.
+%define phpdevel php-devel < 8.4
 %endif
 
 %if "%{dist}" == ".sles12"
@@ -413,6 +420,8 @@ Group: System Environment/Libraries
 Obsoletes: ice-php < 3.6
 Requires: lib%{?nameprefix}ice3.7-c++%{?_isa} = %{version}-%{release}
 Requires: %{phpcommon}%{?_isa}
+Requires: php(zend-abi) = %{php_zend_api}
+Requires: php(api) = %{php_core_api}
 
 %description -n %{phpname}-%{?nameprefix}ice
 This package contains a PHP extension for communicating with Ice.
