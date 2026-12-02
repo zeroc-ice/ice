@@ -240,10 +240,11 @@ def main():
                 ice_file
             ])
 
-    # Copy Package.swift, README.md and license files
+    # Copy Package.swift, README.md and license files. README.md describes the ice-swift-nightly repository, which
+    # update-ice-swift-nightly.sh publishes; the source distribution gets the README of the ice-spm release tags.
     info("Copying package files")
     shutil.copy2(os.path.join(packaging_dir, "Package.swift"), src_dir)
-    shutil.copy2(os.path.join(packaging_dir, "README.md"), src_dir)
+    shutil.copy2(os.path.join(packaging_dir, "README.spm.md"), os.path.join(src_dir, "README.md"))
     shutil.copy2(os.path.join(ice_dir, "LICENSE"), src_dir)
     shutil.copy2(os.path.join(ice_dir, "ICE_LICENSE"), src_dir)
 
