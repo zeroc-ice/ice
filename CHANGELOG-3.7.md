@@ -151,12 +151,12 @@ These are the changes since Ice 3.7.11.
 
 ## C++ Changes
 
-The fixes to the C++ runtime also apply to the language mappings built on it: MATLAB, Objective-C, PHP, Python, Ruby,
-and Swift.
+The changes in this section also apply to the language mappings built on the C++ runtime: MATLAB, Objective-C, PHP,
+Python, Ruby, and Swift.
 
 - Updated the macOS SSL transport:
-  - It now requires TLS 1.2 or later: the default value of `IceSSL.ProtocolVersionMin` is now `tls1_2`. An explicit
-    `IceSSL.ProtocolVersionMin` setting still takes precedence.
+  - It now requires TLS 1.2 or later by default: the default value of `IceSSL.ProtocolVersionMin` is now `tls1_2`. An
+    explicit `IceSSL.ProtocolVersionMin` setting still takes precedence.
   - It now enables only forward-secret (ECDHE) cipher suites.
   - When `IceSSL.Keychain` is not set, it now imports the certificate configured with `IceSSL.CertFile` into a
     temporary keychain instead of the user's login keychain.
