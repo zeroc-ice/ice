@@ -11,14 +11,16 @@ ext.hasJavaFx = false
 if(iceGridGuiUseJavaFX.toBoolean()) {
     if(GradleVersion.current() >= GradleVersion.version('4.1') && JavaVersion.current() > JavaVersion.VERSION_1_10) {
         ext.os = System.properties['os.name']
+        // OpenJFX publishes the Arm64 macOS and Linux native libraries under separate classifiers.
+        def archSuffix = System.properties['os.arch'] == "aarch64" ? "-aarch64" : ""
         if(os == "Mac OS X") {
-            ext.platform = "mac"
+            ext.platform = "mac${archSuffix}"
             ext.hasJavaFx = true
         } else if(os.toLowerCase().contains("windows")) {
             ext.platform = "win"
             ext.hasJavaFx = true
         } else if(os.toLowerCase().contains("linux")) {
-            ext.platform = "linux"
+            ext.platform = "linux${archSuffix}"
             ext.hasJavaFx = true
         } else {
             ext.hasJavaFx = false

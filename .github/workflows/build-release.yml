@@ -243,6 +243,17 @@ jobs:
       run_id: ${{ github.run_id }}
     secrets: inherit
 
+  build-icegridgui-macos-app:
+    name: Build IceGrid GUI macOS App
+    uses: ./.github/workflows/build-icegridgui-macos-app.yml
+    needs:
+      - configure
+      - build-icegridgui-jar
+    with:
+      run_id: ${{ github.run_id }}
+      dmg_version: ${{ needs.configure.outputs.semver_version }}
+    secrets: inherit
+
   build-swift-packages:
     name: Build Swift Packages
     uses: ./.github/workflows/build-swift-packages.yml
@@ -265,6 +276,7 @@ jobs:
       - build-pip-packages
       - build-rpm-packages
       - build-windows-msi
+      - build-icegridgui-macos-app
       - build-swift-packages
       - build-cpp-nuget-packages
       - build-symbols-sources-store

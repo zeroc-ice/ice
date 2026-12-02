@@ -41,7 +41,8 @@ else {
      'javafx.controls.jmod',
      'javafx.graphics.jmod',
      'javafx.swing.jmod',
-     'java.logging.jmod'].each {
+     'java.logging.jmod',
+     'jdk.jfr.jmod'].each {
         project.ext.libJars << "${System.properties['java.home']}/jmods/${it}"
     }
 }
