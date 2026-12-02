@@ -137,6 +137,7 @@ jobs:
     needs: configure
     with:
       ice_version: ${{ needs.configure.outputs.semver_version }}
+      authenticode_sign: ${{ needs.configure.outputs.authenticode_sign == 'true' }}
     secrets: inherit
 
   build-gem-packages:
