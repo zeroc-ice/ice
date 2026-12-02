@@ -30,7 +30,7 @@
     "plugin-error": "^2.0.1",
     "pump": "^3.0.3",
     "rollup": "^4.69.2",
-    "source-map": "^0.7.6",
+    "source-map": "^0.8.0",
     "through2": "^4.0.2",
     "typescript": "^5.9.3",
     "vinyl": "^3.0.1",
