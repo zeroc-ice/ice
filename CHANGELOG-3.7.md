@@ -18,7 +18,6 @@ particular aspect of Ice.
   - [PHP Changes](#php-changes)
   - [Python Changes](#python-changes)
   - [Ruby Changes](#ruby-changes)
-  - [Swift Changes](#swift-changes)
   - [Ice Service Changes](#ice-service-changes)
     - [IceGrid and Glacier2](#icegrid-and-glacier2)
     - [Glacier2](#glacier2)
@@ -34,7 +33,7 @@ particular aspect of Ice.
   - [MATLAB Changes](#matlab-changes-1)
   - [Python Changes](#python-changes-1)
   - [Ruby Changes](#ruby-changes-1)
-  - [Swift Changes](#swift-changes-1)
+  - [Swift Changes](#swift-changes)
   - [IceSSL Changes](#icessl-changes)
   - [IceStorm Changes](#icestorm-changes)
 - [Changes in Ice 3.7.10](#changes-in-ice-3710)
@@ -49,7 +48,7 @@ particular aspect of Ice.
   - [PHP Changes](#php-changes-1)
   - [Python Changes](#python-changes-3)
   - [Ruby Changes](#ruby-changes-2)
-  - [Swift Changes](#swift-changes-2)
+  - [Swift Changes](#swift-changes-1)
 - [Changes in Ice 3.7.8](#changes-in-ice-378)
   - [C++ Changes](#c-changes-8)
   - [JavaScript Changes](#javascript-changes-2)
@@ -64,7 +63,7 @@ particular aspect of Ice.
   - [C++ Changes](#c-changes-10)
   - [Java Changes](#java-changes-5)
   - [JavaScript Changes](#javascript-changes-3)
-  - [Swift Changes](#swift-changes-3)
+  - [Swift Changes](#swift-changes-2)
 - [Changes in Ice 3.7.5](#changes-in-ice-375)
   - [General Changes](#general-changes-3)
   - [C++ Changes](#c-changes-11)
@@ -73,7 +72,7 @@ particular aspect of Ice.
   - [PHP Changes](#php-changes-3)
   - [Python Changes](#python-changes-5)
   - [Ruby Changes](#ruby-changes-3)
-  - [Swift Changes](#swift-changes-4)
+  - [Swift Changes](#swift-changes-3)
 - [Changes in Ice 3.7.4](#changes-in-ice-374)
   - [General Changes](#general-changes-4)
   - [C++ Changes](#c-changes-13)
@@ -82,7 +81,7 @@ particular aspect of Ice.
   - [MATLAB Changes](#matlab-changes-3)
   - [Python Changes](#python-changes-6)
   - [Ruby Changes](#ruby-changes-4)
-  - [Swift Changes](#swift-changes-5)
+  - [Swift Changes](#swift-changes-4)
 - [Changes in Ice 3.7.3](#changes-in-ice-373)
   - [General Changes](#general-changes-5)
   - [C++ Changes](#c-changes-15)
@@ -129,26 +128,10 @@ These are the changes since Ice 3.7.11.
 
 ## General Changes
 
-- Fixed the WebSocket transport to enforce the RFC 6455 limits on control frames.
-
-- Fixed a WebSocket bug where an Ice server echoed a received ping's payload in the pong without unmasking it, so a
-  non-Ice WebSocket peer that sends payload-bearing pings and validates the echoed pong (e.g. an L7 load balancer or
-  gateway health check) could drop the connection (RFC 6455 §5.5.3). The common cases — browser/JS clients and empty
-  keepalive pings — were unaffected.
-
-- Hardened the unmarshaling code to detect and reject invalid data sent by a peer:
-  - Fixed an unbounded memory allocation when unmarshaling a proxy with a large endpoint count.
-  - Fixed an integer overflow in the sequence-size validation performed while unmarshaling.
-  - Fixed undefined behavior when unmarshaling a class or exception slice whose declared size is too small to hold
-    its optional members.
-  - Fixed the unmarshaling of a batch request message to reject a request count larger than the remaining message
-    data could hold.
-  - Fixed the unmarshaling of IP endpoints to reject a port value outside the 0..65535 range.
-
 - Fixed a data race in batch request queuing that could corrupt batch-message framing (or crash) when one thread flushed
   batch requests on a connection, proxy, or communicator while another thread was making batch invocations on the same
-  batch queue. This race could only occur in the multi-threaded mappings: C++, C#, Java, Objective-C, and Python
-  (Objective-C and Python use the C++ runtime).
+  batch queue. This race could only occur in the multi-threaded mappings: C++, C#, Java, Objective-C, Python, and Swift
+  (Objective-C, Python, and Swift use the C++ runtime).
 
 - Fixed `Communicator::flushBatchRequests` in C++, in the language mappings built on the C++ runtime, and in C#. When a
   connection was closed while the communicator was flushing its batch requests, the call could fail with an internal,
@@ -158,54 +141,59 @@ These are the changes since Ice 3.7.11.
 - Fixed the handling of an invalid response from an HTTP proxy (configured with `Ice.HTTPProxyHost`). Connection
   establishment now fails promptly with a `ProtocolException`, instead of hanging until the connection times out.
 
-- Fixed the TrustManager in C# and Java to properly handle the rare situation where Ice's RFC 2253 parser cannot parse a
-  certificate's subject DN string produced by the platform's SSL stack. Previously, a parse failure could bypass
-  `IceSSL.TrustOnly` reject rules.
+- Fixed a WebSocket bug where an Ice server echoed a received ping's payload in the pong without unmasking it, so a
+  non-Ice WebSocket peer that sends payload-bearing pings and validates the echoed pong (e.g. an L7 load balancer or
+  gateway health check) could drop the connection (RFC 6455 §5.5.3). The common cases — browser/JS clients and empty
+  keepalive pings — were unaffected.
 
-- The Windows binary distributions now include bzip2 1.0.8 and Expat 2.11.0.
+- In C# and Java, a connection is now rejected when Ice cannot parse the subject DN of the peer's certificate while
+  evaluating the `IceSSL.TrustOnly` properties.
 
 ## C++ Changes
 
-- Changed the macOS SSL transport to require TLS 1.2 or later, by changing the default value of
-  `IceSSL.ProtocolVersionMin` to `tls1_2`. An explicit `IceSSL.ProtocolVersionMin` setting still takes precedence.
+The changes in this section also apply to the language mappings built on the C++ runtime: MATLAB, Objective-C, PHP,
+Python, Ruby, and Swift.
 
-- Updated the macOS SSL transport to enable only forward-secret (ECDHE) cipher suites, and, when `IceSSL.Keychain` is
-  not set, import the certificate configured with `IceSSL.CertFile` into a temporary keychain instead of the user's
-  login keychain.
-
-- Updated the OpenSSL SSL engine to reject peer-initiated TLS renegotiation. This applies to all SSL-based transports
-  (`ssl`, `wss`, `bts`).
+- Updated the macOS SSL transport:
+  - It now requires TLS 1.2 or later by default: the default value of `IceSSL.ProtocolVersionMin` is now `tls1_2`. An
+    explicit `IceSSL.ProtocolVersionMin` setting still takes precedence.
+  - It now enables only forward-secret (ECDHE) cipher suites.
+  - When `IceSSL.Keychain` is not set, it now imports the certificate configured with `IceSSL.CertFile` into a
+    temporary keychain instead of the user's login keychain.
 
 - On Windows, the Ice runtime now calls `abort` when its I/O completion port fails with an internal error. Such an
   error indicates a fatal condition, such as an application bug or a malfunctioning system. There is no clean way to
   recover from it, and keeping a malfunctioning system running is of no help; aborting the application allows the
   replica management system to take over in a replicated setup.
 
-- Fixed `Connection::setCloseCallback` and `Connection::setHeartbeatCallback`. Setting or clearing a callback destroyed
-  the callback it replaced while holding the connection's lock, so a callback whose destructor called back into the
-  connection could abort the process. This affected the language mappings that attach a finalizer to the callback, such
-  as Ice for Python.
+- Fixed `Connection::setCloseCallback` and `Connection::setHeartbeatCallback`: replacing or clearing a callback whose
+  destructor calls back into the connection could abort the process. This affected the language mappings that attach
+  a finalizer to the callback, such as Ice for Python.
 
 - Fixed a bug in the iOS (CFStream) transport where a connection could intermittently stall.
 
 - Fixed a socket leak in the IceBT transport: when an outgoing Bluetooth connection completed after the connection
   attempt was aborted, for example after a connect timeout, the socket of the new connection was never closed.
 
-- IceSSL with OpenSSL on Windows (`icesslopenssl`) is now built with OpenSSL 3.5 instead of OpenSSL 1.1.1. An
-  application that loads this plug-in must now deploy the OpenSSL 3.5 DLLs.
+- The OpenSSL-based IceSSL plug-in for Windows (`icesslopenssl`) is now built with OpenSSL 3.5 instead of OpenSSL
+  1.1.1. This plug-in is available only when you build Ice from source: the C++ NuGet packages and the Windows
+  installer do not include it.
 
 ## C# Changes
 
-- Fixed a hang in IceLocatorDiscovery where a request could fail to complete when a failed locator invocation was
-  retried and locator rediscovery returned the same locator proxy.
+- Fixed a memory leak: an asynchronous proxy invocation made with a cancellation token was not released when it
+  completed, so the memory used by a program grew for as long as it kept using the same token.
 
 - Fixed `iceboxnet` rejecting valid per-service command-line options (`--<service>.*`) with "unknown option" and failing
   to start.
 
-- Fixed a leak in asynchronous proxy invocations that supply a cancellation token: each invocation remained registered
-  with this token after completing, so a long-lived token retained the memory of all its completed invocations.
+- Fixed a hang in IceLocatorDiscovery where a request could fail to complete when a failed locator invocation was
+  retried and locator rediscovery returned the same locator proxy.
 
 ## Java Changes
+
+- Fixed a race condition in `ObjectAdapter`: when `destroy` raced with another `destroy` or with `deactivate` on the
+  same object adapter, a subsequent `destroy` call could fail with a `NullPointerException`.
 
 - Fixed a bug in `slice2java` that emitted broken code for dictionaries using `java:type:<instance-type>:<formal-type>`
   metadata to specify a formal type. This bug affected dictionaries used in classes or exceptions, or as the return type
@@ -214,51 +202,49 @@ These are the changes since Ice 3.7.11.
 - Fixed a bug in IceLocatorDiscovery where a request could fail to complete (worst case, overflow the stack) when a
   failed locator invocation was retried and locator rediscovery returned the same locator proxy.
 
-- Fixed a race condition in `ObjectAdapter`: when `destroy` raced with another `destroy` or with `deactivate` on the
-  same object adapter, the destroyed adapter could be marked as merely deactivated, and a subsequent `destroy` call
-  would then fail with a `NullPointerException`.
-
 ## JavaScript Changes
-
-- Fixed the `InputStream` constructor's handling of buffer arguments. A `Uint8Array` view that does not span its
-  entire underlying buffer was read from the wrong byte range.
 
 - Fixed a bug where a batch auto-flush that could not be delivered terminated the process in Node.js with an
   unhandled promise rejection. The auto-flush failure is now discarded, as in the other language mappings.
 
-- Fixed a bug where an invocation made with an invocation timeout released its memory, including the marshaled
-  request and reply, only when the timeout elapsed instead of when the invocation completed.
-
 - Fixed `Connection.flushBatchRequests` on a closed connection: the returned promise is now rejected with the exception
   that closed the connection, such as `ConnectionManuallyClosedException`, instead of an internal Ice exception.
 
+- Fixed a bug where an invocation made with an invocation timeout released its memory, including the marshaled
+  request and reply, only when the timeout elapsed instead of when the invocation completed.
+
+- Fixed the `InputStream` constructor's handling of buffer arguments. A `Uint8Array` view that does not span its
+  entire underlying buffer was read from the wrong byte range.
+
 ## MATLAB Changes
+
+- Fixed `Communicator.getImplicitContext`, which crashed the MATLAB process under the default configuration
+  (`Ice.ImplicitContext=None`). It now returns an empty array, as documented, when no implicit context is configured.
+
+- Fixed `Ice.Future.wait('sent')`, which could block indefinitely or time out even after the request had been sent. The
+  wait now completes as soon as the invocation reaches or passes the requested state.
 
 - Fixed the `ice_getConnectionAsync` proxy method: retrieving the result of the returned future always failed, even when
   the connection was successfully established.
 
-- Fixed the unmarshaling of unknown optional values with tags greater than or equal to 30: such a value desynchronized
-  the input stream, causing a spurious `MarshalException`.
-
-- Fixed `Ice.Future.wait('sent')`, which could block indefinitely or time out even after the request had been sent. The
-  wait now completes as soon as the invocation reaches or passes the requested state.
+- Fixed a memory leak in `Communicator.proxyToProperty`, `ImplicitContext.getContext`, `ObjectPrx.ice_getContext`,
+  `Properties.getPropertiesForPrefix`, and `Connection.getInfo` on a WebSocket connection. Each call leaked memory
+  proportional to the size of the `containers.Map` it returned.
 
 - Fixed a memory leak that occurred each time a proxy was marshaled, unmarshaled, or had its encoding version set with
   `ice_encodingVersion`. Each of these operations leaked a small amount of memory that accumulated over the lifetime of
   a MATLAB session.
 
-- Fixed `Communicator.getImplicitContext`, which crashed the MATLAB process under the default configuration
-  (`Ice.ImplicitContext=None`). It now returns an empty array, as documented, when no implicit context is configured.
-
-- Fixed a memory leak in `Communicator.proxyToProperty`, `ImplicitContext.getContext`, `ObjectPrx.ice_getContext`,
-  `Properties.getPropertiesForPrefix`, and `Connection.getInfo` on a WebSocket connection. Each call leaked memory
-  proportional to the size of the `containers.Map` it returned.
+- Fixed the unmarshaling of unknown optional values with tags greater than or equal to 30, which failed with a
+  spurious `MarshalException`.
 
 - Fixed the code generated by `slice2matlab` for an optional return value or out parameter whose type is a proxy. When
   the server did not set this value, the call failed with a MATLAB error instead of returning `Ice.Unset`. Regenerate
   your code with `slice2matlab` to get this fix.
 
 ## PHP Changes
+
+- Added support for PHP 8.6.
 
 - Fixed invoking an operation that combines a non-optional return value with an optional out parameter, such as:
 
@@ -274,9 +260,9 @@ These are the changes since Ice 3.7.11.
 
 - Fixed a bug where a non-empty optional `sequence<string>` was marshaled incorrectly.
 
-- Added support for PHP 8.6.
-
 ## Python Changes
+
+- Added support for Python 3.15.
 
 - Fixed `Connection.setCloseCallback` and `Connection.setHeartbeatCallback` to accept any callable. They previously
   rejected everything except plain functions and lambdas, so passing a bound method, a `functools.partial`, a callable
@@ -293,8 +279,6 @@ These are the changes since Ice 3.7.11.
   after the communicator was destroyed. These methods now raise `CommunicatorDestroyedException` in this situation;
   previously, `ice_getCommunicator` could also return `None`.
 
-- Added support for Python 3.15.
-
 ## Ruby Changes
 
 - Fixed a crash in `Communicator#getImplicitContext`: with the default `Ice.ImplicitContext=None` configuration, this
@@ -306,10 +290,6 @@ These are the changes since Ice 3.7.11.
 
 - Fixed the marshaling of an empty `sequence<byte>` supplied as a string, which corrupted the rest of the message.
 
-## Swift Changes
-
-- Fixed `InputStream.readSize` to reject a negative size.
-
 ## Ice Service Changes
 
 ### IceGrid and Glacier2
@@ -319,10 +299,9 @@ These are the changes since Ice 3.7.11.
 
 - Updated the Glacier2CryptPermissionsVerifier plug-in, a permissions verifier supported by both the IceGrid registry
   and the Glacier2 router:
+  - Glacier2CryptPermissionsVerifier now supports bcrypt password hashes (`$2a$`, `$2b$`, `$2y$`) on Linux.
   - Glacier2CryptPermissionsVerifier now issues a warning when the configured password file contains one or more DES
     passwords.
-  - Fixed Glacier2CryptPermissionsVerifier to compare hashed passwords in constant time, removing a timing side-channel
-    that could leak bytes of the stored hash.
   - Fixed Glacier2CryptPermissionsVerifier to reject password files with malformed entries. Each line must contain
     exactly two whitespace-separated tokens (user id and password hash); lines with extra fields were previously parsed
     incorrectly without raising an error.
@@ -352,12 +331,7 @@ These are the changes since Ice 3.7.11.
   - A rule with an inverted numeric range (such as `[5-1]`) or with a stray `[` inside a group was accepted and then
     silently did not match the hosts it appears to describe. The router now rejects such a rule at startup.
 
-- The Glacier2 Crypt permissions verifier now supports bcrypt password hashes (`$2a$`, `$2b$`, `$2y$`) on Linux.
-
 ### IceGrid
-
-- Deploying an application whose descriptor contains a self-referential or cyclic variable definition now fails with a
-  deployment error. Previously, such a descriptor crashed the IceGrid registry.
 
 - Fixed a registry-wide stall in IceGrid. Previously, when a client that allocated a server with the `session`
   allocation mode suddenly disconnected, the registry could temporarily stop accepting all new sessions.
@@ -365,22 +339,20 @@ These are the changes since Ice 3.7.11.
 - Fixed a potential crash at startup in an IceGrid slave registry. A master registry registering with a slave while the
   slave was still initializing could crash the slave.
 
-### IceStorm
+- Deploying an application whose descriptor contains a self-referential or cyclic variable definition now fails with a
+  deployment error. Previously, such a descriptor crashed the IceGrid registry.
 
-- Fixed a hang that could prevent IceStorm from shutting down cleanly after a topic received messages whose
-  cost prevented their propagation on one of its links.
+### IceStorm
 
 - Fixed a bug where a batch subscriber subscribed with a `retryCount` QoS stopped receiving events after a failed
   delivery. IceStorm could then also hang on shutdown.
 
-- Fixed a hang that could prevent IceStorm from shutting down cleanly when a subscriber still had requests outstanding
-  to an unreachable endpoint.
+- Fixed two hangs that could prevent IceStorm from shutting down cleanly:
+  - when a subscriber still had requests outstanding to an unreachable endpoint;
+  - after a topic received messages whose cost prevented their propagation on one of its links.
 
 - Fixed a race in IceStorm where destroying a topic concurrently with a subscribe or link to the same topic could leave
   an orphaned record in the database, causing the destroyed topic to reappear the next time IceStorm was restarted.
-
-- Fixed the `icestormadmin` `replica` command when run against a non-replicated IceStorm instance. After reporting
-  that the instance is not replicated, the command no longer reports a spurious `NullHandleException` error.
 
 - Fixed `icestormdb --import`: after restoring a backup with this command, the IceStorm service could fail to find some
   subscriber and topic records. Backups produced by `icestormdb --export` are not affected: you can restore an existing
@@ -388,14 +360,15 @@ These are the changes since Ice 3.7.11.
 
 ## Packaging Changes
 
-- Fixed the LMDB command line tools installed by the Windows installer (`mdb_copy`, `mdb_dump`, `mdb_load` and
-  `mdb_stat`), which failed to start unless MSYS2 was installed because they required `msys-2.0.dll`. The installer now
-  ships the LMDB 0.9.36 tools, which only depend on system DLLs.
-
 - The `zeroc.ice.net` NuGet package now includes `iceboxnet` for .NET 10.0 (`tools/net10.0`), in addition to .NET 8.0
   (`tools/net8.0`) and .NET Framework 4.7.2. Use the `iceboxnet` that matches the target framework of your IceBox
   services. When its .NET version is not installed, `iceboxnet` now runs on the next installed major version instead of
   failing to start: for example, `tools/net8.0/iceboxnet.dll` runs on .NET 10.0 on a machine without .NET 8.0.
+
+- The Windows binary distributions now include bzip2 1.0.8 and Expat 2.11.0.
+
+- The LMDB tools installed by the Windows installer (`mdb_copy`, `mdb_dump`, `mdb_load` and `mdb_stat`) no longer
+  require MSYS2 to run.
 
 # Changes in Ice 3.7.11
 
