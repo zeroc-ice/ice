@@ -20,6 +20,7 @@ env:
 jobs:
   ci:
     name: ${{ matrix.config }} on ${{ matrix.os }}
+    if: github.repository == 'zeroc-ice/ice' || github.event_name == 'workflow_dispatch'
     strategy:
       fail-fast: false
       matrix:
