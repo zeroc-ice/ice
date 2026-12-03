@@ -60,8 +60,9 @@ mkdir -p "${DEST_DIR}"
 "${JPACKAGE}" --type app-image \
     --name "${APP_NAME}" \
     --app-version "${APP_VERSION}" \
-    --main-class com.zeroc.IceGridGUI/Main \
+    --main-class com.zeroc.IceGridGUI.Main \
     --main-jar "icegridgui.jar" \
+    --mac-package-identifier com.zeroc.IceGridGUI \
     --icon "${ICON_PATH}" \
     --copyright "Copyright © ZeroC, Inc. All rights reserved." \
     --vendor "ZeroC, Inc." \
