@@ -41,6 +41,11 @@ exclude = [
     "docs\\.zeroc\\.com/ice/3\\.7/releases/ice-3-7-12/",
 ]
 
+# GitHub's blob pages intermittently return 503 to CI runners, so check the raw file instead
+remap = [
+    "^https://github\\.com/([^/]+/[^/]+)/blob/(.+)$ https://raw.githubusercontent.com/$1/$2",
+]
+
 # Exclude paths from being checked
 exclude_path = [
     "cpp/doxygen",

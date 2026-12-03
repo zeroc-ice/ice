@@ -7,12 +7,14 @@ on:
     paths:
       - "**.md"
       - "**.html"
+      - ".lychee.toml"
       - ".github/workflows/links.yml"
   pull_request:
     branches: ["3.7"]
     paths:
       - "**.md"
       - "**.html"
+      - ".lychee.toml"
       - ".github/workflows/links.yml"
 
 jobs:
