@@ -29,6 +29,7 @@ permissions:
 jobs:
   select:
     name: "Select packages"
+    if: github.repository == 'zeroc-ice/ice' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-24.04
     outputs:
       matrix: ${{ steps.select.outputs.matrix }}

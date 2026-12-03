@@ -14,6 +14,7 @@ permissions:
 jobs:
   whitespace-validation:
     name: Validate trailing whitespace and consecutive empty lines
+    if: github.repository == 'zeroc-ice/ice' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-24.04
     steps:
       - name: Checkout repository
