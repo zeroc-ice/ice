@@ -44,8 +44,9 @@ mkdir -p "${INPUT_DIR}"
 cp "${JAR_PATH}" "${INPUT_DIR}/icegridgui.jar"
 
 echo "==> Building Java JRE with jlink..."
-# Module list determined by: jdeps --list-deps icegridgui.jar
-DEPS="java.base,java.datatransfer,java.desktop,java.logging,java.naming,java.prefs,java.xml,jdk.unsupported,jdk.unsupported.desktop"
+# Module list determined by: jdeps --list-deps icegridgui.jar, plus jdk.crypto.ec, which jdeps misses because TLS
+# loads its EC provider as a service; without it, the GUI cannot negotiate ECDHE or verify ECDSA certificates.
+DEPS="java.base,java.datatransfer,java.desktop,java.logging,java.naming,java.prefs,java.xml,jdk.unsupported,jdk.unsupported.desktop,jdk.crypto.ec"
 "${JLINK}" \
     --add-modules "${DEPS}" \
     --strip-debug \
