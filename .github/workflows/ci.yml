@@ -160,6 +160,8 @@ jobs:
 
       - name: Setup Java
         uses: ./.github/actions/setup-java
+        with:
+          cache: gradle
 
       - name: Setup MATLAB
         uses: ./.github/actions/setup-matlab
