@@ -107,7 +107,7 @@ jobs:
         run: ../scripts/generate-cpp-code-coverage.ps1
 
       - name: Generate C++ Coverage Report
-        uses: danielpalme/ReportGenerator-GitHub-Action@861674232075b2c6bd1405a04c4bb9b150653e81 # 5.5.12
+        uses: danielpalme/ReportGenerator-GitHub-Action@70c37c4d588cff5bf9cf190830c6f01dfcfb884b # 5.6.1
         with:
           reports: cpp/coverage/lcov.info
           targetdir: cpp-coverage-report
@@ -169,7 +169,7 @@ jobs:
           dotnet-coverage shutdown dotnet-coverage
 
       - name: Generate Coverage Reports
-        uses: danielpalme/ReportGenerator-GitHub-Action@861674232075b2c6bd1405a04c4bb9b150653e81 # 5.5.12
+        uses: danielpalme/ReportGenerator-GitHub-Action@70c37c4d588cff5bf9cf190830c6f01dfcfb884b # 5.6.1
         with:
           reports: csharp/coverage.cobertura.xml
           targetdir: coveragereport
