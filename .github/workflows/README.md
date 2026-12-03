@@ -42,3 +42,12 @@ use.
 Workflows grant write permissions to the `GITHUB_TOKEN` only at the job level, in the jobs that need them. A called
 workflow gets at most the permissions of the job that calls it, so a permission added to a `build-xxx` or
 `publish-xxx` workflow must also be granted by `build-release` or `publish-release`, and by `nightly-release`.
+
+# CI Workflows
+
+The workflows triggered by a push or a pull request run automatically only in `zeroc-ice/ice`, which includes pull
+requests opened from a fork. In any other repository, such as a fork, their jobs are skipped: run the workflow manually
+from the Actions tab or with `gh workflow run` on the branch to check.
+
+A job added to one of these workflows needs the same `if` condition as the existing jobs, unless it depends on a job
+that already has it.

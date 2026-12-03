@@ -17,6 +17,7 @@ permissions:
 
 jobs:
   copilot-setup-steps:
+    if: github.repository == 'zeroc-ice/ice' || github.event_name == 'workflow_dispatch'
     # Use a dedicated GitHub-hosted larger runner rather than the shared
     # `ubuntu-*` pool, which is sometimes exhausted and leaves the Copilot
     # agent waiting for a runner. GitHub Actions has no availability-based

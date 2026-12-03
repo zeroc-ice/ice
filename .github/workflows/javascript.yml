@@ -1,6 +1,7 @@
 name: JavaScript
 
 on:
+  workflow_dispatch:
   push:
     branches: ["main"]
   pull_request:
@@ -12,6 +13,7 @@ permissions:
 
 jobs:
   prettier:
+    if: github.repository == 'zeroc-ice/ice' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-24.04
     steps:
       - name: Checkout repository
@@ -29,6 +31,7 @@ jobs:
         working-directory: js
 
   eslint:
+    if: github.repository == 'zeroc-ice/ice' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-24.04
     steps:
       - name: Checkout repository
