@@ -25,7 +25,7 @@ jobs:
       - name: Setup Java
         uses: ./.github/actions/setup-java
         with:
-          cache: gradle
+          gradle_cache: checkstyle
 
       - name: Build slice2java
         run: make -C cpp slice2java
@@ -48,7 +48,7 @@ jobs:
       - name: Setup Java
         uses: ./.github/actions/setup-java
         with:
-          cache: gradle
+          gradle_cache: rewrite
 
       - name: Build slice2java
         run: make -C cpp slice2java
