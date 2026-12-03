@@ -21,8 +21,7 @@ public class Main extends JFrame {
         try {
             if (System.getProperty("os.name").startsWith("Mac OS")) {
                 System.setProperty("apple.laf.useScreenMenuBar", "true");
-                System.setProperty(
-                    "com.apple.mrj.application.apple.menu.about.name", "IceGrid GUI");
+                System.setProperty("apple.awt.application.name", "IceGrid GUI");
 
                 // To catch Command+Q
                 System.setProperty("apple.eawt.quitStrategy", "CLOSE_ALL_WINDOWS");
