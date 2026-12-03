@@ -3,7 +3,7 @@ name: Setup Java
 inputs:
   # Release workflows leave this empty, so their artifacts are never built from a restored cache.
   gradle_cache:
-    description: "Name of the Gradle dependency cache to restore and save, shared by jobs with the same name on the same platform; empty for none"
+    description: "Name of the Gradle dependency cache, shared by jobs with the same name on the same platform, restored in every run and saved outside pull requests; empty for none"
     default: ""
 
 runs:
@@ -16,8 +16,18 @@ runs:
         java-version: "17"
 
     - name: Cache Gradle dependencies
-      if: inputs.gradle_cache != ''
+      if: inputs.gradle_cache != '' && github.event_name != 'pull_request'
       uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: |
+          ~/.gradle/caches
+          ~/.gradle/wrapper
+        key: gradle-${{ inputs.gradle_cache }}-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('**/*.gradle*', '**/gradle.properties', '**/gradle-wrapper.properties') }}
+        restore-keys: gradle-${{ inputs.gradle_cache }}-${{ runner.os }}-${{ runner.arch }}-
+
+    - name: Restore Gradle dependencies
+      if: inputs.gradle_cache != '' && github.event_name == 'pull_request'
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: |
           ~/.gradle/caches
