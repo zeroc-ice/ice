@@ -1,1 +1,0 @@
-- The IceGrid GUI macOS app now bundles the Eclipse Temurin 17 Java runtime.
