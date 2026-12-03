@@ -49,7 +49,7 @@ jobs:
             --dir cpp
           gh run download "${{ inputs.run_id }}" `
             --repo ${{ github.repository }} `
-            --name icegridgui-jar `
+            --name icegridgui-jar-Windows `
             --dir java/lib
 
           nuget install ZeroC.LMDB.Tools -Version 0.9.36 -OutputDirectory cpp/msbuild/packages

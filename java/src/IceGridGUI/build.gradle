@@ -12,7 +12,8 @@ if(iceGridGuiUseJavaFX.toBoolean()) {
     if(GradleVersion.current() >= GradleVersion.version('4.1') && JavaVersion.current() > JavaVersion.VERSION_1_10) {
         ext.os = System.properties['os.name']
         if(os == "Mac OS X") {
-            ext.platform = "mac"
+            // OpenJFX publishes the Apple Silicon native libraries under a separate classifier.
+            ext.platform = System.properties['os.arch'] == "aarch64" ? "mac-aarch64" : "mac"
             ext.hasJavaFx = true
         } else if(os.toLowerCase().contains("windows")) {
             ext.platform = "win"
