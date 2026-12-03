@@ -266,6 +266,8 @@ jobs:
 
       - name: Setup Java
         uses: ./.github/actions/setup-java
+        with:
+          cache: gradle
 
       - name: Setup Node
         uses: ./.github/actions/setup-node

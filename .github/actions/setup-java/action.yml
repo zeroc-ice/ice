@@ -1,5 +1,12 @@
 name: Setup Java
 description: Installs Oracle Java 17 using the actions/setup-java action.
+
+inputs:
+  # Release workflows leave this empty, so their artifacts are never built from a restored cache.
+  cache:
+    description: "The build tool whose dependencies actions/setup-java caches, such as gradle; empty for none"
+    default: ""
+
 runs:
   using: "composite"
   steps:
@@ -8,3 +15,4 @@ runs:
       with:
         distribution: "oracle"
         java-version: "17"
+        cache: ${{ inputs.cache }}
