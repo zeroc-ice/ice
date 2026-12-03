@@ -18,6 +18,7 @@ permissions:
 jobs:
   build-and-test:
     name: ${{ matrix.distribution }}-${{ matrix.arch }}
+    if: github.repository == 'zeroc-ice/ice' || github.event_name == 'workflow_dispatch'
     runs-on: ${{ (contains(matrix.arch, 'arm64') || contains(matrix.arch, 'aarch64')) && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}
     strategy:
       fail-fast: false

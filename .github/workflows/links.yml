@@ -20,6 +20,7 @@ permissions:
 
 jobs:
   check-links:
+    if: github.repository == 'zeroc-ice/ice' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
