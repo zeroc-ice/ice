@@ -37,8 +37,6 @@ exclude = [
     "^https?://dotnet\\.microsoft\\.com",
     # Symbol server
     "^https?://symbols\\.zeroc\\.com",
-    # Release notes for unreleased version
-    "docs\\.zeroc\\.com/ice/3\\.7/releases/ice-3-7-12/",
 ]
 
 # GitHub's blob pages intermittently return 503 to CI runners, so check the raw file instead
