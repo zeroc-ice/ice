@@ -156,7 +156,6 @@ your application logic.
 %package -n %{?nameprefix}icegridgui
 Summary: IceGrid GUI admin client.
 Group: Applications/System
-BuildArch: noarch
 Obsoletes: ice-utils < 3.6, %{?nameprefix}ice-utils-java < 3.7
 Requires: java
 %description -n %{?nameprefix}icegridgui
@@ -579,6 +578,9 @@ rm -rf %{buildroot}%{_datadir}/ice
 %dir %{_datadir}/ice
 %{_datadir}/ice/slice
 
+#
+# icegridgui package
+#
 %files -n %{?nameprefix}icegridgui
 %license LICENSE
 %license ICE_LICENSE
