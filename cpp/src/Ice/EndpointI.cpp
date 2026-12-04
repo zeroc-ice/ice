@@ -117,7 +117,7 @@ IceInternal::EndpointI::initWithOptions(vector<string>& args)
     //
     // Replace argument vector with only those we didn't recognize.
     //
-    args = unknown;
+    args = std::move(unknown);
 }
 
 bool

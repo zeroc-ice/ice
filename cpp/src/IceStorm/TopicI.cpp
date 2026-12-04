@@ -532,7 +532,7 @@ TopicImpl::subscribeAndGetPublisher(QoS qos, Ice::ObjectPrx obj)
     }
 
     SubscriberRecord record;
-    record.id = id;
+    record.id = std::move(id);
     record.obj = obj;
     record.theQoS = qos;
     record.topicName = _name;
@@ -666,7 +666,7 @@ TopicImpl::link(const TopicPrx& topic, int cost)
 
         SubscriberRecordKey key;
         key.topic = _id;
-        key.id = id;
+        key.id = std::move(id);
 
         _subscriberMap.put(txn, key, record);
 

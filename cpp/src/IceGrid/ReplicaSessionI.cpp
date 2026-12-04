@@ -170,7 +170,7 @@ ReplicaSessionI::setDatabaseObserver(
         {
             throw Ice::ObjectNotExistException{__FILE__, __LINE__};
         }
-        _observer = observer;
+        _observer = std::move(observer);
 
         serialApplicationObserver = applicationObserver->subscribe(*_observer, _info->name);
         serialAdapterObserver = adapterObserver->subscribe(*_observer, _info->name);

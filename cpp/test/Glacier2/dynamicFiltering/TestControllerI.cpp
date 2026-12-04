@@ -87,7 +87,7 @@ TestControllerI::step(
             //
             // We start with the previous known state.
             //
-            newState = currentState;
+            newState = std::move(currentState);
 
             ++newState.caseIndex;
             if (!(newState.caseIndex < (long)config.cases.size()))
