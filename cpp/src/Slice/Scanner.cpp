@@ -1115,12 +1115,12 @@ int yy_flex_debug = 1;
 
 static const flex_int32_t yy_rule_linenum[53] =
     {   0,
-      130,  142,  143,  150,  151,  152,  159,  178,  191,  201,
-      208,  209,  221,  222,  230,  240,  246,  256,  264,  285,
-      292,  315,  343,  348,  352,  357,  363,  364,  369,  375,
-      400,  405,  411,  412,  427,  432,  440,  445,  451,  461,
-      466,  470,  475,  481,  494,  527,  537,  540,  554,  555,
-      561,  575
+      130,  141,  142,  149,  150,  151,  158,  177,  190,  200,
+      207,  208,  222,  223,  231,  240,  246,  256,  264,  285,
+      293,  314,  340,  345,  349,  354,  360,  361,  366,  372,
+      397,  402,  408,  409,  424,  431,  439,  444,  450,  459,
+      464,  468,  473,  479,  492,  526,  536,  539,  560,  561,
+      569,  583
     } ;
 
 /* The intent behind this definition is that it'll catch
@@ -1140,6 +1140,7 @@ char *yytext;
 #include "GrammarUtil.h"
 #include "Grammar.h"
 
+#include <algorithm>
 #include <iostream>
 #include <cstdlib>
 #include <cmath>
@@ -1153,26 +1154,25 @@ namespace Slice
     using StringTokenMap = map<string, int>;
     StringTokenMap keywordMap;
 
-    int checkKeyword(string& identifier);
+    int checkKeyword(string& identifier, const SourceSpan& span);
     int checkIsScoped(const string& identifier);
 }
 
 // Stores the scanner's current column position. Flex also automatically
 // generates 'yylineno', which stores the scanner's current line number.
 int yycolno = 0;
-// Stores a copy of the filename that the scanner is currently scanning.
-string yyfilename;
 
 namespace
 {
     void nextLine(int count = 1);
     int scanPosition(const char* s);
-    void setLocation(TokenContext* location);
-    void startLocation(TokenContext* location);
-    void endLocation(TokenContext* location);
+    SourceSpan positionSpan();
+    SourceSpan matchSpan();
+    void endSpan(SourceSpan* span);
+    void trimToIdentifier(SourceSpan* span);
 
     void initScanner();
-    void preAction();
+    void preAction(SourceSpan* span);
     void pushState(int newState);
     void popState();
 
@@ -1181,7 +1181,7 @@ namespace
 
 // Override some of the functions flex auto-generates with our own implementations.
 #define YY_USER_INIT initScanner();
-#define YY_USER_ACTION preAction();
+#define YY_USER_ACTION preAction(yylloc);
 #define YY_FATAL_ERROR(msg) fatalError(msg);
 
 #line 1188 "src/Slice/Scanner.cpp"
@@ -1590,7 +1590,6 @@ YY_RULE_SETUP
 #line 130 "src/Slice/Scanner.l"
 {
     pushState(STRING_LITERAL);
-    startLocation(yylloc);
 
     StringTokPtr str = make_shared<StringTok>();
     str->literal = "\"";
@@ -1601,10 +1600,10 @@ YY_RULE_SETUP
    * characters representing newlines and ASCII control characters. Double quotes and single backslashes are matched
    * by other rules in the 'STRING_LITERAL' start-condition. */
 case 2:
-#line 143 "src/Slice/Scanner.l"
+#line 142 "src/Slice/Scanner.l"
 case 3:
 YY_RULE_SETUP
-#line 143 "src/Slice/Scanner.l"
+#line 142 "src/Slice/Scanner.l"
 {
     StringTokPtr str = dynamic_pointer_cast<StringTok>(*yylval);
     str->literal += yytext;
@@ -1613,12 +1612,12 @@ YY_RULE_SETUP
 	YY_BREAK
 /* Matches an escaped double-quote, single-quote, or question mark. */
 case 4:
-#line 151 "src/Slice/Scanner.l"
+#line 150 "src/Slice/Scanner.l"
 case 5:
-#line 152 "src/Slice/Scanner.l"
+#line 151 "src/Slice/Scanner.l"
 case 6:
 YY_RULE_SETUP
-#line 152 "src/Slice/Scanner.l"
+#line 151 "src/Slice/Scanner.l"
 {
     StringTokPtr str = dynamic_pointer_cast<StringTok>(*yylval);
     str->literal += yytext;
@@ -1628,7 +1627,7 @@ YY_RULE_SETUP
 /* Matches an ANSI-C escape code pattern. */
 case 7:
 YY_RULE_SETUP
-#line 159 "src/Slice/Scanner.l"
+#line 158 "src/Slice/Scanner.l"
 {
     StringTokPtr str = dynamic_pointer_cast<StringTok>(*yylval);
     char ansiCode;
@@ -1650,12 +1649,12 @@ YY_RULE_SETUP
 /* Matches an escaped octal value. Octal literals are limited to a max of 3 digits. */
 case 8:
 YY_RULE_SETUP
-#line 178 "src/Slice/Scanner.l"
+#line 177 "src/Slice/Scanner.l"
 {
     int64_t value = std::stoll((yytext + 1), nullptr, 8);
     if (value > 255)
     {
-        currentUnit->error("octal escape sequence out of range: '\\" + string(yytext + 1) + "'");
+        currentUnit->error(matchSpan(), "octal escape sequence out of range: '\\" + string(yytext + 1) + "'");
     }
 
     StringTokPtr str = dynamic_pointer_cast<StringTok>(*yylval);
@@ -1666,7 +1665,7 @@ YY_RULE_SETUP
 /* Matches an escaped hexadecimal value. Hexadecimal literals are limited to a max of 2 digits. */
 case 9:
 YY_RULE_SETUP
-#line 191 "src/Slice/Scanner.l"
+#line 190 "src/Slice/Scanner.l"
 {
     int64_t value = std::stoll((yytext + 2), nullptr, 16);
     assert(value <= 255);
@@ -1679,24 +1678,26 @@ YY_RULE_SETUP
 /* Matches an empty hexadecimal escape value. */
 case 10:
 YY_RULE_SETUP
-#line 201 "src/Slice/Scanner.l"
+#line 200 "src/Slice/Scanner.l"
 {
-    currentUnit->error("no hex digit in hex escape sequence");
+    currentUnit->error(matchSpan(), "no hex digit in hex escape sequence");
     StringTokPtr str = dynamic_pointer_cast<StringTok>(*yylval);
     str->literal += yytext;
 }
 	YY_BREAK
 /* Matches a 4-char or 8-char size universal character code. */
 case 11:
-#line 209 "src/Slice/Scanner.l"
+#line 208 "src/Slice/Scanner.l"
 case 12:
 YY_RULE_SETUP
-#line 209 "src/Slice/Scanner.l"
+#line 208 "src/Slice/Scanner.l"
 {
     int64_t codePoint = std::stoll((yytext + 2), nullptr, 16);
     if (codePoint <= 0xdfff && codePoint >= 0xd800)
     {
-        currentUnit->error("a universal character name cannot designate a surrogate: '" + string(yytext) + "'");
+        currentUnit->error(
+            matchSpan(),
+            "a universal character name cannot designate a surrogate: '" + string(yytext) + "'");
     }
     StringTokPtr str = dynamic_pointer_cast<StringTok>(*yylval);
     str->literal += yytext;
@@ -1705,12 +1706,12 @@ YY_RULE_SETUP
 	YY_BREAK
 /* Matches a universal character code that isn't the correct size, or uses incorrect characters. */
 case 13:
-#line 222 "src/Slice/Scanner.l"
+#line 223 "src/Slice/Scanner.l"
 case 14:
 YY_RULE_SETUP
-#line 222 "src/Slice/Scanner.l"
+#line 223 "src/Slice/Scanner.l"
 {
-    currentUnit->error("unknown escape sequence in string literal: '" + string(yytext) + "'");
+    currentUnit->error(matchSpan(), "unknown escape sequence in string literal: '" + string(yytext) + "'");
     StringTokPtr str = dynamic_pointer_cast<StringTok>(*yylval);
     str->literal += yytext;
     str->v += yytext;
@@ -1720,13 +1721,12 @@ YY_RULE_SETUP
 case 15:
 /* rule 15 can match eol */
 YY_RULE_SETUP
-#line 230 "src/Slice/Scanner.l"
+#line 231 "src/Slice/Scanner.l"
 {
     popState();
-    endLocation(yylloc);
+    endSpan(yylloc);
+    currentUnit->error(*yylloc, "encountered un-escaped EOL while scanning a string literal");
     nextLine();
-
-    currentUnit->error("encountered un-escaped EOL while scanning a string literal");
     return ICE_STRING_LITERAL;
 }
 	YY_BREAK
@@ -1735,7 +1735,7 @@ case 16:
 YY_RULE_SETUP
 #line 240 "src/Slice/Scanner.l"
 {
-    currentUnit->error("encountered un-escaped CR while scanning a string literal; use '\\r' instead");
+    currentUnit->error(matchSpan(), "encountered un-escaped CR while scanning a string literal; use '\\r' instead");
 }
 	YY_BREAK
 /* Matches an unknown escape value. This rule has a lower priority than all the other escape rules because
@@ -1744,7 +1744,7 @@ case 17:
 YY_RULE_SETUP
 #line 246 "src/Slice/Scanner.l"
 {
-    currentUnit->warning(All, "unknown escape sequence in string literal: '" + string{yytext} + "'");
+    currentUnit->warning(matchSpan(), All, "unknown escape sequence in string literal: '" + string{yytext} + "'");
 
     StringTokPtr str = dynamic_pointer_cast<StringTok>(*yylval);
     // Escape the entire sequence.
@@ -1757,7 +1757,7 @@ case 18:
 YY_RULE_SETUP
 #line 256 "src/Slice/Scanner.l"
 {
-    currentUnit->warning(All, "dangling backslash in string literal");
+    currentUnit->warning(matchSpan(), All, "dangling backslash in string literal");
     StringTokPtr str = dynamic_pointer_cast<StringTok>(*yylval);
     str->literal += yytext;
 }
@@ -1769,7 +1769,7 @@ YY_RULE_SETUP
 #line 264 "src/Slice/Scanner.l"
 {
     popState();
-    endLocation(yylloc);
+    endSpan(yylloc);
 
     StringTokPtr str = dynamic_pointer_cast<StringTok>(*yylval);
     str->literal += yytext;
@@ -1781,9 +1781,9 @@ case YY_STATE_EOF(STRING_LITERAL):
 #line 274 "src/Slice/Scanner.l"
 {
     popState();
-    endLocation(yylloc);
+    endSpan(yylloc);
 
-    currentUnit->error("encountered EOF while scanning a string literal");
+    currentUnit->error(*yylloc, "encountered EOF while scanning a string literal");
     return ICE_STRING_LITERAL;
 }
 	YY_BREAK
@@ -1797,15 +1797,14 @@ YY_RULE_SETUP
     // Suggest the escape sequence for the character: its mnemonic form if it has one, and an octal escape otherwise.
     string escape = toStringLiteral(string(1, yytext[0]), "\a\b\f\n\r\t\v", "", Octal, 0);
     currentUnit->error(
+        matchSpan(),
         "encountered invalid control character while scanning a string literal; use '" + escape + "' instead");
 }
 	YY_BREAK
 case 21:
 YY_RULE_SETUP
-#line 292 "src/Slice/Scanner.l"
+#line 293 "src/Slice/Scanner.l"
 {
-    setLocation(yylloc);
-
     IntegerTokPtr itp = make_shared<IntegerTok>();
     itp->literal = string(yytext);
     *yylval = itp;
@@ -1815,12 +1814,12 @@ YY_RULE_SETUP
     }
     catch (const std::out_of_range&)
     {
-        currentUnit->error("integer constant '" + string(yytext) + "' out of range");
+        currentUnit->error(matchSpan(), "integer constant '" + string(yytext) + "' out of range");
         itp->v = INT64_MAX;
     }
     catch (const std::invalid_argument&)
     {
-        currentUnit->error("invalid integer constant '" + string(yytext) + "'");
+        currentUnit->error(matchSpan(), "invalid integer constant '" + string(yytext) + "'");
         itp->v = INT64_MAX;
     }
     return ICE_INTEGER_LITERAL;
@@ -1828,10 +1827,8 @@ YY_RULE_SETUP
 	YY_BREAK
 case 22:
 YY_RULE_SETUP
-#line 315 "src/Slice/Scanner.l"
+#line 314 "src/Slice/Scanner.l"
 {
-    setLocation(yylloc);
-
     errno = 0;
     FloatingTokPtr ftp = make_shared<FloatingTok>();
     *yylval = ftp;
@@ -1845,11 +1842,11 @@ YY_RULE_SETUP
     ftp->v = strtod(literal.c_str(), 0);
     if ((ftp->v == HUGE_VAL || ftp->v == -HUGE_VAL) && errno == ERANGE)
     {
-        currentUnit->error("floating-point constant '" + string{yytext} + "' too large (overflow)");
+        currentUnit->error(matchSpan(), "floating-point constant '" + string{yytext} + "' too large (overflow)");
     }
     else if (ftp->v == 0 && errno == ERANGE)
     {
-        currentUnit->error("floating-point constant '" + string{yytext} + "' too small (underflow)");
+        currentUnit->error(matchSpan(), "floating-point constant '" + string{yytext} + "' too small (underflow)");
     }
     return ICE_FLOATING_POINT_LITERAL;
 }
@@ -1858,7 +1855,7 @@ YY_RULE_SETUP
 /* Matches and records a triple-slash style doc-comment. */
 case 23:
 YY_RULE_SETUP
-#line 343 "src/Slice/Scanner.l"
+#line 340 "src/Slice/Scanner.l"
 {
     currentUnit->appendToDocComment(yytext + 3);
 }
@@ -1866,7 +1863,7 @@ YY_RULE_SETUP
 /* Matches and consumes a C++ style comment. */
 case 24:
 YY_RULE_SETUP
-#line 348 "src/Slice/Scanner.l"
+#line 345 "src/Slice/Scanner.l"
 {}
 	YY_BREAK
 /* Matches the start of a C style doc-comment, and switches the scanner to the C_DOC_COMMENT state.
@@ -1878,7 +1875,7 @@ YY_LINENO_REWIND_TO(yy_bp + 3);
 (yy_c_buf_p) = yy_cp = yy_bp + 3;
 YY_DO_BEFORE_ACTION; /* set up yytext again */
 YY_RULE_SETUP
-#line 352 "src/Slice/Scanner.l"
+#line 349 "src/Slice/Scanner.l"
 {
     pushState(C_DOC_COMMENT);
 }
@@ -1886,7 +1883,7 @@ YY_RULE_SETUP
 /* Matches the start of a C style comment, and switches the scanner to the C_COMMENT state. */
 case 26:
 YY_RULE_SETUP
-#line 357 "src/Slice/Scanner.l"
+#line 354 "src/Slice/Scanner.l"
 {
     pushState(C_COMMENT);
 }
@@ -1894,10 +1891,10 @@ YY_RULE_SETUP
 /* Matches any character except for newlines and adds them to the comments. '*' are matched one at a time to ensure
    * Flex scans '* /' correctly. Flex prioritizes longer matches over shorter ones, so '* /' will match before '*'. */
 case 27:
-#line 364 "src/Slice/Scanner.l"
+#line 361 "src/Slice/Scanner.l"
 case 28:
 YY_RULE_SETUP
-#line 364 "src/Slice/Scanner.l"
+#line 361 "src/Slice/Scanner.l"
 {
     yymore();
 }
@@ -1906,7 +1903,7 @@ YY_RULE_SETUP
 case 29:
 /* rule 29 can match eol */
 YY_RULE_SETUP
-#line 369 "src/Slice/Scanner.l"
+#line 366 "src/Slice/Scanner.l"
 {
     nextLine(yyleng);
     yymore();
@@ -1915,7 +1912,7 @@ YY_RULE_SETUP
 /* Matches the end of a C style comment, and reverts the scanner state to what it previously was. */
 case 30:
 YY_RULE_SETUP
-#line 375 "src/Slice/Scanner.l"
+#line 372 "src/Slice/Scanner.l"
 {
     string comment(yytext);
     // The last 2 characters are the '*/' matched by this rule.
@@ -1930,9 +1927,9 @@ YY_RULE_SETUP
 /* Handles reaching EOF while scanning a C style comment by issuing a warning but continuing normally. */
 case YY_STATE_EOF(C_COMMENT):
 case YY_STATE_EOF(C_DOC_COMMENT):
-#line 387 "src/Slice/Scanner.l"
+#line 384 "src/Slice/Scanner.l"
 {
-    currentUnit->error("encountered EOF while scanning a comment");
+    currentUnit->error(positionSpan(), "encountered EOF while scanning a comment");
     if (YY_START == C_DOC_COMMENT)
     {
         currentUnit->setDocComment(yytext);
@@ -1945,7 +1942,7 @@ case YY_STATE_EOF(C_DOC_COMMENT):
 /* Matches the empty preprocessor directive. */
 case 31:
 YY_RULE_SETUP
-#line 400 "src/Slice/Scanner.l"
+#line 397 "src/Slice/Scanner.l"
 {
     pushState(PREPROCESS);
 }
@@ -1953,18 +1950,18 @@ YY_RULE_SETUP
 /* Matches a line preprocessor directive, but missing a line number. */
 case 32:
 YY_RULE_SETUP
-#line 405 "src/Slice/Scanner.l"
+#line 402 "src/Slice/Scanner.l"
 {
     pushState(PREPROCESS);
-    currentUnit->error("missing line number in line preprocessor directive");
+    currentUnit->error(matchSpan(), "missing line number in line preprocessor directive");
 }
 	YY_BREAK
 /* Matches a line preprocessor directive (optionally with a file specified afterwards). */
 case 33:
-#line 412 "src/Slice/Scanner.l"
+#line 409 "src/Slice/Scanner.l"
 case 34:
 YY_RULE_SETUP
-#line 412 "src/Slice/Scanner.l"
+#line 409 "src/Slice/Scanner.l"
 {
     int includeAction = scanPosition(yytext);
     if (yylineno == 0 || includeAction == 1) // Push: Indicated the scanner has started scanning a new file.
@@ -1982,18 +1979,20 @@ YY_RULE_SETUP
    * found while scanning a preprocessor directive. */
 case 35:
 YY_RULE_SETUP
-#line 427 "src/Slice/Scanner.l"
+#line 424 "src/Slice/Scanner.l"
 {
-    currentUnit->error("encountered unexpected token while scanning preprocessor directive: '" + string(yytext) + "'");
+    currentUnit->error(
+        matchSpan(),
+        "encountered unexpected token while scanning preprocessor directive: '" + string(yytext) + "'");
 }
 	YY_BREAK
 /* Matches a new-line character or EOF. This signals the end of the preprocessor statement. */
 case 36:
 /* rule 36 can match eol */
-#line 433 "src/Slice/Scanner.l"
+#line 432 "src/Slice/Scanner.l"
 YY_RULE_SETUP
 case YY_STATE_EOF(PREPROCESS):
-#line 433 "src/Slice/Scanner.l"
+#line 432 "src/Slice/Scanner.l"
 {
     popState();
     nextLine();
@@ -2002,7 +2001,7 @@ case YY_STATE_EOF(PREPROCESS):
 /* ========== Metadata ========== */
 case 37:
 YY_RULE_SETUP
-#line 440 "src/Slice/Scanner.l"
+#line 439 "src/Slice/Scanner.l"
 {
     pushState(METADATA);
     return ICE_METADATA_OPEN;
@@ -2010,7 +2009,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 38:
 YY_RULE_SETUP
-#line 445 "src/Slice/Scanner.l"
+#line 444 "src/Slice/Scanner.l"
 {
     pushState(METADATA);
     return ICE_FILE_METADATA_OPEN;
@@ -2019,10 +2018,9 @@ YY_RULE_SETUP
 /* Matches the start of a metadata string, then switches the scanner into STRING_LITERAL mode. */
 case 39:
 YY_RULE_SETUP
-#line 451 "src/Slice/Scanner.l"
+#line 450 "src/Slice/Scanner.l"
 {
     pushState(STRING_LITERAL);
-    startLocation(yylloc);
 
     StringTokPtr str = make_shared<StringTok>();
     str->literal = "\"";
@@ -2032,7 +2030,7 @@ YY_RULE_SETUP
 /* Matches commas between string literals in quoted metadata and forwards them to the parser. */
 case 40:
 YY_RULE_SETUP
-#line 461 "src/Slice/Scanner.l"
+#line 459 "src/Slice/Scanner.l"
 {
     return yytext[0];
 }
@@ -2041,14 +2039,14 @@ YY_RULE_SETUP
 case 41:
 /* rule 41 can match eol */
 YY_RULE_SETUP
-#line 466 "src/Slice/Scanner.l"
+#line 464 "src/Slice/Scanner.l"
 {
     nextLine(yyleng);
 }
 	YY_BREAK
 case 42:
 YY_RULE_SETUP
-#line 470 "src/Slice/Scanner.l"
+#line 468 "src/Slice/Scanner.l"
 {
     popState();
     return ICE_METADATA_CLOSE;
@@ -2056,7 +2054,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 43:
 YY_RULE_SETUP
-#line 475 "src/Slice/Scanner.l"
+#line 473 "src/Slice/Scanner.l"
 {
     popState();
     return ICE_FILE_METADATA_CLOSE;
@@ -2065,11 +2063,11 @@ YY_RULE_SETUP
 /* Matches any characters not matched by another metadata rule (except whitespace), and reports an error. */
 case 44:
 YY_RULE_SETUP
-#line 481 "src/Slice/Scanner.l"
+#line 479 "src/Slice/Scanner.l"
 {
     ostringstream msg;
     msg << "invalid tokens in metadata: '" << yytext << "' (maybe you forgot to wrap it in quotes?)";
-    currentUnit->error(msg.str());
+    currentUnit->error(matchSpan(), msg.str());
 
     StringTokPtr str = make_shared<StringTok>();
     str->literal = yytext;
@@ -2081,28 +2079,29 @@ YY_RULE_SETUP
 case 45:
 /* rule 45 can match eol */
 YY_RULE_SETUP
-#line 494 "src/Slice/Scanner.l"
+#line 492 "src/Slice/Scanner.l"
 {
     StringTokPtr ident = make_shared<StringTok>();
     ident->v = *yytext == '\\' ? yytext + 1 : yytext;
     ident->v.erase(ident->v.find_first_of(" \t\v\n\r\f("));
     *yylval = ident;
+    trimToIdentifier(yylloc);
     if (*yytext == '\\')
     {
         if (checkIsScoped(ident->v) == ICE_SCOPED_IDENTIFIER)
         {
-            currentUnit->error("Operation identifiers cannot be scoped: '" + (ident->v) + "'");
+            currentUnit->error(*yylloc, "Operation identifiers cannot be scoped: '" + (ident->v) + "'");
         }
         return ICE_IDENT_OPEN;
     }
-    int st = checkKeyword(ident->v);
+    int st = checkKeyword(ident->v, *yylloc);
     if (st == ICE_IDENTIFIER)
     {
         return ICE_IDENT_OPEN;
     }
     else if (st == ICE_SCOPED_IDENTIFIER)
     {
-        currentUnit->error("Operation identifiers cannot be scoped: '" + (ident->v) + "'");
+        currentUnit->error(*yylloc, "Operation identifiers cannot be scoped: '" + (ident->v) + "'");
         return ICE_IDENT_OPEN;
     }
     else if (st == ICE_OPTIONAL)
@@ -2117,31 +2116,42 @@ YY_RULE_SETUP
 	YY_BREAK
 case 46:
 YY_RULE_SETUP
-#line 527 "src/Slice/Scanner.l"
+#line 526 "src/Slice/Scanner.l"
 {
     StringTokPtr ident = make_shared<StringTok>();
     ident->v = *yytext == '\\' ? yytext + 1 : yytext;
     *yylval = ident;
-    return *yytext == '\\' ? checkIsScoped(ident->v) : checkKeyword(ident->v);
+    return *yytext == '\\' ? checkIsScoped(ident->v) : checkKeyword(ident->v, *yylloc);
 }
 	YY_BREAK
 /* ========== Whitespace ========== */
 /* Matches and consumes any whitespace, except for newlines. */
 case 47:
 YY_RULE_SETUP
-#line 537 "src/Slice/Scanner.l"
+#line 536 "src/Slice/Scanner.l"
 {}
 	YY_BREAK
 /* Matches and consumes newlines, but only when the scanner isn't in a sub-scanner. */
 case 48:
 /* rule 48 can match eol */
 YY_RULE_SETUP
-#line 540 "src/Slice/Scanner.l"
+#line 539 "src/Slice/Scanner.l"
 {
     nextLine(yyleng);
 }
 	YY_BREAK
 /* ========== Others ========== */
+/* Matches EOF in every state without its own EOF rule. EOF doesn't run 'YY_USER_ACTION', so this sets the
+   * span of the end-of-file token to the scanner's current position. */
+case YY_STATE_EOF(INITIAL):
+case YY_STATE_EOF(SLICE):
+case YY_STATE_EOF(METADATA):
+#line 547 "src/Slice/Scanner.l"
+{
+    *yylloc = positionSpan();
+    yyterminate();
+}
+	YY_BREAK
 /* Handles UTF-8 BOMs.
    * The scanner has a special 'INITIAL' state, which it enters whenever it hits the start of a file.
    * This occurs when parsing initially begins, but also when we see the start of an '#include'd file.
@@ -2152,14 +2162,16 @@ YY_RULE_SETUP
    * If we see a BOM in any other state, we emit an error and throw it away. */
 case 49:
 YY_RULE_SETUP
-#line 554 "src/Slice/Scanner.l"
+#line 560 "src/Slice/Scanner.l"
 { /* do nothing */ }
 	YY_BREAK
 case 50:
 YY_RULE_SETUP
-#line 555 "src/Slice/Scanner.l"
+#line 561 "src/Slice/Scanner.l"
 {
-    currentUnit->error("encountered unexpected UTF-8 BOM in input; BOMs can only appear at the beginning of files");
+    currentUnit->error(
+        matchSpan(),
+        "encountered unexpected UTF-8 BOM in input; BOMs can only appear at the beginning of files");
 }
 	YY_BREAK
 /* Matches invalid characters, one at a time to make this the 2nd lowest priority rule. All printable ASCII
@@ -2167,7 +2179,7 @@ YY_RULE_SETUP
 case 51:
 /* rule 51 can match eol */
 YY_RULE_SETUP
-#line 561 "src/Slice/Scanner.l"
+#line 569 "src/Slice/Scanner.l"
 {
     stringstream s;
     s << "illegal input character: '\\";
@@ -2176,7 +2188,7 @@ YY_RULE_SETUP
     s << oct << static_cast<int>(static_cast<unsigned char>(yytext[0]));
     s << "'";
 
-    currentUnit->error(s.str());
+    currentUnit->error(matchSpan(), s.str());
     return BAD_TOKEN;
 }
 	YY_BREAK
@@ -2184,22 +2196,17 @@ YY_RULE_SETUP
    * This is the lowest priority rule in the scanner, and is only active while not in a sub-scanner. */
 case 52:
 YY_RULE_SETUP
-#line 575 "src/Slice/Scanner.l"
+#line 583 "src/Slice/Scanner.l"
 {
-    setLocation(yylloc);
     return yytext[0];
 }
 	YY_BREAK
 case 53:
 YY_RULE_SETUP
-#line 580 "src/Slice/Scanner.l"
+#line 587 "src/Slice/Scanner.l"
 YY_FATAL_ERROR( "flex scanner jammed" );
 	YY_BREAK
-#line 2199 "src/Slice/Scanner.cpp"
-case YY_STATE_EOF(INITIAL):
-case YY_STATE_EOF(SLICE):
-case YY_STATE_EOF(METADATA):
-	yyterminate();
+#line 2210 "src/Slice/Scanner.cpp"
 
 	case YY_END_OF_BUFFER:
 		{
@@ -3198,7 +3205,7 @@ void yyfree (void * ptr )
 
 /* %ok-for-header */
 
-#line 580 "src/Slice/Scanner.l"
+#line 587 "src/Slice/Scanner.l"
 
 
 // NOLINTEND
@@ -3209,7 +3216,7 @@ namespace Slice
     // If the identifier is a keyword, return the
     // corresponding keyword token; otherwise, return
     // an identifier token.
-    int checkKeyword(string& identifier)
+    int checkKeyword(string& identifier, const SourceSpan& span)
     {
         const auto pos = keywordMap.find(identifier);
         if (pos != keywordMap.end())
@@ -3217,6 +3224,7 @@ namespace Slice
             if (pos->first != identifier)
             {
                 currentUnit->error(
+                    span,
                     "illegal identifier: '" + identifier + "' differs from keyword '" + pos->first +
                     "' only in capitalization");
                 identifier = pos->first;
@@ -3271,35 +3279,49 @@ namespace
                 }
                 else
                 {
-                    currentUnit->error("mismatched quotations in line directive");
+                    currentUnit->error(matchSpan(), "mismatched quotations in line directive");
                     line = line.substr(1);
                 }
             }
             lineTypeCode = currentUnit->setCurrentFile(line, newLineNumber);
-            yyfilename = string(line);
         }
         yylineno = newLineNumber;
         return lineTypeCode;
     }
 
-    void setLocation(TokenContext* location)
+    // Returns an empty span at the scanner's position.
+    SourceSpan positionSpan()
     {
-        startLocation(location);
-        endLocation(location);
+        return {currentUnit->currentFile(), yylineno, yycolno, yylineno, yycolno};
     }
 
-    void startLocation(TokenContext* location)
+    // Returns the span of the text the scanner just matched, which must not contain a newline.
+    SourceSpan matchSpan()
     {
-        location->firstLine = yylineno;
-        // The string has already been scanned, so the scanner is positioned at the end of it.
-        location->firstColumn = yycolno - yyleng;
-        location->filename = yyfilename;
+        SourceSpan span = positionSpan();
+        span.firstColumn -= yyleng;
+        return span;
     }
 
-    void endLocation(TokenContext* location)
+    void endSpan(SourceSpan* span)
     {
-        location->lastLine = yylineno;
-        location->lastColumn = yycolno;
+        span->lastLine = yylineno;
+        span->lastColumn = yycolno;
+    }
+
+    // Trims the span of an 'identifier(' token to its identifier, and moves the scanner past any newlines between the
+    // identifier and the parenthesis.
+    void trimToIdentifier(SourceSpan* span)
+    {
+        string_view text{yytext, static_cast<size_t>(yyleng)};
+        span->lastColumn = span->firstColumn + static_cast<int>(text.find_first_of(" \t\v\n\r\f("));
+
+        auto newlines = static_cast<int>(count(text.begin(), text.end(), '\n'));
+        if (newlines > 0)
+        {
+            nextLine(newlines);
+            yycolno = static_cast<int>(text.size() - text.rfind('\n') - 1);
+        }
     }
 
     // This function is always called once, right before scanning begins.
@@ -3338,9 +3360,15 @@ namespace
     }
 
     // This function is always called directly after a match has been made, but directly before its action block is run.
-    void preAction()
+    void preAction(SourceSpan* span)
     {
         yycolno += yyleng;
+
+        // A string literal is scanned in pieces; its span starts at the opening quote and ends at the closing one.
+        if (YY_START != STRING_LITERAL)
+        {
+            *span = matchSpan();
+        }
 
         // We only use the 'INITIAL' state to consume BOMs, which can only validly be the first match in a file. This
         // function being called means a match has already been made, so we switch states since BOMs are no longer valid.
@@ -3383,7 +3411,7 @@ namespace
     // This function is called whenever the scanner encounters an unrecoverable error.
     void yynoreturn fatalError(const char* msg)
     {
-        cerr << yyfilename << ":" << yylineno << ":" << yycolno << ": fatal error: " << msg << endl
+        cerr << currentUnit->currentFile() << ":" << yylineno << ":" << yycolno << ": fatal error: " << msg << endl
              << "\tlast matched text: '" << yytext << "'" << endl
              << "\tlast scanner state: '" << YY_START << "'" << endl;
         exit(YY_EXIT_FAILURE);

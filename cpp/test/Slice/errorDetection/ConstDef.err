@@ -8,24 +8,25 @@ ConstDef.ice:76: initializer of type 'string' is incompatible with the type 'byt
 ConstDef.ice:77: initializer of type 'double' is incompatible with the type 'short' of constant 'ic6'
 ConstDef.ice:78: type of initializer is incompatible with the type 'int' of constant 'ic7'
 ConstDef.ice:79: initializer of type 'bool' is incompatible with the type 'long' of constant 'ic8'
-ConstDef.ice:81: missing name
-ConstDef.ice:84: 'two' does not designate an enumerator of '::Test::color'
-ConstDef.ice:85: type of initializer is incompatible with the type of constant 'ic10'
-ConstDef.ice:94: integer constant '-9223372036854775809' out of range
-ConstDef.ice:95: integer constant '+9223372036854775808' out of range
-ConstDef.ice:99: initializer '-2147483649' for constant 'i3' out of range for type int
-ConstDef.ice:100: initializer '2147483648' for constant 'i4' out of range for type int
-ConstDef.ice:104: initializer '-32769' for constant 's3' out of range for type short
-ConstDef.ice:105: initializer '32768' for constant 's4' out of range for type short
-ConstDef.ice:109: initializer '-1' for constant 'b3' out of range for type byte
-ConstDef.ice:110: initializer '256' for constant 'b4' out of range for type byte
-ConstDef.ice:122: initializer '32767' for constant 'c5' out of range for type byte
-ConstDef.ice:123: initializer '2147483647' for constant 'c6' out of range for type short
-ConstDef.ice:124: initializer '9223372036854775807' for constant 'c7' out of range for type int
-ConstDef.ice:135: warning: unknown escape sequence in string literal: '\g'
-ConstDef.ice:136: unknown escape sequence in string literal: '\u000N'
-ConstDef.ice:137: unknown escape sequence in string literal: '\U0000000K'
-ConstDef.ice:138: octal escape sequence out of range: '\455'
-ConstDef.ice:139: no hex digit in hex escape sequence
-ConstDef.ice:140: a universal character name cannot designate a surrogate: '\uD83C'
-ConstDef.ice:140: a universal character name cannot designate a surrogate: '\uDF4C'
+ConstDef.ice:81: initializer of type 'string' is incompatible with the type 'int' of constant 'ic11'
+ConstDef.ice:83: missing name
+ConstDef.ice:86: 'two' does not designate an enumerator of '::Test::color'
+ConstDef.ice:87: type of initializer is incompatible with the type of constant 'ic10'
+ConstDef.ice:96: integer constant '-9223372036854775809' out of range
+ConstDef.ice:97: integer constant '+9223372036854775808' out of range
+ConstDef.ice:101: initializer '-2147483649' for constant 'i3' out of range for type int
+ConstDef.ice:102: initializer '2147483648' for constant 'i4' out of range for type int
+ConstDef.ice:106: initializer '-32769' for constant 's3' out of range for type short
+ConstDef.ice:107: initializer '32768' for constant 's4' out of range for type short
+ConstDef.ice:111: initializer '-1' for constant 'b3' out of range for type byte
+ConstDef.ice:112: initializer '256' for constant 'b4' out of range for type byte
+ConstDef.ice:124: initializer '32767' for constant 'c5' out of range for type byte
+ConstDef.ice:125: initializer '2147483647' for constant 'c6' out of range for type short
+ConstDef.ice:126: initializer '9223372036854775807' for constant 'c7' out of range for type int
+ConstDef.ice:137: warning: unknown escape sequence in string literal: '\g'
+ConstDef.ice:138: unknown escape sequence in string literal: '\u000N'
+ConstDef.ice:139: unknown escape sequence in string literal: '\U0000000K'
+ConstDef.ice:140: octal escape sequence out of range: '\455'
+ConstDef.ice:141: no hex digit in hex escape sequence
+ConstDef.ice:142: a universal character name cannot designate a surrogate: '\uD83C'
+ConstDef.ice:142: a universal character name cannot designate a surrogate: '\uDF4C'
