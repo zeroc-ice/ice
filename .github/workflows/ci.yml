@@ -28,15 +28,18 @@ jobs:
           # Release builds
           - os: ubuntu-24.04
             config: release
+            gradle_cache: java
             cross_test_flags: "--all-cross"
 
           - os: windows-2025
             config: release
+            gradle_cache: java
             build_flags: "/p:Platform=x64 /p:Configuration=Release"
             cross_test_flags: "--all-cross --platform=x64"
 
           - os: xcode-27
             config: release
+            gradle_cache: java
             cross_test_flags: "--all-cross"
 
           # C++11 release builds
@@ -161,6 +164,8 @@ jobs:
 
       - name: Setup Java
         uses: ./.github/actions/setup-java
+        with:
+          gradle_cache: ${{ matrix.gradle_cache || '' }}
 
       - name: Setup MATLAB
         uses: ./.github/actions/setup-matlab
@@ -184,6 +189,13 @@ jobs:
           msbuild_project: ${{ matrix.msbuild_project }}
           build_cpp_and_python: ${{ matrix.build_cpp_and_python }}
         timeout-minutes: 90
+
+      # On Windows, the files the Gradle daemon keeps open under ~/.gradle/caches make the cache save fail.
+      - name: Stop the Gradle daemon
+        if: runner.os == 'Windows' && matrix.gradle_cache
+        working-directory: java
+        run: ./gradlew.bat --stop
+        shell: pwsh
 
       - name: Install testing dependencies from pip
         run: python3 -m pip install passlib cryptography numpy
