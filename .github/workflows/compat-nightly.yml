@@ -57,6 +57,8 @@ jobs:
       - name: Setup Java
         uses: ./head/.github/actions/setup-java
         if: matrix.os == 'ubuntu-24.04'
+        with:
+          gradle_cache: java
 
       - name: Setup Python
         uses: ./head/.github/actions/setup-python
