@@ -834,7 +834,7 @@ NodeI::ready(
         // Activate the replica here since the replica is now ready
         // for duty.
         setState(NodeState::NodeStateNormal);
-        _coordinatorProxy = coordinator;
+        _coordinatorProxy = std::move(coordinator);
 
         if (!_checkTask)
         {

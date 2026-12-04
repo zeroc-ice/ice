@@ -346,7 +346,7 @@ Parser::current(const list<string>& args)
     {
         auto manager = findManagerByCategory(args.front());
         manager->ice_ping();
-        _defaultManager = manager;
+        _defaultManager = std::move(manager);
     }
     catch (const std::exception&)
     {

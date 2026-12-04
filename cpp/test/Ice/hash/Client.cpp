@@ -118,7 +118,7 @@ Client::run(int argc, char** argv)
 
     for (const auto s : proxyString)
     {
-        bool inserted = hashes.insert(hash<ObjectPrx>{}(*communicator->stringToProxy(string{s}))).second;
+        bool inserted = hashes.insert(hash<ObjectPrx>{}(*communicator->stringToProxy(s))).second;
         test(inserted);
     }
 

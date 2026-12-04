@@ -162,8 +162,8 @@ namespace IceInternal
         ReferenceFactoryPtr _referenceFactory;
         OutgoingConnectionFactoryPtr _outgoingConnectionFactory;
         ObjectAdapterFactoryPtr _objectAdapterFactory;
-        ProtocolSupport _protocolSupport;
-        bool _preferIPv6;
+        ProtocolSupport _protocolSupport{EnableBoth};
+        bool _preferIPv6{false};
         NetworkProxyPtr _networkProxy;
         ThreadPoolPtr _clientThreadPool;
         ThreadPoolPtr _serverThreadPool;
@@ -194,7 +194,7 @@ namespace IceInternal
             PerThread,
             Shared
         };
-        ImplicitContextKind _implicitContextKind;
+        ImplicitContextKind _implicitContextKind{None};
         // Only set when _implicitContextKind == Shared.
         Ice::ImplicitContextPtr _sharedImplicitContext;
         Ice::SSL::SSLEnginePtr _sslEngine;

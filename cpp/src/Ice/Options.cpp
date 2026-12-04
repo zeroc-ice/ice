@@ -658,7 +658,7 @@ IceInternal::Options::parse(const StringVector& args)
                     string err = "`-";
                     if (opt.size() != 1)
                     {
-                        err += "-";
+                        err += '-';
                     }
                     err += opt;
                     err += "' option requires an argument";

@@ -13,9 +13,9 @@ namespace Ice
         std::chrono::seconds connectTimeout;
         std::chrono::seconds closeTimeout;
         std::chrono::seconds idleTimeout;
-        bool enableIdleCheck;
+        bool enableIdleCheck{false};
         std::chrono::seconds inactivityTimeout;
-        int maxDispatches;
+        int maxDispatches{0};
     };
 }
 
