@@ -118,7 +118,6 @@ your application logic.
 #
 %package -n %{?nameprefix}icegridgui
 Summary: IceGrid GUI admin client.
-BuildArch: noarch
 Requires: java
 %description -n %{?nameprefix}icegridgui
 The IceGrid service helps you locate, deploy and manage Ice servers.
@@ -436,6 +435,9 @@ cp -p java/lib/icegridgui.jar %{buildroot}%{_javadir}/icegridgui.jar
 %dir %{_datadir}/ice
 %{_datadir}/ice/slice
 
+#
+# icegridgui package
+#
 %files -n %{?nameprefix}icegridgui
 %license LICENSE
 %license ICE_LICENSE
