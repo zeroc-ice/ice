@@ -31,19 +31,23 @@ jobs:
           # Release builds
           - os: xcode-27
             config: "release"
+            gradle_cache: java
             # We want to test C++ and Swift only (in each direction)
             cross_test_flags: "--all-cross --filter cpp --filter swift"
             python_tests: true
           - os: ubuntu-24.04
             config: "release"
+            gradle_cache: java
             cross_test_flags: "--all-cross"
           - os: ubuntu-24.04-arm
             config: "release"
+            gradle_cache: java
             build_flags: "SKIP=csharp" # Skip C# on ARM as .NET compiler keeps crashing
             test_flags: "--rfilter=csharp"
             python_tests: true
           - os: windows-2022
             config: "release"
+            gradle_cache: java
             build_flags: "/p:Platform=x64"
             test_flags: "--platform=x64"
             python_tests: true
@@ -56,6 +60,7 @@ jobs:
             python_tests: true
           - os: windows-2025
             config: "release"
+            gradle_cache: java
             build_flags: "/p:Platform=x64"
             test_flags: "--platform=x64"
             python_tests: true
@@ -63,12 +68,14 @@ jobs:
           # Debug builds
           - os: xcode-27
             config: "debug"
+            gradle_cache: java
             build_flags: "OPTIMIZE=no"
             test_flags: "--swift-config=debug --csharp-config=Debug"
             python_tests: true
             enable_csharp_analysis: true
           - os: ubuntu-24.04
             config: "debug"
+            gradle_cache: java
             build_flags: "OPTIMIZE=no"
             test_flags: "--csharp-config=Debug"
             python_tests: true
@@ -120,6 +127,7 @@ jobs:
           # Android 16
           - os: ubuntu-24.04
             config: "android"
+            gradle_cache: android
             android_platform: "android-36"
             working_directory: "java"
             test_flags: "--android --controller-app"
@@ -130,6 +138,7 @@ jobs:
           # Android 17
           - os: ubuntu-24.04
             config: "android-17"
+            gradle_cache: android
             android_platform: "android-37.0"
             working_directory: "java"
             test_flags: "--android --controller-app"
@@ -141,6 +150,7 @@ jobs:
           # runs the test server (started by setup-android-bt), the other runs the client.
           - os: ubuntu-24.04
             config: "android-bt"
+            gradle_cache: android-bt
             android_platform: "android-36"
             android_bt: true
             working_directory: "java"
@@ -162,6 +172,7 @@ jobs:
           # The same Bluetooth run as above, but on Android 17.
           - os: ubuntu-24.04
             config: "android-17-bt"
+            gradle_cache: android-bt
             android_platform: "android-37.0"
             android_bt: true
             working_directory: "java"
@@ -267,6 +278,8 @@ jobs:
 
       - name: Setup Java
         uses: ./.github/actions/setup-java
+        with:
+          gradle_cache: ${{ matrix.gradle_cache || '' }}
 
       - name: Setup Node
         uses: ./.github/actions/setup-node
@@ -340,6 +353,13 @@ jobs:
           build_flags: ${{ matrix.build_flags || '' }}
           msbuild_command: ${{ matrix.msbuild_command || 'msbuild /m' }}
           msbuild_project: ${{ matrix.msbuild_project || 'ice.proj' }}
+
+      # On Windows, the files the Gradle daemon keeps open under ~/.gradle/caches make the cache save fail.
+      - name: Stop the Gradle daemon
+        if: runner.os == 'Windows' && matrix.gradle_cache
+        working-directory: java
+        run: ./gradlew.bat --stop
+        shell: pwsh
 
       - name: Install testing dependencies from pip
         run: python3 -m pip install passlib cryptography numpy
