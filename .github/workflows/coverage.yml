@@ -200,7 +200,7 @@ jobs:
       - name: Setup Java
         uses: ./.github/actions/setup-java
         with:
-          gradle_cache: coverage
+          gradle_cache: java
 
       - name: Setup Python
         uses: ./.github/actions/setup-python
