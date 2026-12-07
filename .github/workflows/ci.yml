@@ -635,8 +635,9 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           gh cache list --ref "$GITHUB_REF" --key ccache- --limit 1000 --json id,key,createdAt \
-            --jq 'group_by(.key | sub("-[0-9a-f]{40}-?$"; "")) | .[] | sort_by(.createdAt) | .[:-1] | .[].id' |
-          while read -r id; do
+            --jq 'group_by(.key | sub("-[0-9a-f]{40}-?$"; "")) | .[] | sort_by(.createdAt) | .[:-1][] | "\(.id) \(.key)"' |
+          while read -r id key; do
+            echo "Deleting $key"
             gh cache delete "$id"
           done
         shell: bash
