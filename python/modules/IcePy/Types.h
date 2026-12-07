@@ -419,8 +419,8 @@ namespace IcePy
         const ValueInfoPtr base;
         const DataMemberList members;
         const DataMemberList optionalMembers;
-        PyObject* pythonType; // Borrowed reference - the enclosing Python module owns the reference.
-        PyObject* typeObj;    // Borrowed reference - the "_t_XXX" variable owns the reference.
+        PyObject* pythonType{nullptr}; // Borrowed reference - the enclosing Python module owns the reference.
+        PyObject* typeObj{nullptr};    // Borrowed reference - the "_t_XXX" variable owns the reference.
         const bool defined{false};
 
     private:
@@ -451,8 +451,8 @@ namespace IcePy
             const Ice::StringSeq* = nullptr) final;
 
         const std::string id;
-        PyObject* pythonType; // Borrowed reference - the enclosing Python module owns the reference.
-        PyObject* typeObj;    // Borrowed reference - the "_t_XXX" variable owns the reference.
+        PyObject* pythonType{nullptr}; // Borrowed reference - the enclosing Python module owns the reference.
+        PyObject* typeObj{nullptr};    // Borrowed reference - the "_t_XXX" variable owns the reference.
 
     private:
         ProxyInfo(std::string);

@@ -63,7 +63,7 @@ Client::run(int argc, char** argv)
     // Plugin directory is provided as the last argument
     //
     string pluginDir = argv[argc - 1];
-    pluginDir += "/";
+    pluginDir += '/';
 
     cout << "testing a simple plug-in... " << flush;
     try
