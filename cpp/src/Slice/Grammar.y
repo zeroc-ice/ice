@@ -923,7 +923,7 @@ idempotent_modifier
 // ----------------------------------------------------------------------
 operation_preamble
 // ----------------------------------------------------------------------
-: idempotent_modifier return_type definition_name_open
+: idempotent_modifier return_type definition_name '('
 {
     bool isIdempotent = dynamic_pointer_cast<BoolTok>($1)->v;
     auto returnType = dynamic_pointer_cast<OptionalDefTok>($2);
@@ -1708,15 +1708,6 @@ definition_name
     auto ident = dynamic_pointer_cast<StringTok>($1);
     currentUnit->error(@1, "definition names cannot be scoped: '" + (ident->v) + "'");
     $$ = ident;
-}
-;
-
-// ----------------------------------------------------------------------
-definition_name_open
-// ----------------------------------------------------------------------
-: definition_name '('
-{
-    $$ = $1;
 }
 ;
 
