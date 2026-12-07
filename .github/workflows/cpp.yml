@@ -156,3 +156,102 @@ jobs:
         with:
           path: ${{ env.CTCACHE_DIR }}
           key: ctcache-clang-tidy-${{ steps.clang-tidy.outputs.version }}-${{ github.sha }}
+
+  clang-tidy-macos:
+    if: github.repository == 'zeroc-ice/ice' || github.event_name == 'workflow_dispatch'
+    runs-on: macos-26
+    env:
+      CTCACHE_CLANG_TIDY: /opt/homebrew/opt/llvm@23/bin/clang-tidy
+      CTCACHE_DIR: ${{ github.workspace }}/.ctcache
+      # Hash comments too, so that removing a NOLINT re-checks the file.
+      CTCACHE_KEEP_COMMENTS: 1
+    steps:
+      - name: Checkout Ice
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup C++
+        uses: ./.github/actions/setup-cpp
+
+      - name: Setup Cache
+        uses: ./.github/actions/setup-cache
+        with:
+          prefix: clang-tidy
+
+      - name: Install clang-tidy and bear
+        id: clang-tidy
+        run: |
+          brew install llvm@23 bear
+          "$CTCACHE_CLANG_TIDY" --version
+          echo "version=$("$CTCACHE_CLANG_TIDY" --version | sed -nE 's/.*LLVM version ([0-9.]+).*/\1/p')" >> "$GITHUB_OUTPUT"
+
+      - name: Install ctcache
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: matus-chochlik/ctcache
+          ref: 857b14271d3ded5511c2e6a60f2dc20c1e4b5680
+          path: ctcache
+          persist-credentials: false
+
+      # Only PRs reuse results, for the same reasons as the Linux job.
+      - name: Restore clang-tidy cache
+        if: github.event_name == 'pull_request'
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ env.CTCACHE_DIR }}
+          key: ctcache-clang-tidy-macos-${{ steps.clang-tidy.outputs.version }}-${{ github.sha }}
+          restore-keys: ctcache-clang-tidy-macos-${{ steps.clang-tidy.outputs.version }}-
+
+      - name: Build Ice
+        timeout-minutes: 90
+        working-directory: cpp
+        run: bear -- make
+
+      - name: Build IcePy
+        timeout-minutes: 10
+        working-directory: python
+        run: bear -- make
+
+      - name: Select files to check
+        uses: tj-actions/glob@2deae40528141fc53131606d56b4e4ce2a486b29 # v22.0.2
+        id: glob
+        with:
+          files: |
+            **/*.cpp
+          excluded-files: |
+            **/generated/*.cpp
+          working-directory: cpp
+
+      - name: Run Clang Tidy
+        working-directory: cpp
+        env:
+          FILES: ${{ steps.glob.outputs.paths }}
+        run: |
+          echo "Running clang-tidy on ${FILES}"
+          # shellcheck disable=SC2086 # FILES is a space-separated list of paths
+          /opt/homebrew/opt/llvm@23/bin/run-clang-tidy -j"$(sysctl -n hw.ncpu)" -quiet -clang-tidy-binary "$GITHUB_WORKSPACE/ctcache/clang-tidy" ${FILES}
+
+      - name: Select files to check for IcePy
+        uses: tj-actions/glob@2deae40528141fc53131606d56b4e4ce2a486b29 # v22.0.2
+        id: globpy
+        with:
+          files: |
+            **/*.cpp
+          working-directory: python
+
+      - name: Run Clang Tidy on IcePy
+        working-directory: python
+        env:
+          FILES: ${{ steps.globpy.outputs.paths }}
+        run: |
+          echo "Running clang-tidy on ${FILES}"
+          # shellcheck disable=SC2086 # FILES is a space-separated list of paths
+          /opt/homebrew/opt/llvm@23/bin/run-clang-tidy -j"$(sysctl -n hw.ncpu)" -quiet -clang-tidy-binary "$GITHUB_WORKSPACE/ctcache/clang-tidy" ${FILES}
+
+      - name: Save clang-tidy cache
+        if: github.event_name == 'push'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ env.CTCACHE_DIR }}
+          key: ctcache-clang-tidy-macos-${{ steps.clang-tidy.outputs.version }}-${{ github.sha }}
