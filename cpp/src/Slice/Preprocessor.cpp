@@ -234,7 +234,7 @@ Slice::Preprocessor::preprocess(const string& languageArg)
     char* err = mcpp_get_mem_buffer(Err);
     if (err)
     {
-        vector<string> messages = filterMcppWarnings(err);
+        vector<string> messages = splitMcppMessages(err);
         for (const auto& message : messages)
         {
             emitRaw(message);

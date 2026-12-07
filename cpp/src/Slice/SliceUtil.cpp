@@ -497,7 +497,7 @@ Slice::emitRaw(string_view message)
 }
 
 vector<string>
-Slice::filterMcppWarnings(const string& message)
+Slice::splitMcppMessages(const string& message)
 {
     vector<string> messages;
     bool filtered = false;

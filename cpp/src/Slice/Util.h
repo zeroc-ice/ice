@@ -55,7 +55,7 @@ namespace Slice
 
     /// Splits mcpp's error output into messages, each diagnostic with its indented lines, and drops mcpp's warnings
     /// about CR+LF line endings and a missing final newline.
-    std::vector<std::string> filterMcppWarnings(const std::string& message);
+    std::vector<std::string> splitMcppMessages(const std::string& message);
     void printGeneratedHeader(IceInternal::Output& out, std::string_view path, std::string_view commentStyle = "//");
 #ifdef _WIN32
     std::vector<std::string> argvToArgs(int argc, wchar_t* argv[]);
