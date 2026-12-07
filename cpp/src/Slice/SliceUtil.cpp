@@ -455,8 +455,15 @@ Slice::emitRaw(const char* message)
         text.remove_suffix(1);
     }
 
+    // mcpp indents the lines it writes after each diagnostic, such as the offending source line, and their text can
+    // look like a diagnostic.
+    if (text.empty() || text.front() == ' ')
+    {
+        return;
+    }
+
     // The file name can itself contain ':', as in 'C:\', so the location ends at the first ':<line>: '. A line without
-    // a location, such as the source line that follows each diagnostic, isn't a diagnostic.
+    // a location, such as mcpp's error count, isn't a diagnostic.
     const char* textEnd = text.data() + text.size();
     for (size_t colon = text.find(':'); colon != string_view::npos; colon = text.find(':', colon + 1))
     {
@@ -472,7 +479,7 @@ Slice::emitRaw(const char* message)
         constexpr string_view warningPrefix = "warning: ";
         constexpr string_view errorPrefix = "error: ";
         constexpr string_view fatalErrorPrefix = "fatal error: ";
-        Diagnostic::Severity severity = Diagnostic::Severity::Error;
+        Diagnostic::Severity severity;
         if (rest.substr(0, warningPrefix.size()) == warningPrefix)
         {
             severity = Diagnostic::Severity::Warning;
@@ -480,11 +487,19 @@ Slice::emitRaw(const char* message)
         }
         else if (rest.substr(0, errorPrefix.size()) == errorPrefix)
         {
+            severity = Diagnostic::Severity::Error;
             rest.remove_prefix(errorPrefix.size());
         }
         else if (rest.substr(0, fatalErrorPrefix.size()) == fatalErrorPrefix)
         {
+            severity = Diagnostic::Severity::Error;
             rest.remove_prefix(fatalErrorPrefix.size());
+        }
+        else
+        {
+            // mcpp writes a severity after each location.
+            assert(false);
+            continue;
         }
         diagnosticHandler({severity, SourceSpan{string{text.substr(0, colon)}, line, 0, line, 0}, string{rest}});
         return;
