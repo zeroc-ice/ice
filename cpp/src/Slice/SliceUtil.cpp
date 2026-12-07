@@ -471,6 +471,7 @@ Slice::emitRaw(const char* message)
 
         constexpr string_view warningPrefix = "warning: ";
         constexpr string_view errorPrefix = "error: ";
+        constexpr string_view fatalErrorPrefix = "fatal error: ";
         Diagnostic::Severity severity = Diagnostic::Severity::Error;
         if (rest.substr(0, warningPrefix.size()) == warningPrefix)
         {
@@ -480,6 +481,10 @@ Slice::emitRaw(const char* message)
         else if (rest.substr(0, errorPrefix.size()) == errorPrefix)
         {
             rest.remove_prefix(errorPrefix.size());
+        }
+        else if (rest.substr(0, fatalErrorPrefix.size()) == fatalErrorPrefix)
+        {
+            rest.remove_prefix(fatalErrorPrefix.size());
         }
         diagnosticHandler({severity, SourceSpan{string{text.substr(0, colon)}, line, 0, line, 0}, string{rest}});
         return;
