@@ -449,6 +449,7 @@ Slice::emitRaw(const char* message)
         return;
     }
 
+    // The line ends with the newline that standard error needs, which isn't part of the diagnostic's message.
     string_view text{message};
     if (!text.empty() && text.back() == '\n')
     {
