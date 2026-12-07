@@ -1,3 +1,0 @@
-WarningMacroRedefinition.ice:7: warning: The macro is redefined
-#define GREETING "error: goodbye"
-WarningMacroRedefinition.ice:6	*/
