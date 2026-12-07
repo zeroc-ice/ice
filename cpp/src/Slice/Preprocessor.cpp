@@ -237,7 +237,7 @@ Slice::Preprocessor::preprocess(const string& languageArg)
         vector<string> messages = filterMcppWarnings(err);
         for (const auto& message : messages)
         {
-            emitRaw(message.c_str());
+            emitRaw(message);
 
             //
             // MCPP FIX: mcpp does not always return non-zero exit status when there is an error.

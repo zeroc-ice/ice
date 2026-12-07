@@ -441,27 +441,16 @@ Slice::emitWarning(const SourceSpan& span, string_view message)
 }
 
 void
-Slice::emitRaw(const char* message)
+Slice::emitRaw(string_view message)
 {
     if (!diagnosticHandler)
     {
-        consoleErr << message << flush;
+        consoleErr << message << endl;
         return;
     }
 
-    // The line ends with the newline that standard error needs, which isn't part of the diagnostic's message.
-    string_view text{message};
-    if (!text.empty() && text.back() == '\n')
-    {
-        text.remove_suffix(1);
-    }
-
-    // mcpp indents the lines it writes after each diagnostic, such as the offending source line, and their text can
-    // look like a diagnostic.
-    if (text.empty() || text.front() == ' ')
-    {
-        return;
-    }
+    // The lines after the first, such as the offending source line, are for a person reading standard error.
+    string_view text = message.substr(0, message.find('\n'));
 
     // The file name can itself contain ':', as in 'C:\', so the location ends at the first ':<line>: '. A line without
     // a location, such as mcpp's error count, isn't a diagnostic.
@@ -510,48 +499,35 @@ Slice::emitRaw(const char* message)
 vector<string>
 Slice::filterMcppWarnings(const string& message)
 {
-    constexpr string_view warningPrefix = "warning:";
-    constexpr string_view fromPrefix = "from";
-    constexpr string_view separators = "\n\t ";
-
-    vector<string> in;
+    vector<string> messages;
+    bool filtered = false;
     string::size_type start = 0;
     string::size_type end;
     while ((end = message.find('\n', start)) != string::npos)
     {
-        in.push_back(message.substr(start, end - start));
+        string_view line{message.data() + start, end - start};
         start = end + 1;
-    }
 
-    vector<string> out;
-    for (auto i = in.begin(); i != in.end();)
-    {
-        bool hasWarningPrefix = i->find(warningPrefix) != string::npos;
-        bool hasFilterableWarning = i->find("Converted [CR+LF] to [LF]") != string::npos ||
-                                    i->find("no newline, supplemented newline") != string::npos;
-
-        if (hasWarningPrefix && hasFilterableWarning)
+        // mcpp indents the lines that follow each diagnostic, such as the offending source line and the include chain.
+        if (line.substr(0, 1) == " ")
         {
-            // MCPP warnings are multi-line. The first line contains the warning message, followed by a single-line text
-            // snippet of the code that produced the warning. After this can follow any number of "from" lines.
-            assert(std::distance(i, in.end()) >= 2); // Assert there's at least 2 lines to skip (message & snippet).
-
-            // Immediately skip 2 lines (the message and the snippet). Then skip any "from" lines that followed them.
-            for (i += 2; i != in.end(); i++)
+            if (!filtered)
             {
-                string::size_type index = i->find_first_not_of(separators);
-                if (index == string::npos || i->find(fromPrefix, index) != index)
-                {
-                    break; // This line isn't part of the warning we're skipping. Break, and go back to the outer loop.
-                }
+                messages.back() += '\n';
+                messages.back() += line;
             }
-            continue; // Continue to the next loop iteration, to check if it's a warning that should be filtered out.
+            continue;
         }
 
-        // Add this line to the output, and move to the next line. We only reach here if the line wasn't filtered out.
-        out.push_back(*i++ + "\n");
+        filtered = line.find("warning:") != string_view::npos &&
+                   (line.find("Converted [CR+LF] to [LF]") != string_view::npos ||
+                    line.find("no newline, supplemented newline") != string_view::npos);
+        if (!filtered)
+        {
+            messages.emplace_back(line);
+        }
     }
-    return out;
+    return messages;
 }
 
 void

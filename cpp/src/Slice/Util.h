@@ -47,10 +47,14 @@ namespace Slice
     void emitError(const SourceSpan& span, std::string_view message);
     void emitWarning(const SourceSpan& span, std::string_view message);
 
-    /// Emits a line of mcpp's error output: a '<file>:<line>: <severity>: <text>' diagnostic, where severity is
-    /// 'error', 'fatal error', or 'warning', or a line of context such as the offending source line. A diagnostic
-    /// handler receives only the diagnostics.
-    void emitRaw(const char* message);
+    /// Emits a message of mcpp's error output, such as a diagnostic or mcpp's error count. A diagnostic starts with a
+    /// '<file>:<line>: <severity>: <text>' line, where severity is 'error', 'fatal error', or 'warning', and continues
+    /// with indented lines such as the offending source line. A diagnostic handler receives only the diagnostics, from
+    /// their first line.
+    void emitRaw(std::string_view message);
+
+    /// Splits mcpp's error output into messages, each diagnostic with its indented lines, and drops mcpp's warnings
+    /// about CR+LF line endings and a missing final newline.
     std::vector<std::string> filterMcppWarnings(const std::string& message);
     void printGeneratedHeader(IceInternal::Output& out, std::string_view path, std::string_view commentStyle = "//");
 #ifdef _WIN32
