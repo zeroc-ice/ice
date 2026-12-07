@@ -236,15 +236,6 @@ Slice::Preprocessor::preprocess(const string& languageArg)
         for (const auto& message : messages)
         {
             emitRaw(message.c_str());
-
-            //
-            // MCPP FIX: mcpp does not always return non-zero exit status when there is an error. The indented lines
-            // that mcpp writes below a diagnostic quote the source, so only an unindented line can report an error.
-            //
-            if (message[0] != ' ' && message.find("error:") != string::npos)
-            {
-                status = 1;
-            }
         }
     }
 
