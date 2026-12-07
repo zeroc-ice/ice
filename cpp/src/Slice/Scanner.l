@@ -30,9 +30,6 @@ namespace Slice
     // Definitions for the case-insensitive keyword-token map.
     using StringTokenMap = map<string, int>;
     StringTokenMap keywordMap;
-
-    int checkKeyword(string& identifier, const SourceSpan& span);
-    int checkIsScoped(const string& identifier);
 }
 
 // Stores the scanner's current column position. Flex also automatically
@@ -490,7 +487,13 @@ floating_literal    (({fractional_constant}{exponent_part}?)|((\+|-)?{dec}+{expo
     StringTokPtr ident = make_shared<StringTok>();
     ident->v = *yytext == '\\' ? yytext + 1 : yytext;
     *yylval = ident;
-    return *yytext == '\\' ? checkIsScoped(ident->v) : checkKeyword(ident->v, *yylloc);
+
+    const auto pos = keywordMap.find(ident->v);
+    if (*yytext != '\\' && pos != keywordMap.end())
+    {
+        return pos->second;
+    }
+    return ident->v.find("::") == string::npos ? ICE_IDENTIFIER : ICE_SCOPED_IDENTIFIER;
 }
 
   /* ========== Whitespace ========== */
@@ -550,37 +553,6 @@ floating_literal    (({fractional_constant}{exponent_part}?)|((\+|-)?{dec}+{expo
 %%
 
 // NOLINTEND
-
-namespace Slice
-{
-    // Check if an identifier looks like a keyword.
-    // If the identifier is a keyword, return the
-    // corresponding keyword token; otherwise, return
-    // an identifier token.
-    int checkKeyword(string& identifier, const SourceSpan& span)
-    {
-        const auto pos = keywordMap.find(identifier);
-        if (pos != keywordMap.end())
-        {
-            if (pos->first != identifier)
-            {
-                currentUnit->error(
-                    span,
-                    "illegal identifier: '" + identifier + "' differs from keyword '" + pos->first +
-                    "' only in capitalization");
-                identifier = pos->first;
-            }
-            return pos->second;
-        }
-        return checkIsScoped(identifier);
-    }
-
-    // Checks if an identifier is scoped or not, and returns the corresponding token.
-    int checkIsScoped(const string& identifier)
-    {
-        return identifier.find("::") == string::npos ? ICE_IDENTIFIER : ICE_SCOPED_IDENTIFIER;
-    }
-}
 
 namespace
 {
