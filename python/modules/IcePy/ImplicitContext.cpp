@@ -67,6 +67,9 @@ implicitContextCompare(ImplicitContextObject* c1, PyObject* other, int op)
             case Py_GT:
                 result = *c1->implicitContext > *c2->implicitContext;
                 break;
+            default:
+                assert(false);
+                break;
         }
     }
     else

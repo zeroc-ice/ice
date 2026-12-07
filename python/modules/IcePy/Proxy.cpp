@@ -137,6 +137,9 @@ proxyCompare(ProxyObject* p1, PyObject* other, int op)
             case Py_GT:
                 result = *p1->proxy > *p2->proxy;
                 break;
+            default:
+                assert(false);
+                break;
         }
     }
     else if (other == Py_None)

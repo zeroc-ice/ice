@@ -220,6 +220,9 @@ Slice::Csharp::CsharpDocCommentFormatter::preprocess(StringList& rawComment)
                 case '>':
                     line.replace(pos, 1, "&gt;");
                     break;
+                default:
+                    assert(false);
+                    break;
             }
             // Skip over the leading '&' character to avoid 'find'ing it again.
             pos += 1;

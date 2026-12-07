@@ -337,6 +337,9 @@ connectionCompare(ConnectionObject* c1, PyObject* other, int op)
             case Py_GT:
                 result = *c1->connection > *c2->connection;
                 break;
+            default:
+                assert(false);
+                break;
         }
     }
     else

@@ -309,12 +309,9 @@ namespace
                     ++iter;
                     return make_shared<DictEntryType>(key, value);
                 }
-                case DBUS_TYPE_INVALID:
-                    assert(false);
-                    break;
+                default:
+                    throw ExceptionI("unknown arg type");
             }
-
-            return nullptr;
         }
 
         void writeValue(const ValuePtr& p, DBusMessageIter* iter)

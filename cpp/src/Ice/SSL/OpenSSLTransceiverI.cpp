@@ -345,19 +345,12 @@ OpenSSL::TransceiverI::write(IceInternal::Buffer& buf)
         int ret = SSL_write(_ssl, reinterpret_cast<const void*>(&*buf.i), packetSize);
         if (ret <= 0)
         {
-            switch (SSL_get_error(_ssl, ret))
+            int sslError = SSL_get_error(_ssl, ret);
+            switch (sslError)
             {
-                case SSL_ERROR_NONE:
-                    assert(false);
-                    break;
                 case SSL_ERROR_ZERO_RETURN:
                 {
                     throw ConnectionLostException(__FILE__, __LINE__, IceInternal::getSocketErrno());
-                }
-                case SSL_ERROR_WANT_READ:
-                {
-                    assert(false);
-                    break;
                 }
                 case SSL_ERROR_WANT_WRITE:
                 {
@@ -391,6 +384,15 @@ OpenSSL::TransceiverI::write(IceInternal::Buffer& buf)
                         __FILE__,
                         __LINE__,
                         "SSL protocol error during write:\n" + _engine->sslErrors());
+                }
+                default:
+                {
+                    // This loop does not handle any other SSL error.
+                    ostringstream os;
+                    os << "SSL protocol error during write: SSL_get_error returned " << sslError << " (ret=" << ret
+                       << ")\n"
+                       << _engine->sslErrors();
+                    throw ProtocolException(__FILE__, __LINE__, os.str());
                 }
             }
         }
@@ -436,13 +438,9 @@ OpenSSL::TransceiverI::read(IceInternal::Buffer& buf)
         int ret = SSL_read(_ssl, reinterpret_cast<void*>(&*buf.i), packetSize);
         if (ret <= 0)
         {
-            switch (SSL_get_error(_ssl, ret))
+            int sslError = SSL_get_error(_ssl, ret);
+            switch (sslError)
             {
-                case SSL_ERROR_NONE:
-                {
-                    assert(false);
-                    break;
-                }
                 case SSL_ERROR_ZERO_RETURN:
                 {
                     throw ConnectionLostException(__FILE__, __LINE__);
@@ -450,11 +448,6 @@ OpenSSL::TransceiverI::read(IceInternal::Buffer& buf)
                 case SSL_ERROR_WANT_READ:
                 {
                     return IceInternal::SocketOperationRead;
-                }
-                case SSL_ERROR_WANT_WRITE:
-                {
-                    assert(false);
-                    break;
                 }
                 case SSL_ERROR_SYSCALL:
                 {
@@ -496,6 +489,15 @@ OpenSSL::TransceiverI::read(IceInternal::Buffer& buf)
 #if defined(SSL_R_UNEXPECTED_EOF_WHILE_READING)
                     }
 #endif
+                }
+                default:
+                {
+                    // This loop does not handle any other SSL error.
+                    ostringstream os;
+                    os << "SSL protocol error during read: SSL_get_error returned " << sslError << " (ret=" << ret
+                       << ")\n"
+                       << _engine->sslErrors();
+                    throw ProtocolException(__FILE__, __LINE__, os.str());
                 }
             }
         }
