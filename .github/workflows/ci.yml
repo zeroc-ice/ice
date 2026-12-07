@@ -570,3 +570,32 @@ jobs:
           path: ${{ github.workspace }}/LocalDumpReports/*
           if-no-files-found: ignore
         if: runner.os == 'Windows' && always()
+
+  # ccache-action saves a new entry for every commit and cannot delete the entry it supersedes. Left alone, the
+  # superseded entries fill the cache store, and GitHub evicts entries that are still in use to make room.
+  prune-ccache:
+    name: Prune ccache entries
+    needs: ci
+    if: ${{ !cancelled() && github.event_name == 'push' && github.repository == 'zeroc-ice/ice' }}
+    runs-on: ubuntu-24.04
+    permissions:
+      actions: write
+    # Two runs pruning the same branch at once would both try to delete the same entries.
+    concurrency:
+      group: prune-ccache-${{ github.ref }}
+    steps:
+      # The C++ and Python workflows save ccache entries on the same branch, and this step prunes theirs too.
+      # A key such as ccache-ci-release-Linux-24.04-X64-<commit SHA>- names its job once the SHA is removed. The
+      # trailing dash is ccache-action's.
+      - name: Delete all but the newest entry of each job
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh cache list --ref "$GITHUB_REF" --key ccache- --limit 1000 --json id,key,createdAt \
+            --jq 'group_by(.key | sub("-[0-9a-f]{40}-?$"; "")) | .[] | sort_by(.createdAt) | .[:-1][] | "\(.id) \(.key)"' |
+          while read -r id key; do
+            echo "Deleting $key"
+            gh cache delete "$id"
+          done
+        shell: bash

@@ -55,4 +55,10 @@ module Test
     {
         long                // Missing data member name
     }
+
+    struct s12
+    {
+        int x =
+            "abc";          // Type mismatch, on the initializer's line
+    }
 }

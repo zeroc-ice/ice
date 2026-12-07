@@ -65,16 +65,16 @@ TestControllerI::step(
 
         case Test::StateCode::Running:
         {
-            TestConfiguration& config = _configurations[static_cast<size_t>(currentState.config)];
-            assert(!config.description.empty());
+            const TestConfiguration* config = &_configurations[static_cast<size_t>(currentState.config)];
+            assert(!config->description.empty());
 
-            SessionTuple session;
+            SessionTuple* session = nullptr;
             lock_guard lock(_mutex);
-            for (const auto& p : _sessions)
+            for (auto& p : _sessions)
             {
                 if (p.session == currentSession)
                 {
-                    session = p;
+                    session = &p;
                     break;
                 }
             }
@@ -82,7 +82,7 @@ TestControllerI::step(
             //
             // New sessions force configuration step.
             //
-            bool reconfigure = !session.configured;
+            bool reconfigure = !session->configured;
 
             //
             // We start with the previous known state.
@@ -90,7 +90,7 @@ TestControllerI::step(
             newState = std::move(currentState);
 
             ++newState.caseIndex;
-            if (!(newState.caseIndex < (long)config.cases.size()))
+            if (!(newState.caseIndex < (long)config->cases.size()))
             {
                 //
                 // We are out of test cases for this configuration. Move to
@@ -111,26 +111,26 @@ TestControllerI::step(
                 //
                 // New test configuration!
                 //
-                config = _configurations[static_cast<size_t>(newState.config)];
+                config = &_configurations[static_cast<size_t>(newState.config)];
 
-                newState.description = config.description;
+                newState.description = config->description;
                 newState.caseIndex = 0;
                 reconfigure = true;
             }
-            newState.expectedResult = config.cases[static_cast<size_t>(newState.caseIndex)].expectedResult;
-            newState.testReference = config.cases[static_cast<size_t>(newState.caseIndex)].proxy;
+            newState.expectedResult = config->cases[static_cast<size_t>(newState.caseIndex)].expectedResult;
+            newState.testReference = config->cases[static_cast<size_t>(newState.caseIndex)].proxy;
 
             if (reconfigure)
             {
-                auto categories = session.sessionControl->categories();
-                categories->add(config.categoryFiltersAccept);
+                auto categories = session->sessionControl->categories();
+                categories->add(config->categoryFiltersAccept);
 
-                auto adapterIds = session.sessionControl->adapterIds();
-                adapterIds->add(config.adapterIdFiltersAccept);
+                auto adapterIds = session->sessionControl->adapterIds();
+                adapterIds->add(config->adapterIdFiltersAccept);
 
-                auto ids = session.sessionControl->identities();
-                ids->add(config.objectIdFiltersAccept);
-                session.configured = true;
+                auto ids = session->sessionControl->identities();
+                ids->add(config->objectIdFiltersAccept);
+                session->configured = true;
             }
             break;
         }
@@ -139,9 +139,10 @@ TestControllerI::step(
         {
             newState.code = Test::StateCode::Running;
             newState.config = 0;
-            newState.caseIndex = 0;
+            // The first Running step advances to case 0.
+            newState.caseIndex = -1;
             newState.testReference = "";
-            newState.description = "Initial running state";
+            newState.description = _configurations[0].description;
             newState.expectedResult = false;
             break;
         }
