@@ -111,3 +111,9 @@
 -keep,includedescriptorclasses public class * {
     public protected *;
 }
+
+#
+# JavaFX loads classes by reflection and its native libraries call back into Java methods by name
+#
+-keep class javafx.** { *; }
+-keep class com.sun.** { *; }

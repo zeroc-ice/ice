@@ -7,10 +7,10 @@
     "patches": ["patches/bzip2/0001-use-declspec-for-the-windows-dll-linkage.patch"]
   },
   "libexpat": {
-    "version": "2.9.0",
-    "url": "https://github.com/libexpat/libexpat/archive/refs/tags/R_2_9_0.tar.gz",
-    "sha256": "6e8ce7b52ebbaa423c59becc7cf1e6875c42e49228c062ac8123c10e700cec27",
-    "root": "libexpat-R_2_9_0",
+    "version": "2.11.0",
+    "url": "https://github.com/libexpat/libexpat/archive/refs/tags/R_2_11_0.tar.gz",
+    "sha256": "4b85df712560046e50a272887c0d558ad0c58528dd49fd40cae3630993d4e813",
+    "root": "libexpat-R_2_11_0",
     "patches": []
   },
   "lmdb": {
@@ -18,6 +18,20 @@
     "url": "https://github.com/LMDB/lmdb/archive/refs/tags/LMDB_0.9.36.tar.gz",
     "sha256": "7d55c3cbc1ef55f9b0076d3ddb16d0d9996d05b9caa7ca889ce10430ac677b90",
     "root": "lmdb-LMDB_0.9.36",
+    "patches": []
+  },
+  "mcpp": {
+    "version": "2.7.2.21",
+    "url": "https://github.com/zeroc-ice/mcpp/archive/refs/tags/v2.7.2.21.tar.gz",
+    "sha256": "bcfee266aa9c1ec4a9dffb8a22bc508e504e43d83920615eeff8b3553f2acd1b",
+    "root": "mcpp-2.7.2.21",
+    "patches": []
+  },
+  "openssl": {
+    "version": "3.5.9",
+    "url": "https://github.com/openssl/openssl/releases/download/openssl-3.5.9/openssl-3.5.9.tar.gz",
+    "sha256": "603f5602e2eef00d77fbd429d34dcd5822bb301757a1bc9cdb24c670f1eb859a",
+    "root": "openssl-3.5.9",
     "patches": []
   }
 }

@@ -27,8 +27,6 @@ classdef AllTests
                    tcpEndpoint.type() == Ice.WSEndpointType.value && ~tcpEndpoint.secure() || ...
                    tcpEndpoint.type() == Ice.WSSEndpointType.value && tcpEndpoint.secure());
 
-            % TODO: With SSL types
-                 %tcpEndpoint.type() == Ice.SSLEndpointType.value && isa(info, 'Ice.SSL.EndpointInfo') ||
             assert(tcpEndpoint.type() == Ice.TCPEndpointType.value && isa(info, 'Ice.TCPEndpointInfo') || ...
                    tcpEndpoint.type() == Ice.SSLEndpointType.value && isa(info, 'Ice.SSL.EndpointInfo') || ...
                    tcpEndpoint.type() == Ice.WSEndpointType.value && isa(info, 'Ice.WSEndpointInfo') || ...
@@ -100,7 +98,7 @@ classdef AllTests
             assert(strcmp(ctx('localPort'), num2str(info.remotePort)));
 
             type = testIntf.ice_getConnection().type();
-            if strcmp(testIntf, 'ws') || strcmp(testIntf, 'wss')
+            if strcmp(type, 'ws') || strcmp(type, 'wss')
                 headers = connection.getInfo().headers;
                 assert(strcmp(headers('Upgrade'), 'websocket'));
                 assert(strcmp(headers('Connection'), 'Upgrade'));

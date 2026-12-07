@@ -31,6 +31,7 @@ getent passwd ice > /dev/null || \\\
 %define javapackagestools javapackages-tools
 %define phpname php
 %define phpcommon php-common
+%define phpdevel %{phpname}-devel
 %define phpdir %{_datadir}/php
 # Macros are lazily evaluated we can can modify phpname later
 %define phplibdir %{_libdir}/%{phpname}/modules
@@ -42,6 +43,11 @@ getent passwd ice > /dev/null || \\\
 # We use php8.4 on Amazon Linux 2023
 %define phpname php8.4
 %define phpcommon %{phpname}
+%endif
+
+%if "%{dist}" == ".el10"
+# We build for the default PHP 8.3 on EL10. php8.4-devel also provides php-devel, and dnf prefers it.
+%define phpdevel php-devel < 8.4
 %endif
 
 %if "%{_prefix}" == "/usr"
@@ -80,7 +86,7 @@ BuildRequires: pkgconfig(mcpp)
 %endif
 
 BuildRequires: java-%{javaversion}, java-%{javaversion}-jmods
-BuildRequires: %{phpname}-devel
+BuildRequires: %{phpdevel}
 BuildRequires: python3.12-devel, python3-rpm-macros
 
 %description
@@ -112,7 +118,6 @@ your application logic.
 #
 %package -n %{?nameprefix}icegridgui
 Summary: IceGrid GUI admin client.
-BuildArch: noarch
 Requires: java
 %description -n %{?nameprefix}icegridgui
 The IceGrid service helps you locate, deploy and manage Ice servers.
@@ -403,6 +408,9 @@ cp -p java/lib/icegridgui.jar %{buildroot}%{_javadir}/icegridgui.jar
 %dir %{_datadir}/ice
 %{_datadir}/ice/slice
 
+#
+# icegridgui package
+#
 %files -n %{?nameprefix}icegridgui
 %license LICENSE
 %license ICE_LICENSE

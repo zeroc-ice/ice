@@ -944,6 +944,11 @@ Ice::ConnectionI::asyncRequestCanceled(const OutgoingAsyncBasePtr& outAsync, exc
                         outAsync->invokeExceptionAsync();
                     }
                 }
+
+                if (_closeRequested && _state < StateClosing && _asyncRequests.empty())
+                {
+                    doApplicationClose();
+                }
                 return;
             }
         }
@@ -3119,6 +3124,11 @@ Ice::ConnectionI::doUncompress(InputStream& compressed, InputStream& uncompresse
             __FILE__,
             __LINE__,
             "cannot decompress message - BZ2_bzBuffToBuffDecompress failed" + getBZ2Error(bzError)};
+    }
+
+    if (uncompressedLen != static_cast<unsigned int>(uncompressedSize - headerSize))
+    {
+        throw ProtocolException{__FILE__, __LINE__, "decompressed message size does not match expected size"};
     }
 
     copy(compressed.b.begin(), compressed.b.begin() + headerSize, uncompressed.b.begin());

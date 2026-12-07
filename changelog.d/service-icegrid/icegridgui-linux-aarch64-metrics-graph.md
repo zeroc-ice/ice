@@ -1,0 +1,1 @@
+- Fixed the IceGrid GUI metrics graph, which didn't open on Linux aarch64.

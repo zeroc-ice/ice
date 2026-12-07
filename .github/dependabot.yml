@@ -94,7 +94,7 @@ updates:
         patterns:
           - "*"
 
-  # 3.7 is in maintenance, so only its GitHub Actions are kept up to date.
+  # 3.7 only receives GitHub Actions and JS build tooling updates here.
   - package-ecosystem: "github-actions"
     # Two entries are required: "/" is the special value that scans
     # .github/workflows (plus any root action.yml); "/.github/actions/*"
@@ -111,3 +111,18 @@ updates:
       github-actions:
         patterns:
           - "*"
+
+  - package-ecosystem: "npm"
+    directory: "/js"
+    target-branch: "3.7"
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    ignore:
+      # Major updates would mean reworking the gulp build of a stable release.
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+    groups:
+      js:
+        patterns: ["*"]

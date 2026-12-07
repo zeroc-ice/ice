@@ -23,7 +23,8 @@ The fragment content is the literal changelog bullet(s), inserted verbatim by th
   git ties the fragment to its PR.
 - A fragment may contain several bullets when one PR makes several user-visible changes.
 
-A change with no user-facing impact gets **no fragment** — that is a deliberate decision, not an omission.
+The "Changelog fragments" section of [AGENTS.md](../AGENTS.md) lists the changes that warrant a fragment. Any other
+change gets **no fragment** — that is a deliberate decision, not an omission.
 
 ## Sections
 

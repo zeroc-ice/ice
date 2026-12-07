@@ -1,6 +1,7 @@
 name: Java
 
 on:
+  workflow_dispatch:
   push:
     branches: ["main"]
   pull_request:
@@ -12,6 +13,7 @@ permissions:
 
 jobs:
   checkstyle:
+    if: github.repository == 'zeroc-ice/ice' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-24.04
     steps:
       - name: Checkout repository
@@ -24,6 +26,8 @@ jobs:
 
       - name: Setup Java
         uses: ./.github/actions/setup-java
+        with:
+          gradle_cache: checkstyle
 
       - name: Build slice2java
         run: make -C cpp slice2java
@@ -33,6 +37,7 @@ jobs:
         run: ./gradlew check
 
   rewrite:
+    if: github.repository == 'zeroc-ice/ice' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-24.04
     steps:
       - name: Checkout repository
@@ -45,6 +50,8 @@ jobs:
 
       - name: Setup Java
         uses: ./.github/actions/setup-java
+        with:
+          gradle_cache: rewrite
 
       - name: Build slice2java
         run: make -C cpp slice2java

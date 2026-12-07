@@ -7,10 +7,10 @@ name: "Build Third-Party Windows Packages"
 # only in which project is built and how the result is signed. Dependencies move at their own pace, so `package`
 # selects one of them; the default builds all of them.
 #
-# sign_filter in packages.json is the file extension Authenticode signing covers; it is empty for ZeroC.LMDB, a
-# static library, and the signing step is skipped. Signing uses the same AZURE_* secrets as the other build-*
-# workflows. ZeroC.LMDB.Tools is built with MinGW-w64, so its toolset is not an MSVC platform toolset (see
-# packaging/windows/third-party/lmdb/lmdb-tools.proj).
+# sign_filter in packages.json is the file extension Authenticode signing covers; it is empty for ZeroC.LMDB and
+# ZeroC.MCPP, which are static libraries, and the signing step is skipped. Signing uses the same AZURE_* secrets as
+# the other build-* workflows. ZeroC.LMDB.Tools is built with MinGW-w64, so its toolset is not an MSVC platform
+# toolset (see packaging/windows/third-party/lmdb/lmdb-tools.proj).
 
 on:
   workflow_dispatch:
@@ -26,6 +26,8 @@ on:
           - ZeroC.Expat
           - ZeroC.LMDB
           - ZeroC.LMDB.Tools
+          - ZeroC.MCPP
+          - ZeroC.OpenSSL
 
 permissions:
   contents: read
@@ -79,13 +81,20 @@ jobs:
       - name: Setup MSBuild
         uses: microsoft/setup-msbuild@30375c66a4eea26614e0d39710365f22f8b0af57 # v3.0.0
 
+      # OpenSSL's assembly sources need NASM, which the runner image does not include.
+      - name: Install NASM
+        if: ${{ matrix.dependency == 'openssl' }}
+        run: |
+          choco install nasm --version=3.2.0 --no-progress -y
+          "C:\Program Files\NASM" >> $env:GITHUB_PATH
+
       # The matrix values go through the environment, as in third-party-windows.yml, so the two stay alike.
       - name: Build ${{ matrix.package }}
         env:
           PROJECT: ${{ matrix.project }}
           TOOLSET: ${{ matrix.toolset }}
         run: >
-          msbuild $env:PROJECT /t:Build
+          msbuild $env:PROJECT /t:Build /m
           /p:DefaultPlatformToolset=$env:TOOLSET
 
       - name: Sign ${{ matrix.package }} binaries with Trusted Signing
