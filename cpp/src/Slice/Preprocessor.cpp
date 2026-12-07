@@ -14,6 +14,7 @@
 #include <fcntl.h>
 #include <fstream>
 #include <iterator>
+#include <regex>
 #include <sys/stat.h>
 #include <sys/types.h>
 #include <vector>
@@ -209,6 +210,66 @@ namespace
         args.push_back(fileName);
         return args;
     }
+
+    struct McppMessage
+    {
+        // The message as mcpp wrote it, such as a diagnostic with its indented lines.
+        string text;
+
+        // The diagnostic the message reports, if any.
+        optional<Diagnostic> diagnostic;
+    };
+
+    // Parses mcpp's error output into messages, and drops mcpp's warnings about CR+LF line endings and a missing final
+    // newline.
+    vector<McppMessage> parseMcppOutput(const string& output)
+    {
+        // The first line of an mcpp diagnostic. The file name can itself contain ':', as in 'C:\', so it ends at the
+        // first ':<line>: '.
+        static const regex diagnosticLine{R"((.*?):(\d+): (warning|error|fatal error): (.*))"};
+
+        vector<McppMessage> messages;
+        bool filtered = false;
+        string::size_type start = 0;
+        string::size_type end;
+        while ((end = output.find('\n', start)) != string::npos)
+        {
+            string_view line{output.data() + start, end - start};
+            start = end + 1;
+
+            // mcpp indents the lines that follow each diagnostic, such as the offending source line and the include
+            // chain.
+            if (line.substr(0, 1) == " ")
+            {
+                if (!filtered)
+                {
+                    messages.back().text += '\n';
+                    messages.back().text += line;
+                }
+                continue;
+            }
+
+            filtered = line.find("warning:") != string_view::npos &&
+                       (line.find("Converted [CR+LF] to [LF]") != string_view::npos ||
+                        line.find("no newline, supplemented newline") != string_view::npos);
+            if (filtered)
+            {
+                continue;
+            }
+
+            McppMessage message{string{line}, nullopt};
+            cmatch match;
+            if (regex_match(line.data(), line.data() + line.size(), match, diagnosticLine))
+            {
+                int lineNumber = stoi(match[2].str());
+                auto severity = match[3] == "warning" ? Diagnostic::Severity::Warning : Diagnostic::Severity::Error;
+                message.diagnostic =
+                    Diagnostic{severity, SourceSpan{match[1].str(), lineNumber, 0, lineNumber, 0}, match[4].str()};
+            }
+            messages.push_back(std::move(message));
+        }
+        return messages;
+    }
 }
 
 FILE*
@@ -234,15 +295,14 @@ Slice::Preprocessor::preprocess(const string& languageArg)
     char* err = mcpp_get_mem_buffer(Err);
     if (err)
     {
-        vector<string> messages = splitMcppMessages(err);
-        for (const auto& message : messages)
+        for (const auto& message : parseMcppOutput(err))
         {
-            emitRaw(message);
+            emitRaw(message.text, message.diagnostic);
 
             //
             // MCPP FIX: mcpp does not always return non-zero exit status when there is an error.
             //
-            if (message.find("error:") != string::npos)
+            if (message.text.find("error:") != string::npos)
             {
                 status = 1;
             }
