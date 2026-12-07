@@ -18,7 +18,7 @@ emailAddress = info@zeroc.com
 subjectKeyIdentifier = hash
 authorityKeyIdentifier = keyid:always,issuer
 keyUsage = critical, digitalSignature, nonRepudiation, keyEncipherment
-extendedKeyUsage = clientAuth
+extendedKeyUsage = serverAuth, clientAuth
 authorityInfoAccess = OCSP;URI:http://localhost:8080, caIssuers;URI:http://127.0.0.1:20001/ca4/ca4_cert.der
 subjectAltName = @alt_names
 

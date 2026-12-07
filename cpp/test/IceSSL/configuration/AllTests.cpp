@@ -752,17 +752,17 @@ testFindCert(const string& factoryRef, const string& defaultDir, const Ice::Prop
         "ISSUER:ca1 SUBJECT:ca1.client SERIAL:'10 01'",
         "ISSUERDN:'C=US, S=Florida, L=Jupiter, O=ZeroC, OU=Ice test infrastructure, CN=ca1, E=info@zeroc.com' "
         "SUBJECT:ca1.client",
-        "THUMBPRINT:'4E 01 5B C4 4E 60 85 3B 31 06 D4 02 55 01 25 2F F1 9F E8 DE'",
-        "SUBJECTKEYID:'57 98 25 EA 35 CC 66 4D A1 2B 72 6B E6 C7 D4 05 C9 B8 A4 04'",
+        "THUMBPRINT:'C2 DF 7A 0F B4 F5 01 D0 CE B9 39 18 CE A4 98 26 87 C2 D4 E4'",
+        "SUBJECTKEYID:'2D 11 2F 7A 2D 11 1A 67 CF 3B 87 B3 17 0B 66 B1 7B 1B 76 F2'",
         0};
 
     const char* serverFindCertProperties[] = {
         "SUBJECTDN:'CN=ca1.server, C=US, S=Florida, L=Jupiter, O=ZeroC, OU=Ice test infrastructure, E=info@zeroc.com'",
-        "ISSUER:ca1 SUBJECT:ca1.server SERIAL:'10 0A'",
+        "ISSUER:ca1 SUBJECT:ca1.server SERIAL:'10 02'",
         "ISSUERDN:'C=US, S=Florida, L=Jupiter, O=ZeroC, OU=Ice test infrastructure, CN=ca1, E=info@zeroc.com' "
         "SUBJECT:ca1.server",
-        "THUMBPRINT:'94 01 54 AC 3D 96 20 49 82 01 4B 5D A4 AF 55 DD D0 E7 92 F7'",
-        "SUBJECTKEYID:'BE 13 EC 2C 3D DF EA F2 CA 02 9A C7 71 3D BA 6C BA 15 9C 10'",
+        "THUMBPRINT:'37 2D 0D 5E 79 74 0F 67 43 50 A9 DE 2B 62 FA 41 C3 D2 53 26'",
+        "SUBJECTKEYID:'69 4D B6 56 96 5D 95 92 29 DB 95 7C 00 E1 05 2E 71 72 C2 35'",
         0};
 
     const char* failFindCertProperties[] = {
@@ -879,16 +879,16 @@ testFindCert(const string& factoryRef, const string& defaultDir, const Ice::Prop
     cout << "testing IceSSL.FindCert... " << flush;
     const char* clientFindCertProperties[] = {
         "LABEL:ca1.client",
-        "SUBJECTKEYID:'57 98 25 EA 35 CC 66 4D A1 2B 72 6B E6 C7 D4 05 C9 B8 A4 04'",
+        "SUBJECTKEYID:'2D 11 2F 7A 2D 11 1A 67 CF 3B 87 B3 17 0B 66 B1 7B 1B 76 F2'",
         "SERIAL:'10 01'",
         "SERIAL:'10 01' LABEL:ca1.client",
         nullptr};
 
     const char* serverFindCertProperties[] = {
         "LABEL:ca1.server",
-        "SUBJECTKEYID:'BE 13 EC 2C 3D DF EA F2 CA 02 9A C7 71 3D BA 6C BA 15 9C 10'",
-        "SERIAL:'10 0A'",
-        "SERIAL:'10 0A' LABEL:ca1.server",
+        "SUBJECTKEYID:'69 4D B6 56 96 5D 95 92 29 DB 95 7C 00 E1 05 2E 71 72 C2 35'",
+        "SERIAL:'10 02'",
+        "SERIAL:'10 02' LABEL:ca1.server",
         nullptr};
 
     const char* failFindCertProperties[] = {
