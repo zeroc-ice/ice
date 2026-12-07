@@ -192,11 +192,6 @@ namespace
 %token ICE_FILE_METADATA_OPEN "[["
 %token ICE_FILE_METADATA_CLOSE "]]"
 
-// Here 'OPEN' means these tokens end with an open parenthesis.
-%token ICE_IDENT_OPEN "identifier("
-%token ICE_KEYWORD_OPEN "keyword("
-%token ICE_OPTIONAL_OPEN "optional("
-
 %token BAD_TOKEN "invalid character"
 
 // Precedence rule use to inform the parser when matching '%empty' is preferred over matching a token.
@@ -382,7 +377,7 @@ definition
 // ----------------------------------------------------------------------
 module_def
 // ----------------------------------------------------------------------
-: ICE_MODULE definition_name
+: ICE_MODULE unscoped_definition_name
 {
     currentUnit->setSeenDefinition();
 
@@ -523,12 +518,12 @@ type_id
 // ----------------------------------------------------------------------
 optional
 // ----------------------------------------------------------------------
-: ICE_OPTIONAL_OPEN integer_constant ')'
+: ICE_OPTIONAL '(' integer_constant ')'
 {
-    auto integer = dynamic_pointer_cast<IntegerTok>($2);
+    auto integer = dynamic_pointer_cast<IntegerTok>($3);
     int32_t tag = -1;
 
-    if (integer && checkIntegerBounds(integer, @2, "tag"))
+    if (integer && checkIntegerBounds(integer, @3, "tag"))
     {
         tag = static_cast<int32_t>(integer->v);
     }
@@ -536,7 +531,7 @@ optional
     auto m = make_shared<OptionalDefTok>(tag);
     $$ = m;
 }
-| ICE_OPTIONAL_OPEN ')'
+| ICE_OPTIONAL '(' ')'
 {
     currentUnit->error(@$, "missing tag");
     auto m = make_shared<OptionalDefTok>(-1); // Dummy
@@ -640,7 +635,7 @@ class_name
 // ----------------------------------------------------------------------
 class_id
 // ----------------------------------------------------------------------
-: ICE_CLASS definition_name_open integer_constant ')'
+: class_name '(' integer_constant ')'
 {
     auto integer = dynamic_pointer_cast<IntegerTok>($3);
     int32_t id = -1;
@@ -656,8 +651,8 @@ class_id
     }
 
     auto classId = make_shared<ClassIdTok>();
-    classId->v = dynamic_pointer_cast<StringTok>($2)->v;
-    classId->span = @2;
+    classId->v = dynamic_pointer_cast<StringTok>($1)->v;
+    classId->span = @1;
     classId->t = id;
     $$ = classId;
 }
@@ -1679,7 +1674,7 @@ const_def
 ;
 
 // ----------------------------------------------------------------------
-definition_name
+unscoped_definition_name
 // ----------------------------------------------------------------------
 : ICE_IDENTIFIER
 {
@@ -1704,20 +1699,24 @@ definition_name
 ;
 
 // ----------------------------------------------------------------------
+definition_name
+// ----------------------------------------------------------------------
+: unscoped_definition_name {}
+| ICE_SCOPED_IDENTIFIER
+{
+    // Report the bad identifier, but continue anyways for recovery purposes.
+    auto ident = dynamic_pointer_cast<StringTok>($1);
+    currentUnit->error(@1, "definition names cannot be scoped: '" + (ident->v) + "'");
+    $$ = ident;
+}
+;
+
+// ----------------------------------------------------------------------
 definition_name_open
 // ----------------------------------------------------------------------
-: ICE_IDENT_OPEN
+: definition_name '('
 {
-    // All good, this is a valid identifier.
     $$ = $1;
-}
-| ICE_KEYWORD_OPEN
-{
-    // If an un-escaped keyword was used as an identifier, we emit an error,
-    // but continue along, pretending like the user escaped the keyword.
-    auto ident = dynamic_pointer_cast<StringTok>($1);
-    currentUnit->error(@1, "keyword '" + ident->v + "' cannot be used as a name");
-    $$ = ident;
 }
 ;
 

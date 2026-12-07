@@ -47,7 +47,6 @@ namespace
     SourceSpan positionSpan();
     SourceSpan matchSpan();
     void endSpan(SourceSpan* span);
-    void trimToIdentifier(SourceSpan* span);
 
     void initScanner();
     void preAction(SourceSpan* span);
@@ -488,40 +487,6 @@ floating_literal    (({fractional_constant}{exponent_part}?)|((\+|-)?{dec}+{expo
 
   /* ========== Identifiers and Keywords ========== */
 
-{identifier}[[:space:]]*"(" {
-    StringTokPtr ident = make_shared<StringTok>();
-    ident->v = *yytext == '\\' ? yytext + 1 : yytext;
-    ident->v.erase(ident->v.find_first_of(" \t\v\n\r\f("));
-    *yylval = ident;
-    trimToIdentifier(yylloc);
-    if (*yytext == '\\')
-    {
-        if (checkIsScoped(ident->v) == ICE_SCOPED_IDENTIFIER)
-        {
-            currentUnit->error(*yylloc, "Operation identifiers cannot be scoped: '" + (ident->v) + "'");
-        }
-        return ICE_IDENT_OPEN;
-    }
-    int st = checkKeyword(ident->v, *yylloc);
-    if (st == ICE_IDENTIFIER)
-    {
-        return ICE_IDENT_OPEN;
-    }
-    else if (st == ICE_SCOPED_IDENTIFIER)
-    {
-        currentUnit->error(*yylloc, "Operation identifiers cannot be scoped: '" + (ident->v) + "'");
-        return ICE_IDENT_OPEN;
-    }
-    else if (st == ICE_OPTIONAL)
-    {
-        return ICE_OPTIONAL_OPEN;
-    }
-    else
-    {
-        return ICE_KEYWORD_OPEN;
-    }
-}
-
 {identifier} {
     StringTokPtr ident = make_shared<StringTok>();
     ident->v = *yytext == '\\' ? yytext + 1 : yytext;
@@ -684,21 +649,6 @@ namespace
     {
         span->lastLine = yylineno;
         span->lastColumn = yycolno;
-    }
-
-    // Trims the span of an 'identifier(' token to its identifier, and moves the scanner past any newlines between the
-    // identifier and the parenthesis.
-    void trimToIdentifier(SourceSpan* span)
-    {
-        string_view text{yytext, static_cast<size_t>(yyleng)};
-        span->lastColumn = span->firstColumn + static_cast<int>(text.find_first_of(" \t\v\n\r\f("));
-
-        auto newlines = static_cast<int>(count(text.begin(), text.end(), '\n'));
-        if (newlines > 0)
-        {
-            nextLine(newlines);
-            yycolno = static_cast<int>(text.size() - text.rfind('\n') - 1);
-        }
     }
 
     // This function is always called once, right before scanning begins.
