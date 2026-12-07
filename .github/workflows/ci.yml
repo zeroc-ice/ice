@@ -13,7 +13,7 @@ on:
 concurrency:
   group: ${{ github.head_ref || (github.event_name == 'push' && github.ref) || github.run_id }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
-  queue: max
+  queue: ${{ github.event_name == 'pull_request' && 'single' || 'max' }}
 
 env:
   # Configure the various build systems to treat warnings as errors
