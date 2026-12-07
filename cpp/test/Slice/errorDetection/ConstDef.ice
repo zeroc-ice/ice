@@ -77,6 +77,8 @@ module Test
     const short ic6 = 1.1;          // type mismatch
     const int ic7 = blue;           // type mismatch
     const long ic8 = false;         // type mismatch
+    const int ic11 =
+        "abc";                      // type mismatch, on the initializer's line
 
     const long = 0;                 // missing identifier
 
