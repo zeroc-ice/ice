@@ -11,5 +11,7 @@ module Test
         string bar2(string s, out int s);
         string bar3(out string s, out int s);
         string bar4(string s, int i, out int i);
+        void bar5
+        (int x, int x);
     }
 }

@@ -1,0 +1,4 @@
+MissingSemicolon.ice:10: ';' missing after definition
+MissingSemicolon.ice:19: ';' missing after definition
+MissingSemicolon.ice:28: syntax error, unexpected const keyword, expecting ';'
+MissingSemicolon.ice:34: syntax error, unexpected sequence keyword, expecting ';'
