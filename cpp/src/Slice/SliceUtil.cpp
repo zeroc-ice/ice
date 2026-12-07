@@ -8,6 +8,7 @@
 #include <algorithm>
 #include <cassert>
 #include <cctype>
+#include <charconv>
 #include <climits>
 #include <cstring>
 #include <iomanip>
@@ -440,16 +441,100 @@ Slice::emitWarning(const SourceSpan& span, string_view message)
 }
 
 void
-Slice::emitRaw(string_view text, const optional<Diagnostic>& diagnostic)
+Slice::emitRaw(string_view message)
 {
     if (!diagnosticHandler)
     {
-        consoleErr << text << endl;
+        consoleErr << message << endl;
+        return;
     }
-    else if (diagnostic)
+
+    // The lines after the first, such as the offending source line, are for a person reading standard error.
+    string_view text = message.substr(0, message.find('\n'));
+
+    // The file name can itself contain ':', as in 'C:\', so the location ends at the first ':<line>: '.
+    const char* textEnd = text.data() + text.size();
+    size_t colon = text.find(':');
+    int line = 0;
+    string_view rest;
+    while (colon != string_view::npos)
     {
-        diagnosticHandler(*diagnostic);
+        auto [lineEnd, result] = from_chars(text.data() + colon + 1, textEnd, line);
+        rest = string_view{lineEnd, static_cast<size_t>(textEnd - lineEnd)};
+        if (result == errc{} && rest.substr(0, 2) == ": ")
+        {
+            break;
+        }
+        colon = text.find(':', colon + 1);
     }
+
+    // A line without a location, such as mcpp's error count, isn't a diagnostic.
+    if (colon == string_view::npos)
+    {
+        return;
+    }
+    rest.remove_prefix(2);
+
+    constexpr string_view warningPrefix = "warning: ";
+    constexpr string_view errorPrefix = "error: ";
+    constexpr string_view fatalErrorPrefix = "fatal error: ";
+    Diagnostic::Severity severity;
+    if (rest.substr(0, warningPrefix.size()) == warningPrefix)
+    {
+        severity = Diagnostic::Severity::Warning;
+        rest.remove_prefix(warningPrefix.size());
+    }
+    else if (rest.substr(0, errorPrefix.size()) == errorPrefix)
+    {
+        severity = Diagnostic::Severity::Error;
+        rest.remove_prefix(errorPrefix.size());
+    }
+    else if (rest.substr(0, fatalErrorPrefix.size()) == fatalErrorPrefix)
+    {
+        severity = Diagnostic::Severity::Error;
+        rest.remove_prefix(fatalErrorPrefix.size());
+    }
+    else
+    {
+        // mcpp writes a severity after each location.
+        assert(false);
+        return;
+    }
+    diagnosticHandler({severity, SourceSpan{string{text.substr(0, colon)}, line, 0, line, 0}, string{rest}});
+}
+
+vector<string>
+Slice::splitMcppMessages(const string& message)
+{
+    vector<string> messages;
+    bool filtered = false;
+    string::size_type start = 0;
+    string::size_type end;
+    while ((end = message.find('\n', start)) != string::npos)
+    {
+        string_view line{message.data() + start, end - start};
+        start = end + 1;
+
+        // mcpp indents the lines that follow each diagnostic, such as the offending source line and the include chain.
+        if (line.substr(0, 1) == " ")
+        {
+            if (!filtered)
+            {
+                messages.back() += '\n';
+                messages.back() += line;
+            }
+            continue;
+        }
+
+        filtered = line.find("warning:") != string_view::npos &&
+                   (line.find("Converted [CR+LF] to [LF]") != string_view::npos ||
+                    line.find("no newline, supplemented newline") != string_view::npos);
+        if (!filtered)
+        {
+            messages.emplace_back(line);
+        }
+    }
+    return messages;
 }
 
 void
