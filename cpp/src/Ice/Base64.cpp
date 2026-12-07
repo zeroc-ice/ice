@@ -39,7 +39,7 @@ IceInternal::Base64::encode(const vector<byte>& plainSeq)
         }
         else
         {
-            retval += "=";
+            retval += '=';
         }
         if ((i + 2) < plainSeq.size())
         {
@@ -47,7 +47,7 @@ IceInternal::Base64::encode(const vector<byte>& plainSeq)
         }
         else
         {
-            retval += "=";
+            retval += '=';
         }
     }
 

@@ -74,7 +74,7 @@ IceBT::formatDeviceAddress(const DeviceAddress& addr)
         addr.b[2],
         addr.b[1],
         addr.b[0]);
-    return IceInternal::toUpper(string(buf));
+    return IceInternal::toUpper(buf);
 }
 
 string

@@ -208,7 +208,7 @@ parseNameComponent(const string& data, size_t& pos)
             break;
         }
         pair<string, string> p = parseAttributeTypeAndValue(data, pos);
-        final.second += "+";
+        final.second += '+';
         final.second += p.first;
         final.second += '=';
         final.second += p.second;

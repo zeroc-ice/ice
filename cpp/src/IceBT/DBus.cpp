@@ -1150,7 +1150,7 @@ IceBT::DBus::StructType::getSignature() const
     {
         r += memberType->getSignature();
     }
-    r += ")";
+    r += ')';
     return r;
 }
 
@@ -1160,7 +1160,7 @@ IceBT::DBus::DictEntryType::getSignature() const
     string r = "{";
     r += keyType->getSignature();
     r += valueType->getSignature();
-    r += "}";
+    r += '}';
     return r;
 }
 

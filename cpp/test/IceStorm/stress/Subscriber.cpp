@@ -280,7 +280,7 @@ Subscriber::run(int argc, char** argv)
     vector<string> sqos = opts.argVec("qos");
     for (const auto& q : sqos)
     {
-        string::size_type off = q.find(",");
+        string::size_type off = q.find(',');
         if (off == string::npos)
         {
             ostringstream os;

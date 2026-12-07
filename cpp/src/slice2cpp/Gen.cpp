@@ -589,7 +589,10 @@ Slice::Gen::Gen(
 Slice::Gen::~Gen()
 {
     H << sp;
-    H << nl << "// NOLINTEND(modernize-concat-nested-namespaces)";
+    // Split so that clang-tidy doesn't take the generated directive as one for this file.
+    H << nl
+      << "// NOLINT"
+         "END(modernize-concat-nested-namespaces)";
     H << sp << nl << "#include <Ice/PopDisableWarnings.h>";
     H << nl << "#endif\n";
     C << '\n';
@@ -769,11 +772,14 @@ Slice::Gen::generate(const UnitPtr& unit)
     printDllExportStuff(H, _dllExport);
     if (_dllExport.size())
     {
-        _dllExport += " ";
+        _dllExport += ' ';
     }
 
     H << sp;
-    H << nl << "// NOLINTBEGIN(modernize-concat-nested-namespaces)";
+    // Split so that clang-tidy doesn't take the generated directive as one for this file.
+    H << nl
+      << "// NOLINT"
+         "BEGIN(modernize-concat-nested-namespaces)";
 
     {
         ForwardDeclVisitor forwardDeclVisitor(H, C, _dllExport);
@@ -2369,7 +2375,7 @@ Slice::DataDefVisitor::emitBaseInitializers(const ClassDefPtr& p)
         }
         upcall += condMove(isMovable(memberType), memberName);
     }
-    upcall += ")";
+    upcall += ')';
 
     H << nl << getUnqualified(base->mappedScoped("::", true), p->mappedScope("::", true)) << upcall;
     return true;

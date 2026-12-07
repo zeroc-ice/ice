@@ -683,7 +683,7 @@ Slice::Swift::typeToString(const TypePtr& type, const ContainedPtr& usedBy, bool
 
     if (optional || isNullableType(type))
     {
-        t += "?";
+        t += '?';
     }
     return t;
 }

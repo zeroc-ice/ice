@@ -353,7 +353,7 @@ Ice::Properties::setProperty(string_view key, string_view value)
     //
     // Trim whitespace
     //
-    string currentKey = IceInternal::trim(string{key});
+    string currentKey = IceInternal::trim(key);
     if (currentKey.empty())
     {
         throw InitializationException(__FILE__, __LINE__, "Attempt to set property with empty key");
@@ -579,7 +579,7 @@ Ice::Properties::load(string_view file)
         ifstream in(IceInternal::streamFilename(string{file}).c_str());
         if (!in)
         {
-            throw FileException(__FILE__, __LINE__, string{file});
+            throw FileException(__FILE__, __LINE__, file);
         }
 
         string line;
@@ -932,7 +932,7 @@ Ice::Properties::loadConfig()
         IceInternal::splitString(value, ",", files);
         for (const auto& file : files)
         {
-            load(IceInternal::trim(string{file}));
+            load(IceInternal::trim(file));
         }
 
         PropertyValue pv{std::move(value), true};

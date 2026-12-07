@@ -2,6 +2,7 @@
 
 #include "TestControllerI.h"
 #include "Ice/Ice.h"
+#include <algorithm>
 #include <string>
 #include <vector>
 
@@ -68,21 +69,18 @@ TestControllerI::step(
             const TestConfiguration* config = &_configurations[static_cast<size_t>(currentState.config)];
             assert(!config->description.empty());
 
-            SessionTuple* session = nullptr;
             lock_guard lock(_mutex);
-            for (auto& p : _sessions)
-            {
-                if (p.session == currentSession)
-                {
-                    session = &p;
-                    break;
-                }
-            }
+            auto it = std::find_if(
+                _sessions.begin(),
+                _sessions.end(),
+                [&](const auto& p) { return p.session == currentSession; });
+            assert(it != _sessions.end());
+            SessionTuple& session = *it;
 
             //
             // New sessions force configuration step.
             //
-            bool reconfigure = !session->configured;
+            bool reconfigure = !session.configured;
 
             //
             // We start with the previous known state.
@@ -122,15 +120,15 @@ TestControllerI::step(
 
             if (reconfigure)
             {
-                auto categories = session->sessionControl->categories();
+                auto categories = session.sessionControl->categories();
                 categories->add(config->categoryFiltersAccept);
 
-                auto adapterIds = session->sessionControl->adapterIds();
+                auto adapterIds = session.sessionControl->adapterIds();
                 adapterIds->add(config->adapterIdFiltersAccept);
 
-                auto ids = session->sessionControl->identities();
+                auto ids = session.sessionControl->identities();
                 ids->add(config->objectIdFiltersAccept);
-                session->configured = true;
+                session.configured = true;
             }
             break;
         }

@@ -230,7 +230,7 @@ Slice::fullPath(const string& path)
         }
 
         char buf[PATH_MAX + 1];
-        int len = static_cast<int>(readlink(subpath.c_str(), buf, sizeof(buf)));
+        int len = static_cast<int>(readlink(subpath.c_str(), buf, sizeof(buf) - 1));
         if (len > 0)
         {
             buf[len] = '\0';
@@ -854,6 +854,6 @@ Slice::createPackagePath(const string& packagePath, const string& outputPath)
             os << "cannot create directory '" << newPackagePath << "': " << IceInternal::lastErrorToString();
             throw FileException(os.str());
         }
-        newPackagePath += "/";
+        newPackagePath += '/';
     }
 }
