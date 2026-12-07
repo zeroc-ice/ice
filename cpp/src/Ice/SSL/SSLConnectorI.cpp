@@ -41,7 +41,15 @@ Ice::SSL::ConnectorI::connect()
     // plain connection: the connector configures the TLS parameters and the shared connector establishes the
     // connection with them.
     auto* nfConnector = dynamic_cast<const IceInternal::NetworkFrameworkConnector*>(_delegate.get());
-    assert(nfConnector);
+    if (!nfConnector)
+    {
+        // Network.framework only provides TLS for the TCP connections it establishes: it cannot secure the
+        // connection of another transport, such as an iAP session.
+        throw FeatureNotSupportedException(
+            __FILE__,
+            __LINE__,
+            "the " + _instance->protocol() + " transport is not supported: on Apple platforms, SSL requires TCP");
+    }
 
     // The immutable configuration is owned by the blocks Network.framework invokes during the handshake; the
     // results are per connection: the configuration error, and the rejection the verification of this connection
