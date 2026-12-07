@@ -247,7 +247,7 @@ TestIntfI::opShortBuffer(ShortBuffer inS, ShortBuffer& outS, const Current&)
 CustomBuffer<bool>
 TestIntfI::opBoolBuffer(CustomBuffer<bool> inS, CustomBuffer<bool>& outS, const Current&)
 {
-    outS = std::move(inS);
+    outS = inS;
     return outS;
 }
 

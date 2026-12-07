@@ -975,7 +975,7 @@ namespace Glacier2
             }
             throw;
         }
-        rules = std::move(allRules);
+        rules = allRules;
     }
 
     //

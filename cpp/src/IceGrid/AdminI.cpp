@@ -151,7 +151,7 @@ AdminI::addApplication(ApplicationDescriptor descriptor, const Current&)
     ApplicationInfo info;
     info.createTime = info.updateTime = duration_cast<milliseconds>(system_clock::now().time_since_epoch()).count();
     info.createUser = info.updateUser = _session->getId();
-    info.descriptor = std::move(descriptor);
+    info.descriptor = descriptor;
     info.revision = 1;
     info.uuid = Ice::generateUUID();
 
@@ -173,7 +173,7 @@ AdminI::updateApplication(ApplicationUpdateDescriptor descriptor, const Current&
     ApplicationUpdateInfo update;
     update.updateTime = duration_cast<milliseconds>(system_clock::now().time_since_epoch()).count();
     update.updateUser = _session->getId();
-    update.descriptor = std::move(descriptor);
+    update.descriptor = descriptor;
     update.revision = -1; // The database will set it.
     _database->updateApplication(update, false, _session.get());
 }
@@ -193,7 +193,7 @@ AdminI::updateApplicationWithoutRestart(ApplicationUpdateDescriptor descriptor, 
     ApplicationUpdateInfo update;
     update.updateTime = duration_cast<milliseconds>(system_clock::now().time_since_epoch()).count();
     update.updateUser = _session->getId();
-    update.descriptor = std::move(descriptor);
+    update.descriptor = descriptor;
     update.revision = -1; // The database will set it.
     _database->updateApplication(update, true, _session.get());
 }
@@ -454,7 +454,7 @@ AdminI::addObjectWithType(optional<Ice::ObjectPrx> proxy, string type, const Ice
     }
 
     ObjectInfo info;
-    info.proxy = std::move(proxy);
+    info.proxy = proxy;
     info.type = type;
     _database->addObject(info);
 }

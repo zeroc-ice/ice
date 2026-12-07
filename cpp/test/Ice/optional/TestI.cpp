@@ -26,7 +26,7 @@ InitialI::opOptionalException(optional<int32_t> a, optional<string> b, const Ice
 {
     OptionalException ex;
     ex.a = a;
-    ex.b = std::move(b);
+    ex.b = b;
     throw ex; // NOLINT(cert-err09-cpp, cert-err61-cpp)
 }
 
@@ -36,7 +36,7 @@ InitialI::opDerivedException(optional<int32_t> a, optional<string> b, const Ice:
     DerivedException ex;
     ex.a = a;
     ex.b = b;
-    ex.ss = std::move(b);
+    ex.ss = b;
     ex.d1 = "d1";
     ex.d2 = "d2";
     throw ex; // NOLINT(cert-err09-cpp, cert-err61-cpp)
@@ -228,7 +228,7 @@ InitialI::opStringSeq(optional<Ice::StringSeq> p1, optional<Ice::StringSeq>& p3,
 {
     if (p1)
     {
-        p3 = std::move(p1);
+        p3 = p1;
     }
     return p3;
 }
@@ -290,7 +290,7 @@ InitialI::opVarStructSeq(optional<VarStructSeq> p1, optional<VarStructSeq>& p3, 
 {
     if (p1)
     {
-        p3 = std::move(p1);
+        p3 = p1;
     }
     return p3;
 }
@@ -298,21 +298,21 @@ InitialI::opVarStructSeq(optional<VarStructSeq> p1, optional<VarStructSeq>& p3, 
 optional<Serializable>
 InitialI::opSerializable(optional<Serializable> p1, optional<Serializable>& p3, const Current&)
 {
-    p3 = std::move(p1);
+    p3 = p1;
     return p3;
 }
 
 optional<IntIntDict>
 InitialI::opIntIntDict(optional<IntIntDict> p1, optional<IntIntDict>& p3, const Current&)
 {
-    p3 = std::move(p1);
+    p3 = p1;
     return p3;
 }
 
 optional<StringIntDict>
 InitialI::opStringIntDict(optional<StringIntDict> p1, optional<StringIntDict>& p3, const Current&)
 {
-    p3 = std::move(p1);
+    p3 = p1;
     return p3;
 }
 

@@ -686,7 +686,7 @@ Ice::ObjectAdapterI::setPublishedEndpoints(EndpointSeq newEndpoints)
         //
         // Restore the old published endpoints.
         //
-        _publishedEndpoints = std::move(oldPublishedEndpoints);
+        _publishedEndpoints = oldPublishedEndpoints;
         throw;
     }
 }

@@ -91,7 +91,7 @@ MyDerivedInterfaceI::opMyInterface(
     optional<Test::MyInterfacePrx>& p3,
     const Ice::Current& current)
 {
-    p2 = std::move(p1);
+    p2 = p1;
     p3 = current.adapter->createProxy<Test::MyInterfacePrx>(stringToIdentity("noSuchIdentity"));
     return current.adapter->createProxy<Test::MyInterfacePrx>(current.id);
 }
@@ -99,7 +99,7 @@ MyDerivedInterfaceI::opMyInterface(
 Test::Structure
 MyDerivedInterfaceI::opStruct(Test::Structure p1, Test::Structure p2, Test::Structure& p3, const Ice::Current&)
 {
-    p3 = std::move(p1);
+    p3 = p1;
     p3.s.s = "a new string";
     return p2;
 }

@@ -154,7 +154,7 @@ namespace
                 XMLParser::parse(file, *this);
 
                 _filename = oldFileName;
-                _targets = std::move(oldTargets);
+                _targets = oldTargets;
                 --_includeLevel;
             }
             else if (name == "application")

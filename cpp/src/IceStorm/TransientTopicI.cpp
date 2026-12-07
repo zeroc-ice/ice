@@ -167,8 +167,8 @@ TransientTopicImpl::subscribeAndGetPublisher(QoS qos, optional<Ice::ObjectPrx> o
     }
 
     SubscriberRecord record;
-    record.id = std::move(id);
-    record.obj = std::move(obj);
+    record.id = id;
+    record.obj = obj;
     record.theQoS = qos;
     record.topicName = _name;
     record.link = false;
@@ -256,7 +256,7 @@ TransientTopicImpl::link(optional<TopicPrx> topic, int cost, const Ice::Current&
     SubscriberRecord record;
     record.id = id;
     record.obj = link;
-    record.theTopic = std::move(topic);
+    record.theTopic = topic;
     record.topicName = _name;
     record.link = true;
     record.cost = cost;
