@@ -139,9 +139,10 @@ TestControllerI::step(
         {
             newState.code = Test::StateCode::Running;
             newState.config = 0;
-            newState.caseIndex = 0;
+            // The first Running step advances to case 0.
+            newState.caseIndex = -1;
             newState.testReference = "";
-            newState.description = "Initial running state";
+            newState.description = _configurations[0].description;
             newState.expectedResult = false;
             break;
         }
