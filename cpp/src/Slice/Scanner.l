@@ -18,7 +18,6 @@
 #include "GrammarUtil.h"
 #include "Grammar.h"
 
-#include <algorithm>
 #include <iostream>
 #include <cstdlib>
 #include <cmath>
