@@ -506,8 +506,8 @@ Slice::emitRaw(string_view message)
         if (auto diagnostic = parseMcppDiagnostic(message))
         {
             diagnosticHandler(*diagnostic);
+            return;
         }
-        return;
     }
 
     consoleErr << message << endl;

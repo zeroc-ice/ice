@@ -49,8 +49,8 @@ namespace Slice
 
     /// Emits a message of mcpp's error output, such as a diagnostic or mcpp's error count. A diagnostic starts with a
     /// '<file>:<line>: <severity>: <text>' line, where severity is 'error', 'fatal error', or 'warning', and continues
-    /// with indented lines such as the offending source line. A diagnostic handler receives only the diagnostics, from
-    /// their first line.
+    /// with indented lines such as the offending source line. A diagnostic handler receives the diagnostics, from their
+    /// first line, and the other messages go to standard error.
     void emitRaw(std::string_view message);
 
     /// Splits mcpp's error output into messages, each diagnostic with its indented lines, and drops mcpp's warnings
