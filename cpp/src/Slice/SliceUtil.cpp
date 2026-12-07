@@ -12,6 +12,7 @@
 #include <climits>
 #include <cstring>
 #include <iomanip>
+#include <optional>
 
 #ifndef _MSC_VER
 #    include <unistd.h> // For readlink()
@@ -390,6 +391,63 @@ Slice::toCamelCase(const string& s)
 namespace
 {
     function<void(const Diagnostic&)> diagnosticHandler;
+
+    // Parses a message of mcpp's error output into a diagnostic, or returns nullopt when the message isn't one.
+    optional<Diagnostic> parseMcppDiagnostic(string_view message)
+    {
+        // The lines after the first, such as the offending source line, are for a person reading standard error.
+        string_view text = message.substr(0, message.find('\n'));
+
+        // The file name can itself contain ':', as in 'C:\', so the location ends at the first ':<line>: '.
+        const char* textEnd = text.data() + text.size();
+        size_t colon = text.find(':');
+        int line = 0;
+        string_view rest;
+        while (colon != string_view::npos)
+        {
+            auto [lineEnd, result] = from_chars(text.data() + colon + 1, textEnd, line);
+            rest = string_view{lineEnd, static_cast<size_t>(textEnd - lineEnd)};
+            if (result == errc{} && rest.substr(0, 2) == ": ")
+            {
+                break;
+            }
+            colon = text.find(':', colon + 1);
+        }
+
+        // A line without a location, such as mcpp's error count, isn't a diagnostic.
+        if (colon == string_view::npos)
+        {
+            return nullopt;
+        }
+        rest.remove_prefix(2);
+
+        constexpr string_view warningPrefix = "warning: ";
+        constexpr string_view errorPrefix = "error: ";
+        constexpr string_view fatalErrorPrefix = "fatal error: ";
+        Diagnostic::Severity severity;
+        if (rest.substr(0, warningPrefix.size()) == warningPrefix)
+        {
+            severity = Diagnostic::Severity::Warning;
+            rest.remove_prefix(warningPrefix.size());
+        }
+        else if (rest.substr(0, errorPrefix.size()) == errorPrefix)
+        {
+            severity = Diagnostic::Severity::Error;
+            rest.remove_prefix(errorPrefix.size());
+        }
+        else if (rest.substr(0, fatalErrorPrefix.size()) == fatalErrorPrefix)
+        {
+            severity = Diagnostic::Severity::Error;
+            rest.remove_prefix(fatalErrorPrefix.size());
+        }
+        else
+        {
+            // mcpp writes a severity after each location.
+            assert(false);
+            return nullopt;
+        }
+        return Diagnostic{severity, SourceSpan{string{text.substr(0, colon)}, line, 0, line, 0}, string{rest}};
+    }
 }
 
 void
@@ -443,64 +501,16 @@ Slice::emitWarning(const SourceSpan& span, string_view message)
 void
 Slice::emitRaw(string_view message)
 {
-    if (!diagnosticHandler)
+    if (diagnosticHandler)
     {
-        consoleErr << message << endl;
-        return;
-    }
-
-    // The lines after the first, such as the offending source line, are for a person reading standard error.
-    string_view text = message.substr(0, message.find('\n'));
-
-    // The file name can itself contain ':', as in 'C:\', so the location ends at the first ':<line>: '.
-    const char* textEnd = text.data() + text.size();
-    size_t colon = text.find(':');
-    int line = 0;
-    string_view rest;
-    while (colon != string_view::npos)
-    {
-        auto [lineEnd, result] = from_chars(text.data() + colon + 1, textEnd, line);
-        rest = string_view{lineEnd, static_cast<size_t>(textEnd - lineEnd)};
-        if (result == errc{} && rest.substr(0, 2) == ": ")
+        if (auto diagnostic = parseMcppDiagnostic(message))
         {
-            break;
+            diagnosticHandler(*diagnostic);
         }
-        colon = text.find(':', colon + 1);
-    }
-
-    // A line without a location, such as mcpp's error count, isn't a diagnostic.
-    if (colon == string_view::npos)
-    {
         return;
     }
-    rest.remove_prefix(2);
 
-    constexpr string_view warningPrefix = "warning: ";
-    constexpr string_view errorPrefix = "error: ";
-    constexpr string_view fatalErrorPrefix = "fatal error: ";
-    Diagnostic::Severity severity;
-    if (rest.substr(0, warningPrefix.size()) == warningPrefix)
-    {
-        severity = Diagnostic::Severity::Warning;
-        rest.remove_prefix(warningPrefix.size());
-    }
-    else if (rest.substr(0, errorPrefix.size()) == errorPrefix)
-    {
-        severity = Diagnostic::Severity::Error;
-        rest.remove_prefix(errorPrefix.size());
-    }
-    else if (rest.substr(0, fatalErrorPrefix.size()) == fatalErrorPrefix)
-    {
-        severity = Diagnostic::Severity::Error;
-        rest.remove_prefix(fatalErrorPrefix.size());
-    }
-    else
-    {
-        // mcpp writes a severity after each location.
-        assert(false);
-        return;
-    }
-    diagnosticHandler({severity, SourceSpan{string{text.substr(0, colon)}, line, 0, line, 0}, string{rest}});
+    consoleErr << message << endl;
 }
 
 vector<string>
