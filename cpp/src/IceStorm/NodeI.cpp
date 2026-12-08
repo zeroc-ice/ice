@@ -208,8 +208,8 @@ NodeI::check()
                     Ice::Trace out(_traceLevels->logger, _traceLevels->electionCat);
                     out << "node " << _id << ": stopping replica";
                 }
-                // Clear _checkTask -- recovery() will reset the
-                // timer.
+                // Clear _checkTask -- recovery(), or the election that
+                // replaces it, will reset the timer.
                 assert(_checkTask);
                 _checkTask = nullptr;
                 recovery(lock);
@@ -1012,7 +1012,7 @@ NodeI::recovery(unique_lock<mutex>& lock, int64_t generation)
         return;
     }
 
-    // merge() or invitation() may have started an election while the mutex was released.
+    // An election that merge() or invitation() started while the mutex was released replaces this recovery.
     if (_state != NodeState::NodeStateInactive)
     {
         return;
@@ -1147,8 +1147,8 @@ NodeI::updateMaster(const char*, int)
         recovery(lock);
     }
 
-    // If we're not replicating then we're done.
-    if (_state != NodeState::NodeStateNormal)
+    // If we're not replicating, or became a slave while recovery() had the mutex released, then we're done.
+    if (_state != NodeState::NodeStateNormal || _coordinatorProxy)
     {
         return false;
     }
