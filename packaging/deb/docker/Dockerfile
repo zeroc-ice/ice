@@ -10,6 +10,6 @@ RUN apt-get update && apt-get install -y \
     libbluetooth-dev libbz2-dev libcrypt-dev libdbus-1-dev libedit-dev libexpat1-dev liblmdb-dev \
     libmcpp-dev libssl-dev libsystemd-dev \
     dh-php dh-python locales-all php-all-dev python3-setuptools \
-    build-essential git devscripts curl \
+    build-essential ccache git devscripts curl \
     && rm -rf /var/lib/apt/lists/* \
     && apt-get clean

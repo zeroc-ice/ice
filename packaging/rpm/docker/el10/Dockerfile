@@ -7,6 +7,7 @@ COPY packaging/rpm/ice.spec /usr/src/ice.spec
 # - Enable the Ice 3.8 repository to install mcpp-devel
 # - Register with subscription-manager to enable CodeReady Builder (needed for lmdb-devel)
 # - Install build tools and dependencies
+# - Install ccache from EPEL, since RHEL doesn't ship it
 # - Unregister and remove RHSM credentials and entitlements for cleanup
 
 RUN --mount=type=secret,id=rh_credentials \
@@ -27,6 +28,8 @@ RUN --mount=type=secret,id=rh_credentials \
     libstdc++-static \
     rpm-sign && \
     dnf builddep -y /usr/src/ice.spec && \
+    dnf install -y https://dl.fedoraproject.org/pub/epel/epel-release-latest-10.noarch.rpm && \
+    dnf install -y ccache && \
     dnf clean all && \
     subscription-manager unregister && \
     rm -rf /etc/pki/entitlement /etc/rhsm/ca
