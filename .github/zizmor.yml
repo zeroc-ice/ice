@@ -17,7 +17,6 @@ rules:
   use-trusted-publishing:
     ignore:
       - publish-pip-packages.yml
-      - publish-third-party-windows-packages.yml
 
   unpinned-uses:
     config:
