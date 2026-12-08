@@ -359,6 +359,12 @@ NodeI::merge(const set<int>& coordinatorSet)
     {
         unique_lock<mutex> lock(_mutex);
 
+        // recovery() and destroy() clear _mergeTask to abandon the merge, even after the timer has started running
+        // it.
+        if (!_mergeTask)
+        {
+            return;
+        }
         _mergeTask = nullptr;
 
         // If the node is currently in an election, or reorganizing
