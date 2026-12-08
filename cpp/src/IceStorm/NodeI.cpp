@@ -796,8 +796,13 @@ NodeI::invitation(int j, string gn, const Ice::Current&)
     }
     catch (const Ice::Exception&)
     {
-        recovery();
-        return;
+        unique_lock<mutex> lock(_mutex);
+        // Apply the recovery only if the coordinator and group of this invitation are still the node's: the node may
+        // have moved to another group while the mutex was released.
+        if (_coord == j && _group == gn)
+        {
+            recovery(lock);
+        }
     }
 }
 
