@@ -42,9 +42,9 @@ namespace Ice::SSL::Schannel
         std::vector<PCCERT_CONTEXT> _importedCerts;
 
         std::vector<HCERTSTORE> _stores;
-        HCERTSTORE _rootStore;
+        HCERTSTORE _rootStore{nullptr};
 
-        HCERTCHAINENGINE _chainEngine;
+        HCERTCHAINENGINE _chainEngine{nullptr};
         mutable std::mutex _mutex;
     };
 }

@@ -48,7 +48,7 @@ namespace IceInternal
 
 #ifdef _WIN32
 
-    typedef struct _stat64i32 structstat;
+    using structstat = struct _stat64i32;
 
 #    ifdef _MSC_VER
 #        ifndef O_RDONLY

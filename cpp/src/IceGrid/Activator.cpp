@@ -345,7 +345,7 @@ namespace IceGrid
 extern "C" void CALLBACK
 activatorWaitCallback(PVOID data, BOOLEAN)
 {
-    Activator::Process* process = reinterpret_cast<Activator::Process*>(data);
+    auto* process = reinterpret_cast<Activator::Process*>(data);
     process->activator->processTerminated(process);
 }
 #endif
@@ -570,7 +570,7 @@ Activator::activate(
     {
         map<wstring, wstring, UnicodeStringLess> envMap;
         LPVOID parentEnv = GetEnvironmentStringsW();
-        const wchar_t* var = reinterpret_cast<const wchar_t*>(parentEnv);
+        const auto* var = reinterpret_cast<const wchar_t*>(parentEnv);
         if (*var == L'=')
         {
             //
@@ -594,7 +594,7 @@ Activator::activate(
             var++; // Skip the '\0' byte
         }
         FreeEnvironmentStringsW(static_cast<wchar_t*>(parentEnv));
-        for (StringSeq::const_iterator p = envs.begin(); p != envs.end(); ++p)
+        for (auto p = envs.begin(); p != envs.end(); ++p)
         {
             //
             // IceGrid doesn't support to use string converters, so don't need to use
@@ -661,7 +661,7 @@ Activator::activate(
     process.pid = pi.dwProcessId;
     process.hnd = pi.hProcess;
     process.server = server;
-    map<string, Process>::iterator it = _processes.insert(make_pair(name, process)).first;
+    auto it = _processes.insert(make_pair(name, process)).first;
 
     Process* pp = &it->second;
     if (!RegisterWaitForSingleObject(
@@ -1289,7 +1289,7 @@ Activator::terminationListener()
             lock_guard lock(_mutex);
             for (vector<Process*>::const_iterator q = _terminated.begin(); q != _terminated.end(); ++q)
             {
-                for (map<string, Process>::iterator p = _processes.begin(); p != _processes.end(); ++p)
+                for (auto p = _processes.begin(); p != _processes.end(); ++p)
                 {
                     if (&p->second == *q)
                     {

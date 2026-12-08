@@ -163,3 +163,114 @@ jobs:
         with:
           path: ${{ env.CTCACHE_DIR }}
           key: ctcache-clang-tidy-${{ steps.clang-tidy.outputs.version }}-${{ github.sha }}
+
+  clang-tidy-windows:
+    if: github.repository == 'zeroc-ice/ice' || github.event_name == 'workflow_dispatch'
+    runs-on: windows-2025
+    env:
+      CTCACHE_CLANG_TIDY: C:\Program Files\LLVM\bin\clang-tidy.exe
+      CTCACHE_DIR: ${{ github.workspace }}\.ctcache
+      # Hash comments too, so that removing a NOLINT re-checks the file.
+      CTCACHE_KEEP_COMMENTS: 1
+    steps:
+      - name: Checkout Ice
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup C++
+        uses: ./.github/actions/setup-cpp
+
+      - name: Setup Cache
+        uses: ./.github/actions/setup-cache
+        with:
+          prefix: clang-tidy
+
+      - name: Install clang-tidy
+        id: clang-tidy
+        shell: pwsh
+        run: |
+          $version = choco search llvm --exact --all-versions --limit-output |
+            ForEach-Object { ($_ -split '\|')[1] } |
+            Where-Object { $_ -like '23.*' } |
+            Sort-Object { [version]$_ } -Descending |
+            Select-Object -First 1
+          choco upgrade llvm --version $version --allow-downgrade -y --no-progress
+          & $env:CTCACHE_CLANG_TIDY --version
+          "version=$version" >> $env:GITHUB_OUTPUT
+
+      - name: Install ctcache
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: matus-chochlik/ctcache
+          ref: 857b14271d3ded5511c2e6a60f2dc20c1e4b5680
+          path: ctcache
+          persist-credentials: false
+
+      # Only PRs reuse results, for the same reasons as the Linux job.
+      - name: Restore clang-tidy cache
+        if: github.event_name == 'pull_request'
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ env.CTCACHE_DIR }}
+          key: ctcache-clang-tidy-windows-${{ steps.clang-tidy.outputs.version }}-${{ github.sha }}
+          restore-keys: ctcache-clang-tidy-windows-${{ steps.clang-tidy.outputs.version }}-
+
+      - name: Build the Slice tools
+        shell: pwsh
+        working-directory: cpp/msbuild
+        run: |
+          msbuild /m /t:NuGetRestore ice.proj
+          msbuild /m /restore ..\tools\ZeroC.Ice.Slice.Tools.Cpp\ZeroC.Ice.Slice.Tools.Cpp.slnx /p:Configuration=Release "/p:Platform=Any CPU"
+
+      - name: Build Ice
+        timeout-minutes: 90
+        shell: pwsh
+        working-directory: cpp/msbuild
+        run: |
+          msbuild /m ice.slnx /p:Configuration=Release /p:Platform=x64
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          msbuild /m ice.test.slnx /p:Configuration=Release /p:Platform=x64
+
+      # MSBuild's ClangTidy target writes a compile database for each project before it runs the tool, so run it with
+      # a tool that does nothing, and merge the databases without the Slice-generated sources.
+      - name: Write the compile database
+        shell: pwsh
+        working-directory: cpp/msbuild
+        run: |
+          $properties = "/p:Configuration=Release", "/p:Platform=x64", "/p:EnableClangTidyCodeAnalysis=true", "/p:ClangTidyToolPath=C:\Program Files\Git\usr\bin", "/p:ClangTidyToolExe=true.exe"
+          msbuild /m ice.slnx /t:ClangTidy @properties
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          msbuild /m ice.test.slnx /t:ClangTidy @properties
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $databases = Get-ChildItem .. -Recurse -Filter compile_commands.json | Where-Object { $_.DirectoryName -like "*.ClangTidy" }
+          "Found $($databases.Count) databases"
+          $entries = $databases | ForEach-Object { Get-Content $_.FullName -Raw | ConvertFrom-Json } |
+            Where-Object { (Test-Path $_.file) -and ($_.file -notmatch '\\(x64|Win32)\\(Release|Debug)\\') } |
+            Sort-Object file -Unique
+          # ctcache runs the compiler from its own directory, so use the compiler from PATH and absolute include paths.
+          foreach ($entry in $entries) {
+            $directory = $entry.directory
+            $command = $entry.command -replace '^"[^"]*\\CL\.exe"', 'cl.exe'
+            $entry.command = [regex]::Replace($command, '/I(?![A-Za-z]:)([^\s"]+)', { param($m) "/I$directory\$($m.Groups[1].Value)" })
+          }
+          "Kept $($entries.Count) sources"
+          ConvertTo-Json -InputObject @($entries) -Depth 5 | Set-Content ..\compile_commands.json
+
+      - name: Run Clang Tidy
+        timeout-minutes: 120
+        shell: pwsh
+        working-directory: cpp
+        run: |
+          $vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property installationPath
+          & "$vs\Common7\Tools\Launch-VsDevShell.ps1" -Arch amd64 -HostArch amd64 -SkipAutomaticLocation
+          # ctcache's own launcher is a bash script.
+          Set-Content ..\ctcache\clang-tidy.cmd "@python `"%~dp0src\ctcache\clang_tidy_cache.py`" `"%CTCACHE_CLANG_TIDY%`" %*"
+          python "C:\Program Files\LLVM\bin\run-clang-tidy" -j $env:NUMBER_OF_PROCESSORS -quiet -p . -clang-tidy-binary "$env:GITHUB_WORKSPACE\ctcache\clang-tidy.cmd"
+
+      - name: Save clang-tidy cache
+        if: github.event_name == 'push'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ env.CTCACHE_DIR }}
+          key: ctcache-clang-tidy-windows-${{ steps.clang-tidy.outputs.version }}-${{ github.sha }}

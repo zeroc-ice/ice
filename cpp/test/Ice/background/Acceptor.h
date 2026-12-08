@@ -15,8 +15,8 @@ public:
     void close() override;
     IceInternal::EndpointIPtr listen() override;
 #ifdef ICE_USE_IOCP
-    virtual void startAccept();
-    virtual void finishAccept();
+    void startAccept() override;
+    void finishAccept() override;
 #endif
     IceInternal::TransceiverPtr accept() override;
     [[nodiscard]] std::string protocol() const override;

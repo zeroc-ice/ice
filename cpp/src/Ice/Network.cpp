@@ -127,7 +127,7 @@ namespace
         DWORD rv = GetAdaptersAddresses(family, 0, nullptr, nullptr, &size);
         if (rv == ERROR_BUFFER_OVERFLOW)
         {
-            PIP_ADAPTER_ADDRESSES adapter_addresses = (PIP_ADAPTER_ADDRESSES)malloc(size);
+            auto adapter_addresses = static_cast<PIP_ADAPTER_ADDRESSES>(malloc(size));
             rv = GetAdaptersAddresses(family, 0, nullptr, adapter_addresses, &size);
             if (rv == ERROR_SUCCESS)
             {
@@ -269,12 +269,12 @@ namespace
 #ifdef _WIN32
         IP_ADAPTER_ADDRESSES addrs;
         ULONG buflen = 0;
-        if (::GetAdaptersAddresses(AF_INET6, 0, 0, &addrs, &buflen) == ERROR_BUFFER_OVERFLOW)
+        if (::GetAdaptersAddresses(AF_INET6, 0, nullptr, &addrs, &buflen) == ERROR_BUFFER_OVERFLOW)
         {
             PIP_ADAPTER_ADDRESSES paddrs;
             char* buf = new char[buflen];
             paddrs = reinterpret_cast<PIP_ADAPTER_ADDRESSES>(buf);
-            if (::GetAdaptersAddresses(AF_INET6, 0, 0, paddrs, &buflen) == NO_ERROR)
+            if (::GetAdaptersAddresses(AF_INET6, 0, nullptr, paddrs, &buflen) == NO_ERROR)
             {
                 while (paddrs)
                 {
@@ -285,8 +285,7 @@ namespace
                         {
                             if (ipAddr->Address.lpSockaddr->sa_family == AF_INET6)
                             {
-                                struct sockaddr_in6* ipv6Addr =
-                                    reinterpret_cast<struct sockaddr_in6*>(ipAddr->Address.lpSockaddr);
+                                auto* ipv6Addr = reinterpret_cast<struct sockaddr_in6*>(ipAddr->Address.lpSockaddr);
                                 if (memcmp(&addr, &ipv6Addr->sin6_addr, sizeof(in6_addr)) == 0)
                                 {
                                     break;
@@ -376,12 +375,12 @@ namespace
 #ifdef _WIN32
         IP_ADAPTER_ADDRESSES addrs;
         ULONG buflen = 0;
-        if (::GetAdaptersAddresses(AF_INET, 0, 0, &addrs, &buflen) == ERROR_BUFFER_OVERFLOW)
+        if (::GetAdaptersAddresses(AF_INET, 0, nullptr, &addrs, &buflen) == ERROR_BUFFER_OVERFLOW)
         {
             PIP_ADAPTER_ADDRESSES paddrs;
             char* buf = new char[buflen];
             paddrs = reinterpret_cast<PIP_ADAPTER_ADDRESSES>(buf);
-            if (::GetAdaptersAddresses(AF_INET, 0, 0, paddrs, &buflen) == NO_ERROR)
+            if (::GetAdaptersAddresses(AF_INET, 0, nullptr, paddrs, &buflen) == NO_ERROR)
             {
                 while (paddrs)
                 {
@@ -1893,7 +1892,7 @@ IceInternal::doConnectAsync(SOCKET fd, const Address& addr, const Address& sourc
         throw SocketException(__FILE__, __LINE__, getSocketErrno());
     }
 
-    if (!ConnectEx(fd, &addr.sa, size, 0, 0, 0, &info))
+    if (!ConnectEx(fd, &addr.sa, size, nullptr, 0, nullptr, &info))
     {
         if (!connectInProgress())
         {

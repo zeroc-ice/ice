@@ -151,7 +151,7 @@ IceInternal::OutgoingConnectionFactory::createAsync(
     //
     try
     {
-        bool compress;
+        bool compress = false;
         Ice::ConnectionIPtr connection = findConnection(endpoints, compress);
         if (connection)
         {
