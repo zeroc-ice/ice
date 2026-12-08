@@ -1150,10 +1150,11 @@ NodeI::updateMaster(const char*, int)
     if (_state == NodeState::NodeStateNormal && !majority)
     {
         recovery(lock);
+        return false;
     }
 
-    // If we're not replicating, or became a slave while recovery() had the mutex released, then we're done.
-    if (_state != NodeState::NodeStateNormal || _coordinatorProxy)
+    // If we're not replicating then we're done.
+    if (_state != NodeState::NodeStateNormal)
     {
         return false;
     }
