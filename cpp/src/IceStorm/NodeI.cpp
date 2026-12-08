@@ -1012,6 +1012,12 @@ NodeI::recovery(unique_lock<mutex>& lock, int64_t generation)
         return;
     }
 
+    // merge() or invitation() may have started an election while the mutex was released.
+    if (_state != NodeState::NodeStateInactive)
+    {
+        return;
+    }
+
     ostringstream os;
     os << _id << ":" << Ice::generateUUID();
     _group = os.str();
