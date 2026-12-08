@@ -50,7 +50,9 @@ public sealed class Util
     /// Converts a string to an object identity.
     /// </summary>
     /// <param name="s">The string to convert.</param>
-    /// <returns>The converted object identity.</returns>
+    /// <returns>The converted object identity. Its name is never empty.</returns>
+    /// <exception cref="ParseException">Thrown when <paramref name="s"/> is not a valid stringified identity, or
+    /// when the name of the identity is empty.</exception>
     public static Identity stringToIdentity(string s)
     {
         var ident = new Identity();
@@ -127,6 +129,10 @@ public sealed class Util
             }
         }
 
+        if (ident.name.Length == 0)
+        {
+            throw new ParseException($"no name in identity string '{s}'");
+        }
         return ident;
     }
 
@@ -137,8 +143,10 @@ public sealed class Util
     /// <param name="toStringMode">Specifies how to handle non-ASCII characters and non-printable ASCII
     /// characters.</param>
     /// <returns>The string representation of the object identity.</returns>
+    /// <exception cref="ArgumentException">Thrown when the name of <paramref name="ident"/> is empty.</exception>
     public static string identityToString(Identity ident, ToStringMode toStringMode = ToStringMode.Unicode)
     {
+        ObjectAdapter.checkIdentity(ident);
         if (ident.category.Length == 0)
         {
             return Ice.UtilInternal.StringUtil.escapeString(ident.name, "/", toStringMode);

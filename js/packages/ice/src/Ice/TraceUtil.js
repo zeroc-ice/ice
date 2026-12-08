@@ -22,7 +22,11 @@ function printIdentityFacetOperation(s, inputStream) {
 
     const identity = new Identity();
     identity._read(inputStream);
-    s.push(`\nidentity = ${identityToString(identity, toStringMode)}`);
+    s.push("\nidentity = ");
+    // An identity with an empty name is not valid, and identityToString does not accept it.
+    if (identity.name.length > 0) {
+        s.push(identityToString(identity, toStringMode));
+    }
 
     const facet = StringSeqHelper.read(inputStream);
     s.push("\nfacet = ");

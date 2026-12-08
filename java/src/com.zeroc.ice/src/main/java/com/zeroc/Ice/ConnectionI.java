@@ -424,9 +424,8 @@ public final class ConnectionI extends EventHandler implements Connection, Cance
 
     @Override
     public ObjectPrx createProxy(Identity ident) {
-        // Create a reference and return a reverse proxy for this reference.
-        var ref = _instance.referenceFactory().create(ident, this);
-        return ref == null ? null : new _ObjectPrxI(ref);
+        ObjectAdapter.checkIdentity(ident);
+        return new _ObjectPrxI(_instance.referenceFactory().create(ident, this));
     }
 
     synchronized void setAdapterFromAdapter(ObjectAdapter adapter) {

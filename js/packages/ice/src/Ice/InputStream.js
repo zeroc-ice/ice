@@ -1344,9 +1344,11 @@ export class InputStream {
     readProxy(type) {
         const ident = new Identity();
         ident._read(this);
-        const reference = this._instance.referenceFactory().createFromStream(ident, this);
+        if (ident.name.length === 0) {
+            return null;
+        }
         const TPrx = type == null ? ObjectPrx : type;
-        return reference == null ? null : new TPrx(reference);
+        return new TPrx(this._instance.referenceFactory().createFromStream(ident, this));
     }
 
     readOptionalProxy(tag, type) {

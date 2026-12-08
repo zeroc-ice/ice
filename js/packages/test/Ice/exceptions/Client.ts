@@ -49,7 +49,7 @@ export class Client extends TestHelper {
             }
 
             try {
-                adapter.add(new EmptyI(), Ice.stringToIdentity(""));
+                adapter.add(new EmptyI(), new Ice.Identity("", ""));
                 test(false);
             } catch (ex) {
                 test(ex instanceof TypeError, ex as Error);

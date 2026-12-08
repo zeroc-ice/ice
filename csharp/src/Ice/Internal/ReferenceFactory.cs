@@ -132,28 +132,15 @@ internal class ReferenceFactory
             throw new ParseException($"no identity in proxy string '{s}'");
         }
 
-        //
-        // Parsing the identity may raise ParseException.
-        //
-        Ice.Identity ident = Ice.Util.stringToIdentity(idstr);
-
-        if (ident.name.Length == 0)
+        if (idstr.Length == 0)
         {
-            //
-            // An identity with an empty name and a non-empty
-            // category is illegal.
-            //
-            if (ident.category.Length > 0)
-            {
-                throw new ParseException("The category of a null Ice object identity must be empty.");
-            }
             //
             // Treat a stringified proxy containing two double
             // quotes ("") the same as an empty string, i.e.,
             // a null proxy, but only if nothing follows the
             // quotes.
             //
-            else if (Ice.UtilInternal.StringUtil.findFirstNotOf(s, delim, end) != -1)
+            if (Ice.UtilInternal.StringUtil.findFirstNotOf(s, delim, end) != -1)
             {
                 throw new ParseException($"invalid characters after identity in proxy string '{s}'");
             }
@@ -162,6 +149,11 @@ internal class ReferenceFactory
                 return null;
             }
         }
+
+        //
+        // Parsing the identity may raise ParseException.
+        //
+        Ice.Identity ident = Ice.Util.stringToIdentity(idstr);
 
         string facet = "";
         Reference.Mode mode = Reference.Mode.ModeTwoway;

@@ -215,6 +215,7 @@ public sealed class Communicator : IDisposable, IAsyncDisposable
     /// </summary>
     /// <param name="ident">The identity to convert into a string.</param>
     /// <returns>The "stringified" identity.</returns>
+    /// <exception cref="ArgumentException">Thrown when the name of <paramref name="ident"/> is empty.</exception>
     public string identityToString(Identity ident) => Util.identityToString(ident, instance.toStringMode());
 
     /// <summary>

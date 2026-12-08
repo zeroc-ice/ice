@@ -125,6 +125,7 @@ declare module "@zeroc/ice" {
              *
              * @param identity - The identity to convert into a string.
              * @returns The string representation of the identity.
+             * @throws `TypeError` - Thrown when the name of the identity is empty.
              */
             identityToString(identity: Identity): string;
 

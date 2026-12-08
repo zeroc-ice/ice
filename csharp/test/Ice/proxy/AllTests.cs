@@ -359,6 +359,49 @@ public class AllTests : global::Test.AllTests
         {
         }
 
+        foreach (string noName in new string[] { "", "cat/" })
+        {
+            try
+            {
+                id = Ice.Util.stringToIdentity(noName);
+                test(false);
+            }
+            catch (ParseException)
+            {
+            }
+
+        }
+
+        try
+        {
+            communicator.stringToProxy("cat/:tcp -h localhost -p 10000");
+            test(false);
+        }
+        catch (ParseException)
+        {
+        }
+
+        foreach (Ice.Identity noNameId in new Ice.Identity[] { new("", ""), new("", "cat") })
+        {
+            try
+            {
+                Ice.Util.identityToString(noNameId);
+                test(false);
+            }
+            catch (ArgumentException)
+            {
+            }
+
+            try
+            {
+                communicator.identityToString(noNameId);
+                test(false);
+            }
+            catch (ArgumentException)
+            {
+            }
+        }
+
         // Testing bytes 127(\x7F, \177) and €
         id = new Ice.Identity("test", "\x7f€");
 

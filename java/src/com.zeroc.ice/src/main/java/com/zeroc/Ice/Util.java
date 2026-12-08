@@ -129,8 +129,9 @@ public final class Util {
      * Converts a stringified identity into an Identity.
      *
      * @param s the stringified identity
-     * @return an Identity created from the provided string
-     * @throws ParseException if the string cannot be converted to an object identity.
+     * @return an Identity created from the provided string; its name is never empty
+     * @throws ParseException if the string cannot be converted to an object identity, or if the name of the
+     *     identity is empty
      */
     public static Identity stringToIdentity(String s) {
         Identity ident = new Identity();
@@ -179,6 +180,9 @@ public final class Util {
             }
         }
 
+        if (ident.name.isEmpty()) {
+            throw new ParseException("no name in identity string '" + s + "'");
+        }
         return ident;
     }
 
@@ -188,8 +192,12 @@ public final class Util {
      * @param ident the identity
      * @param toStringMode Specifies how to handle non-ASCII characters and non-printable ASCII characters.
      * @return the stringified identity
+     * @throws IllegalArgumentException if the name of {@code ident} is empty
      */
     public static String identityToString(Identity ident, ToStringMode toStringMode) {
+        if (ident.name == null || ident.name.isEmpty()) {
+            throw new IllegalArgumentException("The name of an Ice object identity cannot be empty.");
+        }
         if (ident.category == null || ident.category.isEmpty()) {
             return StringUtil.escapeString(ident.name, "/", toStringMode);
         } else {
@@ -204,6 +212,7 @@ public final class Util {
      *
      * @param ident The object identity to convert.
      * @return The string representation of the object identity using the default mode (Unicode)
+     * @throws IllegalArgumentException if the name of {@code ident} is empty
      */
     public static String identityToString(Identity ident) {
         return identityToString(ident, ToStringMode.Unicode);

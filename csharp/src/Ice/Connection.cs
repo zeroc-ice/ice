@@ -54,6 +54,7 @@ public interface Connection
     /// <param name="id">The identity of the target object.</param>
     /// <returns>A fixed proxy with the provided identity.</returns>
     /// <exception cref="CommunicatorDestroyedException">Thrown when the communicator has been destroyed.</exception>
+    /// <exception cref="ArgumentException">Thrown when the name of <paramref name="id"/> is empty.</exception>
     ObjectPrx createProxy(Identity id);
 
     /// <summary>

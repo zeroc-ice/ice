@@ -372,6 +372,30 @@ public class AllTests {
             test(false);
         } catch (ParseException e) {}
 
+        for (String noName : new String[]{"", "cat/"}) {
+            try {
+                id = Util.stringToIdentity(noName);
+                test(false);
+            } catch (ParseException e) {}
+        }
+
+        try {
+            communicator.stringToProxy("cat/:tcp -h localhost -p 10000");
+            test(false);
+        } catch (ParseException e) {}
+
+        for (Identity noNameId : new Identity[]{new Identity("", ""), new Identity("", "cat")}) {
+            try {
+                Util.identityToString(noNameId);
+                test(false);
+            } catch (IllegalArgumentException e) {}
+
+            try {
+                communicator.identityToString(noNameId);
+                test(false);
+            } catch (IllegalArgumentException e) {}
+        }
+
         // Testing bytes 127 (\x7F, \177) and €
         // Use the Unicode value instead of a literal Euro symbol
         id = new Identity("test", "\177\u20ac");
@@ -451,6 +475,13 @@ public class AllTests {
 
         // not colloc-optimized target
         if (b1.ice_getConnection() != null) {
+            for (Identity noNameId : new Identity[]{new Identity("", ""), new Identity("", "cat")}) {
+                try {
+                    b1.ice_getConnection().createProxy(noNameId);
+                    test(false);
+                } catch (IllegalArgumentException e) {}
+            }
+
             b2 = b1.ice_getConnection().createProxy(new Identity("fixed", ""));
             String str = communicator.proxyToString(b2);
             test(b2.toString().equals(str));
