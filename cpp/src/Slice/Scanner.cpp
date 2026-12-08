@@ -1145,12 +1145,12 @@ char *yytext;
 using namespace std;
 using namespace Slice;
 
-// Stores the scanner's current column position. Flex also automatically
-// generates 'yylineno', which stores the scanner's current line number.
-int yycolno;
-
 namespace
 {
+    // Stores the scanner's current column position. Flex also automatically
+    // generates 'yylineno', which stores the scanner's current line number.
+    int yycolno;
+
     const map<string_view, int> keywordMap = {
         {"module", ICE_MODULE},
         {"class", ICE_CLASS},

@@ -481,7 +481,8 @@ using namespace std;
 using namespace Ice;
 using namespace IceStorm;
 
-namespace {
+namespace
+{
     const map<string_view, int> keywordMap = {
         {"help", ICESTORM_HELP},
         {"quit", ICESTORM_EXIT},
@@ -504,8 +505,8 @@ namespace {
 #define YY_INPUT(buf, result, maxSize) parser->getInput(buf, result, maxSize)
 #define YY_FATAL_ERROR(msg) fatalError(msg);
 
-#line 508 "src/IceStorm/Scanner.cpp"
-#line 49 "src/IceStorm/Scanner.l"
+#line 509 "src/IceStorm/Scanner.cpp"
+#line 50 "src/IceStorm/Scanner.l"
   /* Instructs flex to not suppress any warnings when generating the scanner. */
   /* By default flex will 'default match' any text it encounters that doesn't match any specified rules. This
    * option disables default-matching (it throws 'scanner jammed' instead) to make grammar holes more obvious. */
@@ -517,7 +518,7 @@ namespace {
   /* Directs flex to store matched text as 'char *' instead of char arrays, for improved performance. */
   /* We always want the scanner to run in interactive mode. */
   /* Disables the generation of functions we don't use to reduce clutter, and possibly improve performance. */
-#line 521 "src/IceStorm/Scanner.cpp"
+#line 522 "src/IceStorm/Scanner.cpp"
 
 #define INITIAL 0
 
@@ -718,10 +719,10 @@ YY_DECL
 		}
 
 	{
-#line 80 "src/IceStorm/Scanner.l"
+#line 81 "src/IceStorm/Scanner.l"
 
 
-#line 725 "src/IceStorm/Scanner.cpp"
+#line 726 "src/IceStorm/Scanner.cpp"
 
 	while ( /*CONSTCOND*/1 )		/* loops until end-of-file is reached */
 		{
@@ -780,7 +781,7 @@ do_action:	/* This label is used only to access EOF actions. */
 
 case 1:
 YY_RULE_SETUP
-#line 82 "src/IceStorm/Scanner.l"
+#line 83 "src/IceStorm/Scanner.l"
 {
     // C++-style comment
     int c;
@@ -793,7 +794,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 2:
 YY_RULE_SETUP
-#line 92 "src/IceStorm/Scanner.l"
+#line 93 "src/IceStorm/Scanner.l"
 {
     // C-style comment
     while (true)
@@ -822,7 +823,7 @@ YY_RULE_SETUP
 case 3:
 /* rule 3 can match eol */
 YY_RULE_SETUP
-#line 117 "src/IceStorm/Scanner.l"
+#line 118 "src/IceStorm/Scanner.l"
 {
     size_t len = strlen(yytext);
     for (size_t i = 0; i < len; ++i)
@@ -837,14 +838,14 @@ YY_RULE_SETUP
 case 4:
 /* rule 4 can match eol */
 YY_RULE_SETUP
-#line 128 "src/IceStorm/Scanner.l"
+#line 129 "src/IceStorm/Scanner.l"
 {
     return ';';
 }
 	YY_BREAK
 case 5:
 YY_RULE_SETUP
-#line 132 "src/IceStorm/Scanner.l"
+#line 133 "src/IceStorm/Scanner.l"
 {
     // "..."-type strings
     string s;
@@ -891,7 +892,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 6:
 YY_RULE_SETUP
-#line 176 "src/IceStorm/Scanner.l"
+#line 177 "src/IceStorm/Scanner.l"
 {
     // '...'-type strings
     string s;
@@ -919,7 +920,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 7:
 YY_RULE_SETUP
-#line 201 "src/IceStorm/Scanner.l"
+#line 202 "src/IceStorm/Scanner.l"
 {
     // Simple strings
     string s;
@@ -949,10 +950,10 @@ YY_RULE_SETUP
 	YY_BREAK
 case 8:
 YY_RULE_SETUP
-#line 228 "src/IceStorm/Scanner.l"
+#line 229 "src/IceStorm/Scanner.l"
 YY_FATAL_ERROR( "flex scanner jammed" );
 	YY_BREAK
-#line 956 "src/IceStorm/Scanner.cpp"
+#line 957 "src/IceStorm/Scanner.cpp"
 case YY_STATE_EOF(INITIAL):
 	yyterminate();
 
@@ -1797,7 +1798,7 @@ void yyfree (void * ptr )
 
 #define YYTABLES_NAME "yytables"
 
-#line 228 "src/IceStorm/Scanner.l"
+#line 229 "src/IceStorm/Scanner.l"
 
 
 // NOLINTEND

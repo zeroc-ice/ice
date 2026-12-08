@@ -20,7 +20,8 @@ using namespace std;
 using namespace Ice;
 using namespace IceStorm;
 
-namespace {
+namespace
+{
     const map<string_view, int> keywordMap = {
         {"help", ICESTORM_HELP},
         {"quit", ICESTORM_EXIT},
