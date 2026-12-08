@@ -533,7 +533,22 @@ NodeI::mergeContinue()
         }
     }
 
-    LogUpdate myLlu = _replica->getLastLogUpdate();
+    LogUpdate myLlu;
+    try
+    {
+        myLlu = _replica->getLastLogUpdate();
+    }
+    catch (const Ice::Exception& ex)
+    {
+        if (_traceLevels->election > 0)
+        {
+            Ice::Trace out(_traceLevels->logger, _traceLevels->electionCat);
+            out << "node " << _id << ": reading the last log update failed: " << ex;
+        }
+        recovery();
+        return;
+    }
+
     if (_traceLevels->election > 0)
     {
         Ice::Trace out(_traceLevels->logger, _traceLevels->electionCat);
