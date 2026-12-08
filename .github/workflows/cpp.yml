@@ -238,15 +238,14 @@ jobs:
         shell: pwsh
         working-directory: cpp/msbuild
         run: |
-          $properties = "/p:Configuration=Release", "/p:Platform=x64", "/p:EnableClangTidyCodeAnalysis=true", "/p:ClangTidyToolPath=C:\Program Files\Git\usr\bin", "/p:ClangTidyToolExe=true.exe"
-          msbuild /m ice.slnx /t:ClangTidy @properties
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          msbuild /m ice.test.slnx /t:ClangTidy @properties
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          $databases = Get-ChildItem .. -Recurse -Filter compile_commands.json | Where-Object { $_.DirectoryName -like "*.ClangTidy" }
-          "Found $($databases.Count) databases"
-          $entries = $databases | ForEach-Object { Get-Content $_.FullName -Raw | ConvertFrom-Json } |
-            Where-Object { (Test-Path $_.file) -and ($_.file -notmatch '\\(x64|Win32)\\(Release|Debug)\\') } |
+          foreach ($solution in "ice.slnx", "ice.test.slnx") {
+            msbuild /m $solution /t:ClangTidy /p:Configuration=Release /p:Platform=x64 /p:EnableClangTidyCodeAnalysis=true "/p:ClangTidyToolPath=C:\Program Files\Git\usr\bin" /p:ClangTidyToolExe=true.exe
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+          $entries = Get-ChildItem .. -Recurse -Filter compile_commands.json |
+            Where-Object { $_.DirectoryName -like "*.ClangTidy" } |
+            ForEach-Object { Get-Content $_.FullName -Raw | ConvertFrom-Json } |
+            Where-Object { (Test-Path $_.file) -and ($_.file -notmatch '\\x64\\Release\\') } |
             Sort-Object file -Unique
           # ctcache runs the compiler from its own directory, so use the compiler from PATH and absolute include paths.
           foreach ($entry in $entries) {
@@ -254,8 +253,7 @@ jobs:
             $command = $entry.command -replace '^"[^"]*\\CL\.exe"', 'cl.exe'
             $entry.command = [regex]::Replace($command, '/I(?![A-Za-z]:)([^\s"]+)', { param($m) "/I$directory\$($m.Groups[1].Value)" })
           }
-          "Kept $($entries.Count) sources"
-          ConvertTo-Json -InputObject @($entries) -Depth 5 | Set-Content ..\compile_commands.json
+          ConvertTo-Json -InputObject @($entries) | Set-Content ..\compile_commands.json
 
       - name: Run Clang Tidy
         timeout-minutes: 120
