@@ -2489,19 +2489,20 @@ IcePy::DictionaryInfo::unmarshal(
         }
 
         //
+        // The dictionary keeps the key object it already holds when it receives an equal key. The value callback
+        // borrows the key and can run after the next key is read, so the dictionary must hold this key object.
+        //
+        if (PyDict_Size(p.get()) != i + 1)
+        {
+            throw MarshalException{__FILE__, __LINE__, "received dictionary with duplicate key"};
+        }
+
+        //
         // The callback will reset the dictionary entry with the unmarshaled value,
         // so we pass it the key.
         //
         void* cl = reinterpret_cast<void*>(keyCB->key.get());
         valueType->unmarshal(is, shared_from_this(), p.get(), cl, false);
-    }
-
-    //
-    // A duplicate key leaves the dictionary with fewer entries than sz.
-    //
-    if (PyDict_Size(p.get()) != sz)
-    {
-        throw MarshalException{__FILE__, __LINE__, "received dictionary with duplicate key"};
     }
 
     cb->unmarshaled(p.get(), target, closure);
