@@ -526,7 +526,8 @@ Slice::splitMcppMessages(const string& message)
         start = end + 1;
 
         // mcpp indents the lines that follow each diagnostic, such as the offending source line and the include chain.
-        if (line.substr(0, 1) == " ")
+        // An #error diagnostic also has an empty line, since the #error text ends with its own newline.
+        if (line.empty() || line.front() == ' ')
         {
             if (!filtered)
             {
