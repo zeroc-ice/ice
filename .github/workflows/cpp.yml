@@ -7,10 +7,10 @@ on:
     # The branches below must be a subset of the branches above
     branches: ["main"]
 
-# A new pull request run cancels the one in progress. Push runs on a branch queue and run one at a time, which leaves
-# runners for pull requests. Manual runs get a group of their own.
+# A new pull request run cancels the one in progress. Push and manual runs on a branch queue and run one at a time,
+# which leaves runners for pull requests.
 concurrency:
-  group: cpp-${{ github.head_ref || (github.event_name == 'push' && github.ref) || github.run_id }}
+  group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
   queue: ${{ github.event_name == 'pull_request' && 'single' || 'max' }}
 
