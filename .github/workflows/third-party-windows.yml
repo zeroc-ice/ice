@@ -2,12 +2,12 @@ name: "Third-Party Windows"
 
 on:
   push:
-    branches: ["main"]
+    branches: ["3.8"]
     paths:
       - "packaging/windows/third-party/**"
       - ".github/workflows/*third-party*windows*.yml"
   pull_request:
-    branches: ["main"]
+    branches: ["3.8"]
     paths:
       - "packaging/windows/third-party/**"
       - ".github/workflows/*third-party*windows*.yml"

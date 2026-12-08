@@ -3,9 +3,9 @@ name: CI Linux
 on:
   workflow_dispatch:
   push:
-    branches: ["main"]
+    branches: ["3.8"]
   pull_request:
-    branches: ["main"]
+    branches: ["3.8"]
 
 concurrency:
   group: ci-linux-${{ github.head_ref || github.run_id }}
