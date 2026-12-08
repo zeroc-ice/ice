@@ -7,9 +7,12 @@ on:
   pull_request:
     branches: ["main"]
 
+# A new pull request run cancels the one in progress. Push runs on a branch queue and run one at a time, which leaves
+# runners for pull requests. Manual runs get a group of their own.
 concurrency:
-  group: ci-linux-${{ github.head_ref || github.run_id }}
-  cancel-in-progress: true
+  group: ci-linux-${{ github.head_ref || (github.event_name == 'push' && github.ref) || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  queue: ${{ github.event_name == 'pull_request' && 'single' || 'max' }}
 
 permissions:
   contents: read
