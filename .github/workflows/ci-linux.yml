@@ -26,7 +26,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Every job caches its compiles across runs with ccache, unless its entry sets skip_ccache.
+        # Jobs with ccache: true cache their compiles across runs. The other distributions' build flags turn on LTO,
+        # whose objects are too large to cache.
         include:
           # RPM-based distributions
           - distribution: el9
@@ -45,61 +46,59 @@ jobs:
             arch: aarch64
             image_type: rpm
 
-          # Amazon Linux has no ccache package.
           - distribution: amzn2023
             arch: x86_64
             image_type: rpm
             python: python3.12
-            skip_ccache: true
           - distribution: amzn2023
             arch: aarch64
             image_type: rpm
             python: python3.12
-            skip_ccache: true
 
           # DEB-based distributions
-          # Ubuntu's build flags turn on LTO, whose objects are too large to cache.
           - distribution: ubuntu24.04
             arch: amd64
             image_type: deb
-            skip_ccache: true
           - distribution: ubuntu24.04
             arch: arm64
             image_type: deb
-            skip_ccache: true
 
           - distribution: ubuntu26.04
             arch: amd64
             image_type: deb
-            skip_ccache: true
           - distribution: ubuntu26.04
             arch: arm64
             image_type: deb
-            skip_ccache: true
 
           # Debian 12 ships Python 3.11; Ice for Python requires 3.12, so only PHP is built there.
           - distribution: debian12
             arch: amd64
             image_type: deb
             languages: php
+            ccache: true
           - distribution: debian12
             arch: arm64
             image_type: deb
             languages: php
+            ccache: true
 
           - distribution: debian13
             arch: amd64
             image_type: deb
+            ccache: true
           - distribution: debian13
             arch: arm64
             image_type: deb
+            ccache: true
 
           - distribution: sid
             arch: amd64
             image_type: deb
+            ccache: true
           - distribution: sid
             arch: arm64
             image_type: deb
+            ccache: true
 
     steps:
       - name: Checkout repository
@@ -124,7 +123,7 @@ jobs:
 
       # The prune-ccache job in ci.yml relies on the commit SHA ending the key.
       - name: Restore ccache
-        if: ${{ !matrix.skip_ccache }}
+        if: matrix.ccache
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .ccache
@@ -147,20 +146,10 @@ jobs:
               # distributions ship.
               languages='${{ matrix.languages || 'python php' }}'
 
-              if [ '${{ matrix.skip_ccache }}' != true ]; then
-                case ${{ matrix.image_type }} in
-                  deb)
-                    apt-get update
-                    apt-get install -y ccache
-                    export PATH=/usr/lib/ccache:\$PATH
-                    ;;
-                  rpm)
-                    # RHEL doesn't ship ccache, so it comes from EPEL.
-                    dnf install -y https://dl.fedoraproject.org/pub/epel/epel-release-latest-\$(rpm -E %rhel).noarch.rpm
-                    dnf install -y ccache
-                    export PATH=/usr/lib64/ccache:\$PATH
-                    ;;
-                esac
+              if [ '${{ matrix.ccache }}' = true ]; then
+                apt-get update
+                apt-get install -y ccache
+                export PATH=/usr/lib/ccache:\$PATH
                 # The workspace holds the cache that the workflow restores and saves.
                 export CCACHE_DIR=/ice/.ccache
                 ccache --zero-stats
@@ -200,7 +189,7 @@ jobs:
 
       # Save even when the build or a test fails, since the entries ccache stored are still valid.
       - name: Save ccache
-        if: ${{ !matrix.skip_ccache && github.event_name == 'push' && !cancelled() }}
+        if: matrix.ccache && github.event_name == 'push' && !cancelled()
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .ccache
