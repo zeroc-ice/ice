@@ -165,6 +165,9 @@ jobs:
                 export CCACHE_DIR=/ice/.ccache
                 ccache --zero-stats
                 start=\$(date +%s)
+                # Keep only the entries this run used, even when the build fails, so the saved cache doesn't grow
+                # with every run.
+                trap 'ccache --evict-older-than \$((\$(date +%s) - start))s; ccache --show-stats' EXIT
               fi
 
               make -j\$(nproc) -C cpp srcs
@@ -172,12 +175,6 @@ jobs:
               for lang in \$languages; do
                 make -j\$(nproc) -C \$lang PYTHON=\$python
               done
-
-              if [ '${{ matrix.skip_ccache }}' != true ]; then
-                # Keep only the entries this build used, so the saved cache doesn't grow with every run.
-                ccache --evict-older-than \$((\$(date +%s) - start))s
-                ccache --show-stats
-              fi
 
               # The --rfilter option excludes tests matching the regex. These tests are excluded because
               # they require dependencies or permissions not available in the Docker builder images:
