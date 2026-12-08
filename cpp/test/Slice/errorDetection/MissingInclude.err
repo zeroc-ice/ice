@@ -1,0 +1,3 @@
+MissingInclude.ice:5: error: Can't open include file "DoesNotExist.ice"
+    #include "DoesNotExist.ice"
+1 error in preprocessor.

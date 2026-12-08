@@ -49,7 +49,7 @@ main(int argc, char* argv[])
         dir += "\\";
 #else
         dir = argv[1];
-        dir += "/";
+        dir += '/';
 #endif
     }
 

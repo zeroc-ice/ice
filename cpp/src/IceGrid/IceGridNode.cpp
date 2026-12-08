@@ -324,7 +324,7 @@ NodeService::startImpl(int argc, char* argv[], int& status)
         //
         if (dataPath[dataPath.length() - 1] != '/')
         {
-            dataPath += "/";
+            dataPath += '/';
         }
 
         createDirectory(dataPath + "servers");

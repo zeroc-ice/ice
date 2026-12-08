@@ -237,7 +237,7 @@ namespace
         IcePy::PyObjectHandle mod{IcePy::getAttr(cls, "__module__", false)};
         assert(mod.get());
         string result = IcePy::getString(mod.get());
-        result += ".";
+        result += '.';
         result += IcePy::getString(name.get());
         return result;
     }
