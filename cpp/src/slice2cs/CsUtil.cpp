@@ -221,6 +221,7 @@ Slice::Csharp::CsharpDocCommentFormatter::preprocess(StringList& rawComment)
                     line.replace(pos, 1, "&gt;");
                     break;
                 default:
+                    // Unreachable: find_first_of stops only on '&', '<' or '>'.
                     assert(false);
                     break;
             }
