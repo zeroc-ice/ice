@@ -12,6 +12,7 @@ public class AllTests : global::Test.AllTests
         Communicator communicator = helper.communicator();
         testMiddlewareExecutionOrder(communicator, output);
         testMiddlewareFactoryException(output);
+        testRequestWithEmptyIdentityName(communicator, output);
     }
 
     // Verifies the middleware execute in installation order.
@@ -79,6 +80,38 @@ public class AllTests : global::Test.AllTests
             test(false);
         }
         catch (UnknownException)
+        {
+        }
+
+        output.WriteLine("ok");
+        oa.destroy();
+    }
+
+    // Verifies the IncomingRequest constructor rejects a request whose identity has an empty name.
+    private static void testRequestWithEmptyIdentityName(Communicator communicator, TextWriter output)
+    {
+        output.Write("testing request with an empty identity name... ");
+        output.Flush();
+
+        ObjectAdapter oa = communicator.createObjectAdapter("");
+
+        var os = new OutputStream(communicator);
+        Identity.ice_write(os, new Identity { name = "", category = "category" });
+        os.writeStringSeq([]);
+        os.writeString("op");
+        os.writeByte((byte)OperationMode.Normal);
+        os.writeSize(0); // empty context
+        os.startEncapsulation();
+        os.endEncapsulation();
+
+        var inputStream = new InputStream(communicator, os.finished());
+
+        try
+        {
+            _ = new IncomingRequest(requestId: 1, connection: null, oa, inputStream);
+            test(false);
+        }
+        catch (MarshalException)
         {
         }
 

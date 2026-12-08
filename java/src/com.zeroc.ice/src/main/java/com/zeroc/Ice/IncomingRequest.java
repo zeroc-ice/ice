@@ -36,6 +36,9 @@ public final class IncomingRequest {
         // Read everything else from the input stream
         int start = inputStream.pos();
         var identity = Identity.ice_read(inputStream);
+        if (identity.name.isEmpty()) {
+            throw new MarshalException("Received request with an empty identity name.");
+        }
 
         String facet = "";
         String[] facetPath = inputStream.readStringSeq();
