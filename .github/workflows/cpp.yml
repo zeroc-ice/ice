@@ -182,7 +182,10 @@ jobs:
       - name: Install clang-tidy and bear
         id: clang-tidy
         run: |
+          # The runner image's Homebrew index lags behind, so update it to get the current bear.
+          brew update --quiet
           brew install llvm@23 bear
+          bear --version
           "$CTCACHE_CLANG_TIDY" --version
           echo "version=$("$CTCACHE_CLANG_TIDY" --version | sed -nE 's/.*LLVM version ([0-9.]+).*/\1/p')" >> "$GITHUB_OUTPUT"
 
