@@ -3,14 +3,14 @@ name: "Test PIP Package"
 on:
   workflow_dispatch:
   push:
-    branches: ["main"]
+    branches: ["3.8"]
     paths:
       - "python/**"
       - "slice/**"
       - ".github/actions/setup-cpp/**"
       - ".github/actions/setup-python/**"
   pull_request:
-    branches: ["main"]
+    branches: ["3.8"]
     paths:
       - "python/**"
       - "slice/**"
