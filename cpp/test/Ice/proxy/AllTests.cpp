@@ -360,7 +360,7 @@ allTests(TestHelper* helper)
 
     try
     {
-        communicator->stringToProxy("cat/:tcp -h localhost -p 10000");
+        auto _ = communicator->stringToProxy("cat/:tcp -h localhost -p 10000");
         test(false);
     }
     catch (const std::invalid_argument&)
@@ -371,7 +371,7 @@ allTests(TestHelper* helper)
     {
         try
         {
-            Ice::identityToString(noNameId);
+            auto _ = Ice::identityToString(noNameId);
             test(false);
         }
         catch (const std::invalid_argument&)
@@ -380,7 +380,7 @@ allTests(TestHelper* helper)
 
         try
         {
-            communicator->identityToString(noNameId);
+            auto _ = communicator->identityToString(noNameId);
             test(false);
         }
         catch (const std::invalid_argument&)
@@ -504,7 +504,7 @@ allTests(TestHelper* helper)
         {
             try
             {
-                b1->ice_getConnection()->createProxy(noNameId);
+                auto _ = b1->ice_getConnection()->createProxy(noNameId);
                 test(false);
             }
             catch (const std::invalid_argument&)
