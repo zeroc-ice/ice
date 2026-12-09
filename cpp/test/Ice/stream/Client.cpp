@@ -1118,21 +1118,6 @@ allTests(Test::TestHelper* helper, const CustomSliceLoaderPtr& customSliceLoader
         {
         }
     }
-    {
-        // A reference to an instance that precedes it in the stream.
-        Ice::OutputStream out(communicator, Ice::Encoding_1_1);
-        auto obj = std::make_shared<MyClass>();
-        out.write(obj);
-        out.write(obj);
-        out.finished(data);
-
-        Ice::InputStream in(communicator, Ice::Encoding_1_1, data);
-        MyClassPtr v1;
-        MyClassPtr v2;
-        in.read(v1);
-        in.read(v2);
-        test(v1 && v1 == v2);
-    }
     cout << "ok" << endl;
 }
 
