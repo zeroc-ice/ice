@@ -1,5 +1,6 @@
 Checks:
 '-*,
+  bugprone-switch-missing-default-case,
   clang-analyzer-*,
   -clang-analyzer-optin.core.EnumCastOutOfRange,
   cert-*,
