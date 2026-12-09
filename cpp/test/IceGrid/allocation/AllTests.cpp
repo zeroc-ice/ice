@@ -148,6 +148,9 @@ public:
                     allocateByTypeAndDestroy(session);
                     session = nullopt;
                     break;
+                default:
+                    assert(false);
+                    break;
             }
 
             if (object)
@@ -162,6 +165,9 @@ public:
                         assert(!_session);
                         session->destroy();
                         session = nullopt;
+                        break;
+                    default:
+                        assert(false);
                         break;
                 }
             }

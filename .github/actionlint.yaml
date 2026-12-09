@@ -4,3 +4,9 @@ self-hosted-runner:
     - linux-latest-copilot
     # One runner image per Xcode release.
     - xcode-*
+
+paths:
+  .github/workflows/*.yml:
+    ignore:
+      # Remove once actionlint knows the concurrency queue key: https://github.com/rhysd/actionlint/issues/657
+      - 'unexpected key "queue" for "concurrency" section'

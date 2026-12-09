@@ -110,11 +110,8 @@ extern int slice_debug;
     ICE_METADATA_CLOSE = 291,      /* "]"  */
     ICE_FILE_METADATA_OPEN = 292,  /* "[["  */
     ICE_FILE_METADATA_CLOSE = 293, /* "]]"  */
-    ICE_IDENT_OPEN = 294,          /* "identifier("  */
-    ICE_KEYWORD_OPEN = 295,        /* "keyword("  */
-    ICE_OPTIONAL_OPEN = 296,       /* "optional("  */
-    BAD_TOKEN = 297,               /* "invalid character"  */
-    EMPTY_PREC = 298               /* EMPTY_PREC  */
+    BAD_TOKEN = 294,               /* "invalid character"  */
+    EMPTY_PREC = 295               /* EMPTY_PREC  */
   };
   typedef enum yytokentype yytoken_kind_t;
 #endif

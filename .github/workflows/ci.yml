@@ -8,10 +8,12 @@ on:
     # The branches below must be a subset of the branches above
     branches: ["main"]
 
-# See https://docs.github.com/en/actions/using-jobs/using-concurrency#example-using-a-fallback-value
+# A new pull request run cancels the one in progress. Push and manual runs on a branch queue and run one at a time, so
+# each run starts after the one before it has saved its ccache entries.
 concurrency:
-  group: ${{ github.head_ref || github.run_id }}
-  cancel-in-progress: true
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  queue: ${{ github.event_name == 'pull_request' && 'single' || 'max' }}
 
 env:
   # Configure the various build systems to treat warnings as errors
@@ -572,19 +574,16 @@ jobs:
         if: runner.os == 'Windows' && always()
 
   # ccache-action saves a new entry for every commit and cannot delete the entry it supersedes. Left alone, the
-  # superseded entries fill the cache store, and GitHub evicts entries that are still in use to make room.
+  # superseded entries fill the cache store, and GitHub evicts entries that are still in use to make room. This job
+  # doesn't wait for the build jobs, because the entries it deletes come from runs that have already finished.
   prune-ccache:
     name: Prune ccache entries
-    needs: ci
-    if: ${{ !cancelled() && github.event_name == 'push' && github.repository == 'zeroc-ice/ice' }}
+    if: ${{ github.event_name == 'push' && github.repository == 'zeroc-ice/ice' }}
     runs-on: ubuntu-24.04
     permissions:
       actions: write
-    # Two runs pruning the same branch at once would both try to delete the same entries.
-    concurrency:
-      group: prune-ccache-${{ github.ref }}
     steps:
-      # The C++ and Python workflows save ccache entries on the same branch, and this step prunes theirs too.
+      # The C++, Python, and CI Linux workflows save ccache entries on the same branch, and this step prunes theirs too.
       # A key such as ccache-ci-release-Linux-24.04-X64-<commit SHA>- names its job once the SHA is removed. The
       # trailing dash is ccache-action's.
       - name: Delete all but the newest entry of each job

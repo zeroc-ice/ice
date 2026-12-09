@@ -18,7 +18,6 @@
 #include "GrammarUtil.h"
 #include "Grammar.h"
 
-#include <algorithm>
 #include <iostream>
 #include <cstdlib>
 #include <cmath>
@@ -31,9 +30,6 @@ namespace Slice
     // Definitions for the case-insensitive keyword-token map.
     using StringTokenMap = map<string, int>;
     StringTokenMap keywordMap;
-
-    int checkKeyword(string& identifier, const SourceSpan& span);
-    int checkIsScoped(const string& identifier);
 }
 
 // Stores the scanner's current column position. Flex also automatically
@@ -47,7 +43,6 @@ namespace
     SourceSpan positionSpan();
     SourceSpan matchSpan();
     void endSpan(SourceSpan* span);
-    void trimToIdentifier(SourceSpan* span);
 
     void initScanner();
     void preAction(SourceSpan* span);
@@ -488,45 +483,17 @@ floating_literal    (({fractional_constant}{exponent_part}?)|((\+|-)?{dec}+{expo
 
   /* ========== Identifiers and Keywords ========== */
 
-{identifier}[[:space:]]*"(" {
-    StringTokPtr ident = make_shared<StringTok>();
-    ident->v = *yytext == '\\' ? yytext + 1 : yytext;
-    ident->v.erase(ident->v.find_first_of(" \t\v\n\r\f("));
-    *yylval = ident;
-    trimToIdentifier(yylloc);
-    if (*yytext == '\\')
-    {
-        if (checkIsScoped(ident->v) == ICE_SCOPED_IDENTIFIER)
-        {
-            currentUnit->error(*yylloc, "Operation identifiers cannot be scoped: '" + (ident->v) + "'");
-        }
-        return ICE_IDENT_OPEN;
-    }
-    int st = checkKeyword(ident->v, *yylloc);
-    if (st == ICE_IDENTIFIER)
-    {
-        return ICE_IDENT_OPEN;
-    }
-    else if (st == ICE_SCOPED_IDENTIFIER)
-    {
-        currentUnit->error(*yylloc, "Operation identifiers cannot be scoped: '" + (ident->v) + "'");
-        return ICE_IDENT_OPEN;
-    }
-    else if (st == ICE_OPTIONAL)
-    {
-        return ICE_OPTIONAL_OPEN;
-    }
-    else
-    {
-        return ICE_KEYWORD_OPEN;
-    }
-}
-
 {identifier} {
     StringTokPtr ident = make_shared<StringTok>();
     ident->v = *yytext == '\\' ? yytext + 1 : yytext;
     *yylval = ident;
-    return *yytext == '\\' ? checkIsScoped(ident->v) : checkKeyword(ident->v, *yylloc);
+
+    const auto pos = keywordMap.find(ident->v);
+    if (*yytext != '\\' && pos != keywordMap.end())
+    {
+        return pos->second;
+    }
+    return ident->v.find("::") == string::npos ? ICE_IDENTIFIER : ICE_SCOPED_IDENTIFIER;
 }
 
   /* ========== Whitespace ========== */
@@ -586,37 +553,6 @@ floating_literal    (({fractional_constant}{exponent_part}?)|((\+|-)?{dec}+{expo
 %%
 
 // NOLINTEND
-
-namespace Slice
-{
-    // Check if an identifier looks like a keyword.
-    // If the identifier is a keyword, return the
-    // corresponding keyword token; otherwise, return
-    // an identifier token.
-    int checkKeyword(string& identifier, const SourceSpan& span)
-    {
-        const auto pos = keywordMap.find(identifier);
-        if (pos != keywordMap.end())
-        {
-            if (pos->first != identifier)
-            {
-                currentUnit->error(
-                    span,
-                    "illegal identifier: '" + identifier + "' differs from keyword '" + pos->first +
-                    "' only in capitalization");
-                identifier = pos->first;
-            }
-            return pos->second;
-        }
-        return checkIsScoped(identifier);
-    }
-
-    // Checks if an identifier is scoped or not, and returns the corresponding token.
-    int checkIsScoped(const string& identifier)
-    {
-        return identifier.find("::") == string::npos ? ICE_IDENTIFIER : ICE_SCOPED_IDENTIFIER;
-    }
-}
 
 namespace
 {
@@ -684,21 +620,6 @@ namespace
     {
         span->lastLine = yylineno;
         span->lastColumn = yycolno;
-    }
-
-    // Trims the span of an 'identifier(' token to its identifier, and moves the scanner past any newlines between the
-    // identifier and the parenthesis.
-    void trimToIdentifier(SourceSpan* span)
-    {
-        string_view text{yytext, static_cast<size_t>(yyleng)};
-        span->lastColumn = span->firstColumn + static_cast<int>(text.find_first_of(" \t\v\n\r\f("));
-
-        auto newlines = static_cast<int>(count(text.begin(), text.end(), '\n'));
-        if (newlines > 0)
-        {
-            nextLine(newlines);
-            yycolno = static_cast<int>(text.size() - text.rfind('\n') - 1);
-        }
     }
 
     // This function is always called once, right before scanning begins.
