@@ -8,12 +8,16 @@ import com.zeroc.Ice.ErrorObserverMiddleware;
 import com.zeroc.Ice.Identity;
 import com.zeroc.Ice.IncomingRequest;
 import com.zeroc.Ice.InitializationData;
+import com.zeroc.Ice.InputStream;
 import com.zeroc.Ice.LocalException;
 import com.zeroc.Ice.Logger;
+import com.zeroc.Ice.MarshalException;
 import com.zeroc.Ice.Object;
 import com.zeroc.Ice.ObjectAdapter;
 import com.zeroc.Ice.ObjectPrx;
+import com.zeroc.Ice.OperationMode;
 import com.zeroc.Ice.OutgoingResponse;
+import com.zeroc.Ice.OutputStream;
 import com.zeroc.Ice.ServantLocator;
 import com.zeroc.Ice.UnknownException;
 import com.zeroc.Ice.UserException;
@@ -150,6 +154,34 @@ public class AllTests {
 
         testMiddlewareObservesLocatorDispatchError(communicator, output);
         testMiddlewareFactoryException(output);
+        testRequestWithEmptyIdentityName(communicator, output);
+    }
+
+    // Verifies the IncomingRequest constructor rejects a request whose identity has an empty name.
+    private static void testRequestWithEmptyIdentityName(Communicator communicator, PrintWriter output) {
+        output.write("testing request with an empty identity name... ");
+        output.flush();
+
+        ObjectAdapter oa = communicator.createObjectAdapter("");
+
+        var os = new OutputStream(communicator);
+        Identity.ice_write(os, new Identity("", "category"));
+        os.writeStringSeq(new String[0]);
+        os.writeString("op");
+        os.writeByte((byte) OperationMode.Normal.value());
+        os.writeSize(0); // empty context
+        os.startEncapsulation();
+        os.endEncapsulation();
+
+        var inputStream = new InputStream(communicator, os.finished());
+
+        try {
+            new IncomingRequest(1, null, oa, inputStream);
+            test(false);
+        } catch (MarshalException ex) {}
+
+        output.println("ok");
+        oa.destroy();
     }
 
     // Verifies a middleware factory exception makes all dispatches fail with a generic UnknownException.
