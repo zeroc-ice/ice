@@ -1,40 +1,40 @@
-Reserved.ice:22: illegal identifier 'Prx': 'Prx' suffix is reserved
-Reserved.ice:23: illegal identifier 'abcPrx': 'Prx' suffix is reserved
-Reserved.ice:24: illegal identifier 'Ptr': 'Ptr' suffix is reserved
-Reserved.ice:25: illegal identifier 'abcPtr': 'Ptr' suffix is reserved
-Reserved.ice:26: illegal identifier 'Helper': 'Helper' suffix is reserved
-Reserved.ice:27: illegal identifier 'abcHelper': 'Helper' suffix is reserved
-Reserved.ice:32: illegal identifier 'ModuleHelper': 'Helper' suffix is reserved
-Reserved.ice:33: illegal leading underscore in identifier '_Module'
-Reserved.ice:38: illegal identifier 'ClassPtr': 'Ptr' suffix is reserved
-Reserved.ice:39: illegal trailing underscore in identifier 'Class_'
-Reserved.ice:41: illegal identifier 'DeclHelper': 'Helper' suffix is reserved
-Reserved.ice:42: illegal double underscore in identifier 'De__cl'
-Reserved.ice:47: illegal identifier 'InterfacePrx': 'Prx' suffix is reserved
-Reserved.ice:48: illegal leading underscore in identifier '_Interface'
-Reserved.ice:50: illegal identifier 'DeclHelper': 'Helper' suffix is reserved
-Reserved.ice:51: illegal trailing underscore in identifier 'Decl_'
-Reserved.ice:56: illegal identifier 'ExceptionHelper': 'Helper' suffix is reserved
-Reserved.ice:57: illegal double underscore in identifier 'Exce__ption'
-Reserved.ice:62: illegal identifier 'StructPtr': 'Ptr' suffix is reserved
-Reserved.ice:63: illegal leading underscore in identifier '_Struct'
-Reserved.ice:68: illegal identifier 'SequenceHelper': 'Helper' suffix is reserved
-Reserved.ice:69: illegal trailing underscore in identifier 'Sequence_'
-Reserved.ice:74: illegal identifier 'DictionaryHelper': 'Helper' suffix is reserved
-Reserved.ice:75: illegal double underscore in identifier 'Dictio__nary'
-Reserved.ice:80: illegal identifier 'EnumPrx': 'Prx' suffix is reserved
-Reserved.ice:81: illegal leading underscore in identifier '_Enum'
-Reserved.ice:86: illegal identifier 'EnumeratorPtr': 'Ptr' suffix is reserved
-Reserved.ice:87: illegal trailing underscore in identifier 'Enumerator_'
-Reserved.ice:92: illegal identifier 'ConstantPrx': 'Prx' suffix is reserved
-Reserved.ice:93: illegal double underscore in identifier 'Cons__tant'
-Reserved.ice:100: illegal identifier 'memberHelper': 'Helper' suffix is reserved
-Reserved.ice:101: illegal leading underscore in identifier '_member'
-Reserved.ice:106: illegal identifier 'memberPrx': 'Prx' suffix is reserved
-Reserved.ice:107: illegal trailing underscore in identifier 'member_'
-Reserved.ice:112: illegal identifier 'memberPtr': 'Ptr' suffix is reserved
-Reserved.ice:113: illegal double underscore in identifier 'mem__ber'
-Reserved.ice:121: illegal identifier 'opHelper': 'Helper' suffix is reserved
-Reserved.ice:122: illegal trailing underscore in identifier 'op_'
-Reserved.ice:124: illegal identifier 'paramHelper': 'Helper' suffix is reserved
-Reserved.ice:125: illegal double underscore in identifier 'pa__ram'
+Reserved.ice:22: error: illegal identifier 'Prx': 'Prx' suffix is reserved
+Reserved.ice:23: error: illegal identifier 'abcPrx': 'Prx' suffix is reserved
+Reserved.ice:24: error: illegal identifier 'Ptr': 'Ptr' suffix is reserved
+Reserved.ice:25: error: illegal identifier 'abcPtr': 'Ptr' suffix is reserved
+Reserved.ice:26: error: illegal identifier 'Helper': 'Helper' suffix is reserved
+Reserved.ice:27: error: illegal identifier 'abcHelper': 'Helper' suffix is reserved
+Reserved.ice:32: error: illegal identifier 'ModuleHelper': 'Helper' suffix is reserved
+Reserved.ice:33: error: illegal leading underscore in identifier '_Module'
+Reserved.ice:38: error: illegal identifier 'ClassPtr': 'Ptr' suffix is reserved
+Reserved.ice:39: error: illegal trailing underscore in identifier 'Class_'
+Reserved.ice:41: error: illegal identifier 'DeclHelper': 'Helper' suffix is reserved
+Reserved.ice:42: error: illegal double underscore in identifier 'De__cl'
+Reserved.ice:47: error: illegal identifier 'InterfacePrx': 'Prx' suffix is reserved
+Reserved.ice:48: error: illegal leading underscore in identifier '_Interface'
+Reserved.ice:50: error: illegal identifier 'DeclHelper': 'Helper' suffix is reserved
+Reserved.ice:51: error: illegal trailing underscore in identifier 'Decl_'
+Reserved.ice:56: error: illegal identifier 'ExceptionHelper': 'Helper' suffix is reserved
+Reserved.ice:57: error: illegal double underscore in identifier 'Exce__ption'
+Reserved.ice:62: error: illegal identifier 'StructPtr': 'Ptr' suffix is reserved
+Reserved.ice:63: error: illegal leading underscore in identifier '_Struct'
+Reserved.ice:68: error: illegal identifier 'SequenceHelper': 'Helper' suffix is reserved
+Reserved.ice:69: error: illegal trailing underscore in identifier 'Sequence_'
+Reserved.ice:74: error: illegal identifier 'DictionaryHelper': 'Helper' suffix is reserved
+Reserved.ice:75: error: illegal double underscore in identifier 'Dictio__nary'
+Reserved.ice:80: error: illegal identifier 'EnumPrx': 'Prx' suffix is reserved
+Reserved.ice:81: error: illegal leading underscore in identifier '_Enum'
+Reserved.ice:86: error: illegal identifier 'EnumeratorPtr': 'Ptr' suffix is reserved
+Reserved.ice:87: error: illegal trailing underscore in identifier 'Enumerator_'
+Reserved.ice:92: error: illegal identifier 'ConstantPrx': 'Prx' suffix is reserved
+Reserved.ice:93: error: illegal double underscore in identifier 'Cons__tant'
+Reserved.ice:100: error: illegal identifier 'memberHelper': 'Helper' suffix is reserved
+Reserved.ice:101: error: illegal leading underscore in identifier '_member'
+Reserved.ice:106: error: illegal identifier 'memberPrx': 'Prx' suffix is reserved
+Reserved.ice:107: error: illegal trailing underscore in identifier 'member_'
+Reserved.ice:112: error: illegal identifier 'memberPtr': 'Ptr' suffix is reserved
+Reserved.ice:113: error: illegal double underscore in identifier 'mem__ber'
+Reserved.ice:121: error: illegal identifier 'opHelper': 'Helper' suffix is reserved
+Reserved.ice:122: error: illegal trailing underscore in identifier 'op_'
+Reserved.ice:124: error: illegal identifier 'paramHelper': 'Helper' suffix is reserved
+Reserved.ice:125: error: illegal double underscore in identifier 'pa__ram'

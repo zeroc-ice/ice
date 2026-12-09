@@ -1,2 +1,2 @@
-NotClassOrInterface.ice:11: 'Seq' is not an interface
-NotClassOrInterface.ice:12: 'Seq' is not a class
+NotClassOrInterface.ice:11: error: 'Seq' is not an interface
+NotClassOrInterface.ice:12: error: 'Seq' is not a class

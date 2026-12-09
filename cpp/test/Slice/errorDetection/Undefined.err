@@ -1,5 +1,5 @@
-Undefined.ice:7: 'Fake' is not defined
-Undefined.ice:8: 'Foo' is not defined
-Undefined.ice:8: 'Bar' is not defined
-Undefined.ice:9: 'Ping' is not defined
-Undefined.ice:10: 'Pong' is not defined
+Undefined.ice:7: error: 'Fake' is not defined
+Undefined.ice:8: error: 'Foo' is not defined
+Undefined.ice:8: error: 'Bar' is not defined
+Undefined.ice:9: error: 'Ping' is not defined
+Undefined.ice:10: error: 'Pong' is not defined

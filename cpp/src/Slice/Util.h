@@ -26,17 +26,8 @@ namespace Slice
     {
         enum class Severity
         {
-            /// An error reported by the parser.
             Error,
-
-            /// A warning reported by the preprocessor or parser.
-            Warning,
-
-            /// An error reported by the preprocessor.
-            PreprocessorError,
-
-            /// An error after which the preprocessor stops.
-            PreprocessorFatalError
+            Warning
         };
 
         Severity severity;

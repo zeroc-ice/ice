@@ -1,1 +1,1 @@
-RedefinitionAsEnum.ice:8: redefinition of class 'C' as enumeration
+RedefinitionAsEnum.ice:8: error: redefinition of class 'C' as enumeration

@@ -1,4 +1,4 @@
-DeclaratorMissing.ice:9: missing name
-DeclaratorMissing.ice:9: missing name
-DeclaratorMissing.ice:10: missing name
-DeclaratorMissing.ice:10: missing name
+DeclaratorMissing.ice:9: error: missing name
+DeclaratorMissing.ice:9: error: missing name
+DeclaratorMissing.ice:10: error: missing name
+DeclaratorMissing.ice:10: error: missing name

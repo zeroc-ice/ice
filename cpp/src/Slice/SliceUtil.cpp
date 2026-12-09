@@ -390,7 +390,7 @@ Slice::toCamelCase(const string& s)
 
 namespace
 {
-    // Writes a diagnostic to standard error, in the form the parser or mcpp writes it.
+    // Writes a diagnostic to standard error, as '<file>:<line>: <severity>: <message>' followed by its trailer.
     void writeDiagnostic(const Diagnostic& diagnostic)
     {
         const SourceSpan& span = diagnostic.span;
@@ -407,15 +407,10 @@ namespace
         switch (diagnostic.severity)
         {
             case Diagnostic::Severity::Error:
+                consoleErr << "error: ";
                 break;
             case Diagnostic::Severity::Warning:
                 consoleErr << "warning: ";
-                break;
-            case Diagnostic::Severity::PreprocessorError:
-                consoleErr << "error: ";
-                break;
-            case Diagnostic::Severity::PreprocessorFatalError:
-                consoleErr << "fatal error: ";
                 break;
         }
         consoleErr << diagnostic.message;
@@ -473,12 +468,12 @@ namespace
         }
         else if (rest.substr(0, errorPrefix.size()) == errorPrefix)
         {
-            severity = Diagnostic::Severity::PreprocessorError;
+            severity = Diagnostic::Severity::Error;
             rest.remove_prefix(errorPrefix.size());
         }
         else if (rest.substr(0, fatalErrorPrefix.size()) == fatalErrorPrefix)
         {
-            severity = Diagnostic::Severity::PreprocessorFatalError;
+            severity = Diagnostic::Severity::Error;
             rest.remove_prefix(fatalErrorPrefix.size());
         }
         else

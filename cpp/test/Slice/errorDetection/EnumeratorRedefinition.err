@@ -1,1 +1,1 @@
-EnumeratorRedefinition.ice:9: redefinition of enumerator 'A'
+EnumeratorRedefinition.ice:9: error: redefinition of enumerator 'A'

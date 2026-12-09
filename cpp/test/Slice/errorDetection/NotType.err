@@ -1,11 +1,11 @@
-NotType.ice:11: 'MyModule' is not a type
-NotType.ice:16: 'MyModule' is not a type
-NotType.ice:17: 'Mod' is not a type
-NotType.ice:18: 'MyModule' is not a type
-NotType.ice:18: 'E' is an exception, which cannot be used as a type
-NotType.ice:19: 'Mod' is not a type
-NotType.ice:19: 'E' is an exception, which cannot be used as a type
-NotType.ice:24: 'E' is an exception, which cannot be used as a type
-NotType.ice:29: 'E' is an exception, which cannot be used as a type
-NotType.ice:29: 'E' is an exception, which cannot be used as a type
-NotType.ice:29: 'E' is an exception, which cannot be used as a type
+NotType.ice:11: error: 'MyModule' is not a type
+NotType.ice:16: error: 'MyModule' is not a type
+NotType.ice:17: error: 'Mod' is not a type
+NotType.ice:18: error: 'MyModule' is not a type
+NotType.ice:18: error: 'E' is an exception, which cannot be used as a type
+NotType.ice:19: error: 'Mod' is not a type
+NotType.ice:19: error: 'E' is an exception, which cannot be used as a type
+NotType.ice:24: error: 'E' is an exception, which cannot be used as a type
+NotType.ice:29: error: 'E' is an exception, which cannot be used as a type
+NotType.ice:29: error: 'E' is an exception, which cannot be used as a type
+NotType.ice:29: error: 'E' is an exception, which cannot be used as a type
