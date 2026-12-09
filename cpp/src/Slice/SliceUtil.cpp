@@ -392,6 +392,43 @@ namespace
 {
     function<void(const Diagnostic&)> diagnosticHandler;
 
+    // Writes a diagnostic to standard error, for when no diagnostic handler is set.
+    void writeDiagnostic(const Diagnostic& diagnostic)
+    {
+        const SourceSpan& span = diagnostic.span;
+        if (!span.filename.empty())
+        {
+            consoleErr << span.filename;
+            if (span.firstLine != 0)
+            {
+                consoleErr << ':' << span.firstLine;
+            }
+            consoleErr << ": ";
+        }
+
+        switch (diagnostic.severity)
+        {
+            case Diagnostic::Severity::Error:
+                break;
+            case Diagnostic::Severity::Warning:
+                consoleErr << "warning: ";
+                break;
+        }
+        consoleErr << diagnostic.message << endl;
+    }
+
+    void emitDiagnostic(const Diagnostic& diagnostic)
+    {
+        if (diagnosticHandler)
+        {
+            diagnosticHandler(diagnostic);
+        }
+        else
+        {
+            writeDiagnostic(diagnostic);
+        }
+    }
+
     // Parses a message of mcpp's error output into a diagnostic, or returns nullopt when the message isn't one.
     optional<Diagnostic> parseMcppDiagnostic(string_view message)
     {
@@ -459,43 +496,13 @@ Slice::setDiagnosticHandler(function<void(const Diagnostic&)> handler)
 void
 Slice::emitError(const SourceSpan& span, string_view message)
 {
-    if (diagnosticHandler)
-    {
-        diagnosticHandler({Diagnostic::Severity::Error, span, string{message}});
-        return;
-    }
-
-    if (!span.filename.empty())
-    {
-        consoleErr << span.filename;
-        if (span.firstLine != 0)
-        {
-            consoleErr << ':' << span.firstLine;
-        }
-        consoleErr << ": ";
-    }
-    consoleErr << message << endl;
+    emitDiagnostic({Diagnostic::Severity::Error, span, string{message}});
 }
 
 void
 Slice::emitWarning(const SourceSpan& span, string_view message)
 {
-    if (diagnosticHandler)
-    {
-        diagnosticHandler({Diagnostic::Severity::Warning, span, string{message}});
-        return;
-    }
-
-    if (!span.filename.empty())
-    {
-        consoleErr << span.filename;
-        if (span.firstLine != 0)
-        {
-            consoleErr << ':' << span.firstLine;
-        }
-        consoleErr << ": ";
-    }
-    consoleErr << "warning: " << message << endl;
+    emitDiagnostic({Diagnostic::Severity::Warning, span, string{message}});
 }
 
 void
