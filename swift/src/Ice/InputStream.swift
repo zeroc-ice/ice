@@ -1610,14 +1610,6 @@ private class EncapsDecoder11: EncapsDecoder {
 
         classGraphDepth -= 1
 
-        if current == nil, !patchMap.isEmpty {
-            //
-            // If any entries remain in the patch map, the sender has sent an index for an instance, but failed
-            // to supply the instance.
-            //
-            throw MarshalException("index for class received, but no instance")
-        }
-
         try cb?(v)
 
         return index

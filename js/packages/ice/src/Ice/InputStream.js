@@ -752,14 +752,6 @@ class EncapsDecoder11 extends EncapsDecoder {
 
         --this._classGraphDepth;
 
-        if (this._current === null && this._patchMap !== null && this._patchMap.size !== 0) {
-            //
-            // If any entries remain in the patch map, the sender has sent an index for an instance, but failed
-            // to supply the instance.
-            //
-            throw new MarshalException("index for class received, but no instance");
-        }
-
         if (cb !== null) {
             cb(v);
         }

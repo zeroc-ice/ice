@@ -2177,15 +2177,6 @@ Ice::InputStream::EncapsDecoder11::readInstance(int32_t index, const PatchFunc& 
 
     --_classGraphDepth;
 
-    if (!_current && !_patchMap.empty())
-    {
-        //
-        // If any entries remain in the patch map, the sender has sent an index for an object, but
-        // failed to supply the object.
-        //
-        throw MarshalException(__FILE__, __LINE__, "index for class received, but no instance");
-    }
-
     if (patchFunc)
     {
         patchFunc(patchAddr, v);
