@@ -237,7 +237,7 @@ Slice::Preprocessor::preprocess(const string& languageArg)
         vector<string> messages = splitMcppMessages(err);
         for (const auto& message : messages)
         {
-            emitRaw(message);
+            emitMcppMessage(message);
         }
     }
 

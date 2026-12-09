@@ -51,7 +51,7 @@ namespace Slice
     /// '<file>:<line>: <severity>: <text>' line, where severity is 'error', 'fatal error', or 'warning', and continues
     /// with lines such as the offending source line. A diagnostic handler receives the diagnostics, from their first
     /// line, and the other messages go to standard error.
-    void emitRaw(std::string_view message);
+    void emitMcppMessage(std::string_view message);
 
     /// Splits mcpp's error output into messages, each diagnostic with the lines that follow it, and drops mcpp's
     /// warnings about CR+LF line endings and a missing final newline.

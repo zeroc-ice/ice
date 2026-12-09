@@ -506,7 +506,7 @@ Slice::emitWarning(const SourceSpan& span, string_view message)
 }
 
 void
-Slice::emitRaw(string_view message)
+Slice::emitMcppMessage(string_view message)
 {
     if (diagnosticHandler)
     {
