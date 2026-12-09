@@ -402,6 +402,23 @@ allTests(TestHelper* helper)
     id2 = Ice::stringToIdentity(communicator->identityToString(id));
     test(id == id2);
 
+    // Bytes that cannot be decoded as UTF-8 are written as octal escapes in ASCII mode: a byte that cannot start a
+    // sequence (alone, and followed by a digit), and a truncated sequence.
+    id.category = "";
+    for (const auto& [name, expected] : vector<pair<string, string>>{
+             {"\xFF", "\\377"},
+             {"\xFF\x33", "\\3773"},
+             {"\xFF\xE2\x82\xAC", "\\377\\u20ac"},
+             {"\xE2\x82", "\\342\\202"},
+             {"\xE2\x82/", R"(\342\202\/)"}})
+    {
+        id.name = name;
+        idStr = identityToString(id, Ice::ToStringMode::ASCII);
+        test(idStr == expected);
+        id2 = Ice::stringToIdentity(idStr);
+        test(id == id2);
+    }
+
     // To use unicode string literals with Visual Studio we need to build with /utf8
     // compiler option require Visual Studio 2017 or later
     id.name = "banana \016-\U0001F34C\U000020AC\u00a2\u0024";

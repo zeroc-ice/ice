@@ -21,7 +21,8 @@ namespace Ice
         Unicode,
         /// Characters with ordinal values greater than 127 are encoded as universal character names in the resulting
         /// string: \\unnnn for BMP characters and \\Unnnnnnnn for non-BMP characters. Non-printable ASCII characters
-        /// with ordinal values 127 and below are encoded as \\t, \\n (etc.) or \\unnnn.
+        /// with ordinal values 127 and below are encoded as \\t, \\n (etc.) or \\unnnn. A byte that cannot be decoded
+        /// as part of a UTF-8 sequence is encoded as an octal escape.
         ASCII,
         /// Characters with ordinal values greater than 127 are encoded as a sequence of UTF-8 bytes using octal
         /// escapes. Non-printable ASCII characters with ordinal values 127 and below are encoded as \\t, \\n (etc.) or

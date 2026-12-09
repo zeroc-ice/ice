@@ -33,58 +33,60 @@ namespace
         }
     }
 
-    unsigned int addContinuationByte(string::iterator& p, string::iterator end, unsigned int codePoint)
+    /// Decodes the UTF-8 sequence that starts with the lead byte @p c and continues at @p p.
+    /// @param c The first byte of the sequence.
+    /// @param p The position that follows @p c. It is advanced past the sequence when the sequence can be decoded,
+    /// and left unchanged otherwise.
+    /// @param end The end of the string.
+    /// @param codePoint Receives the decoded code point.
+    /// @return `true` when the lead byte is followed by the continuation bytes it requires, `false` otherwise.
+    bool decodeUTF8(char c, string::iterator& p, string::iterator end, unsigned int& codePoint)
     {
-        if (p == end)
-        {
-            throw invalid_argument("UTF-8 sequence too short");
-        }
-
-        uint8_t b = static_cast<uint8_t>(*p++);
-
-        if ((b >> 6) != 2)
-        {
-            throw invalid_argument("Invalid UTF-8 sequence");
-        }
-        return (codePoint << 6) + (b & 0x3F);
-    }
-
-    //
-    // Appends a 2 to 4 bytes UTF-8 sequence as a universal character name
-    //
-    void appendUniversalName(char c, string::iterator& p, string::iterator end, string& result)
-    {
-        unsigned int codePoint;
-
         auto b = static_cast<uint8_t>(c);
+        int continuationBytes;
+
         if ((b >> 5) == 0x06)
         {
-            // 2 bytes
+            continuationBytes = 1;
             codePoint = (b & 0x1F);
-            codePoint = addContinuationByte(p, end, codePoint);
         }
         else if ((b >> 4) == 0x0E)
         {
-            // 3 bytes
+            continuationBytes = 2;
             codePoint = (b & 0x0F);
-            codePoint = addContinuationByte(p, end, codePoint);
-            codePoint = addContinuationByte(p, end, codePoint);
         }
         else if ((b >> 3) == 0x1E)
         {
-            // 4 bytes
+            continuationBytes = 3;
             codePoint = (b & 0x07);
-            codePoint = addContinuationByte(p, end, codePoint);
-            codePoint = addContinuationByte(p, end, codePoint);
-            codePoint = addContinuationByte(p, end, codePoint);
         }
         else
         {
-            ostringstream ostr;
-            ostr << "Invalid first byte 0x" << hex << static_cast<unsigned short>(b) << " in UTF-8 sequence" << endl;
-            throw invalid_argument(ostr.str());
+            return false;
         }
 
+        string::iterator q = p;
+        for (int i = 0; i < continuationBytes; ++i)
+        {
+            if (q == end)
+            {
+                return false;
+            }
+
+            b = static_cast<uint8_t>(*q++);
+            if ((b >> 6) != 2)
+            {
+                return false;
+            }
+            codePoint = (codePoint << 6) + (b & 0x3F);
+        }
+
+        p = q;
+        return true;
+    }
+
+    void appendUniversalName(unsigned int codePoint, string& result)
+    {
         if (codePoint > 0xFFFF)
         {
             result.append("\\U");
@@ -101,6 +103,16 @@ namespace
                 result.push_back(toHexDigit(static_cast<uint8_t>((codePoint >> (j * 4)) & 0x0F)));
             }
         }
+    }
+
+    void appendOctalEscape(unsigned char b, string& result)
+    {
+        // Add leading zeroes so that we avoid problems during decoding. For example, consider the escaped string
+        // \0013 (i.e., a character with value 1 followed by the character '3'). If the leading zeroes were omitted,
+        // the result would be incorrectly interpreted as a single character with value 11.
+        ostringstream os;
+        os << '\\' << oct << setfill('0') << setw(3) << static_cast<unsigned int>(b);
+        result.append(os.str());
     }
 }
 
@@ -214,18 +226,7 @@ IceInternal::escapeString(string_view s, string_view special, ToStringMode toStr
                     {
                         if (toStringMode == ToStringMode::Compat)
                         {
-                            // append octal string
-
-                            // Add leading zeroes so that we avoid problems during
-                            // decoding. For example, consider the escaped string
-                            // \0013 (i.e., a character with value 1 followed by the
-                            // character '3'). If the leading zeroes were omitted, the
-                            // result would be incorrectly interpreted as a single
-                            // character with value 11.
-                            //
-                            ostringstream os;
-                            os << '\\' << oct << setfill('0') << setw(3) << static_cast<unsigned int>(i);
-                            result.append(os.str());
+                            appendOctalEscape(i, result);
                         }
                         else if (i < 32 || i == 127)
                         {
@@ -236,8 +237,16 @@ IceInternal::escapeString(string_view s, string_view special, ToStringMode toStr
                         }
                         else if (toStringMode == ToStringMode::ASCII)
                         {
-                            // append \unnnn or \Unnnnnnnn after reading more UTF-8 bytes
-                            appendUniversalName(c, p, u8s.end(), result);
+                            // The string is not necessarily UTF-8.
+                            unsigned int codePoint;
+                            if (decodeUTF8(c, p, u8s.end(), codePoint))
+                            {
+                                appendUniversalName(codePoint, result);
+                            }
+                            else
+                            {
+                                appendOctalEscape(i, result);
+                            }
                         }
                         else
                         {

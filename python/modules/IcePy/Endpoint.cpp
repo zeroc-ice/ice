@@ -84,6 +84,10 @@ endpointCompare(EndpointObject* p1, PyObject* other, int op)
             case Py_GT:
                 result = Ice::targetGreater(*p1->endpoint, *p2->endpoint);
                 break;
+            default:
+                // Unreachable: op is always one of the six comparison operators.
+                assert(false);
+                break;
         }
     }
     else

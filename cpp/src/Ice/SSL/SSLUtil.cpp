@@ -573,6 +573,7 @@ namespace
                 case GEN_EDIPARTY:
                 case GEN_X400:
                 case GEN_RID:
+                default:
                 {
                     //
                     // TODO: These types are not supported. If the user wants
