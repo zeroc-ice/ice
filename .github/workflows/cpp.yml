@@ -206,15 +206,23 @@ jobs:
           key: ctcache-clang-tidy-macos-${{ steps.clang-tidy.outputs.version }}-${{ github.sha }}
           restore-keys: ctcache-clang-tidy-macos-${{ steps.clang-tidy.outputs.version }}-
 
+      # Build with plain make so ccache is used, and have bear parse make's output. On macOS, `bear -- make` would
+      # bypass ccache.
       - name: Build Ice
         timeout-minutes: 90
         working-directory: cpp
-        run: bear -- make
+        shell: bash
+        run: |
+          make V=1 | tee build.log
+          bear parse-sh < build.log
 
       - name: Build IcePy
         timeout-minutes: 10
         working-directory: python
-        run: bear -- make
+        shell: bash
+        run: |
+          make V=1 | tee build.log
+          bear parse-sh < build.log
 
       - name: Select files to check
         uses: tj-actions/glob@2deae40528141fc53131606d56b4e4ce2a486b29 # v22.0.2

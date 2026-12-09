@@ -16,7 +16,7 @@ $(slice2swift_artifactbundle): bin/slice2swift
 	$(Q)$(MKDIR) -p $(@:.zip=)/$(slice2swift_platform)/bin
 	$(Q)cp $< $(@:.zip=)/$(slice2swift_platform)/bin/slice2swift
 	$(Q)sed 's/@VERSION@/$(version)/' $(slice2swift_info_template) > $(@:.zip=)/info.json
-	$(Q)cd $(dir $(@:.zip=)) && zip -rq $(abspath $@) $(notdir $(@:.zip=))
+	$(Q)(cd $(dir $(@:.zip=)) && zip -rq $(abspath $@) $(notdir $(@:.zip=)))
 	$(Q)$(RM) -r $(@:.zip=)
 
 srcs all:: $(slice2swift_artifactbundle)
