@@ -48,6 +48,24 @@ runs:
         fi
       shell: bash
 
+    # ccache-action unpacks the ccache it downloads with unzip, which Git for Windows doesn't ship. ccache-action skips
+    # the download when ccache is on PATH. Remove with https://github.com/zeroc-ice/ice/issues/7327.
+    - name: Install ccache
+      if: runner.os == 'Windows'
+      shell: powershell
+      run: |
+        $version = "4.13.6"
+        $sha256 = "3d7cebb05850ad704e197b3f1d3f0f924ab6c9fdfc561578e146184fe9d89380"
+        $name = "ccache-$version-windows-x86_64"
+        $url = "https://github.com/ccache/ccache/releases/download/v$version/$name.zip"
+        $zip = "$env:RUNNER_TEMP\$name.zip"
+        Invoke-WebRequest $url -OutFile $zip
+        if ((Get-FileHash $zip -Algorithm SHA256).Hash -ne $sha256) {
+          throw "ccache download checksum mismatch"
+        }
+        Expand-Archive $zip -DestinationPath $env:RUNNER_TEMP
+        echo "$env:RUNNER_TEMP\$name" >> $env:GITHUB_PATH
+
     - name: Setup ccache
       uses: hendrikmuhs/ccache-action@e91f31892a1d1b8c44424b1a94c0b7f52d337168 # v1.2.26
       with:

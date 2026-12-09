@@ -7,9 +7,12 @@ on:
   pull_request:
     branches: ["main"]
 
+# A new pull request run cancels the one in progress. Push and manual runs on a branch queue and run one at a time,
+# which leaves runners for pull requests.
 concurrency:
-  group: ci-linux-${{ github.head_ref || github.run_id }}
-  cancel-in-progress: true
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  queue: ${{ github.event_name == 'pull_request' && 'single' || 'max' }}
 
 permissions:
   contents: read
@@ -23,6 +26,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
+        # Jobs with ccache: true cache their compiles across runs. The other distributions' build flags turn on LTO,
+        # whose objects are too large to cache.
         include:
           # RPM-based distributions
           - distribution: el9
@@ -70,24 +75,30 @@ jobs:
             arch: amd64
             image_type: deb
             languages: php
+            ccache: true
           - distribution: debian12
             arch: arm64
             image_type: deb
             languages: php
+            ccache: true
 
           - distribution: debian13
             arch: amd64
             image_type: deb
+            ccache: true
           - distribution: debian13
             arch: arm64
             image_type: deb
+            ccache: true
 
           - distribution: sid
             arch: amd64
             image_type: deb
+            ccache: true
           - distribution: sid
             arch: arm64
             image_type: deb
+            ccache: true
 
     steps:
       - name: Checkout repository
@@ -110,6 +121,15 @@ jobs:
           username: zeroc-ice
           password: ${{ secrets.GITHUB_TOKEN }}
 
+      # The prune-ccache job in ci.yml relies on the commit SHA ending the key.
+      - name: Restore ccache
+        if: matrix.ccache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .ccache
+          key: ccache-ci-linux-${{ matrix.distribution }}-${{ matrix.arch }}-${{ github.sha }}
+          restore-keys: ccache-ci-linux-${{ matrix.distribution }}-${{ matrix.arch }}-
+
       - name: Build and test
         run: |
           docker run --rm \
@@ -126,11 +146,28 @@ jobs:
               # distributions ship.
               languages='${{ matrix.languages || 'python php' }}'
 
+              if [ '${{ matrix.ccache }}' = true ]; then
+                apt-get update
+                apt-get install -y ccache
+                export PATH=/usr/lib/ccache:\$PATH
+                # The workspace holds the cache that the workflow restores and saves.
+                export CCACHE_DIR=/ice/.ccache
+                ccache --zero-stats
+                start=\$(date +%s)
+              fi
+
               make -j\$(nproc) -C cpp srcs
               make -j\$(nproc) -C cpp tests
               for lang in \$languages; do
                 make -j\$(nproc) -C \$lang PYTHON=\$python
               done
+
+              if [ '${{ matrix.ccache }}' = true ]; then
+                # Keep only the entries this build used, so the saved cache doesn't grow with every run. A build that
+                # fails skips this, so the saved cache keeps every restored entry.
+                ccache --evict-older-than \$((\$(date +%s) - start))s
+                ccache --show-stats
+              fi
 
               # The --rfilter option excludes tests matching the regex. These tests are excluded because
               # they require dependencies or permissions not available in the Docker builder images:
@@ -153,6 +190,14 @@ jobs:
               done
               exit \$status
             "
+
+      # Save even when the build or a test fails, since the entries ccache stored are still valid.
+      - name: Save ccache
+        if: matrix.ccache && github.event_name == 'push' && !cancelled()
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .ccache
+          key: ccache-ci-linux-${{ matrix.distribution }}-${{ matrix.arch }}-${{ github.sha }}
 
       - name: Upload test logs
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

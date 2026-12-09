@@ -1975,5 +1975,10 @@ IceInternal::ProcessI::writeMessage(string message, int32_t fd, const Current&)
             consoleErr << message << endl;
             break;
         }
+        default:
+        {
+            // Only the standard output (1) and the standard error (2) are supported.
+            break;
+        }
     }
 }
