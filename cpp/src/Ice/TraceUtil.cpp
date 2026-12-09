@@ -27,7 +27,12 @@ printIdentityFacetOperation(ostream& s, InputStream& stream)
 
     Identity identity;
     stream.read(identity);
-    s << "\nidentity = " << Ice::identityToString(identity, toStringMode);
+    s << "\nidentity = ";
+    // An identity with an empty name is not valid, and Ice::identityToString does not accept it.
+    if (!identity.name.empty())
+    {
+        s << Ice::identityToString(identity, toStringMode);
+    }
 
     vector<string> facet;
     stream.read(facet);

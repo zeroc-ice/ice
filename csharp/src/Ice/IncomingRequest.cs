@@ -42,6 +42,10 @@ public sealed class IncomingRequest
         // Read everything else from the input stream
         int start = inputStream.pos();
         var identity = new Identity(inputStream);
+        if (identity.name.Length == 0)
+        {
+            throw new MarshalException("Received request with an empty identity name.");
+        }
 
         string facet = "";
         string[] facetPath = inputStream.readStringSeq();

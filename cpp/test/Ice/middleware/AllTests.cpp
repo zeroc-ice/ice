@@ -125,9 +125,43 @@ testMiddlewareFactoryException()
 }
 
 void
+testRequestWithEmptyIdentityName(const Ice::CommunicatorPtr& communicator)
+{
+    cout << "testing request with an empty identity name... " << flush;
+
+    Ice::ObjectAdapterPtr oa = communicator->createObjectAdapter("");
+
+    Ice::OutputStream os{communicator};
+    os.write(Ice::Identity{"", "category"});
+    os.write(vector<string>{});
+    os.write("op", false);
+    os.write(Ice::OperationMode::Normal);
+    os.write(Ice::Context{});
+    os.startEncapsulation();
+    os.endEncapsulation();
+
+    vector<byte> bytes;
+    os.finished(bytes);
+    Ice::InputStream is{communicator, bytes};
+
+    try
+    {
+        Ice::IncomingRequest request{1, nullptr, oa, is, 1};
+        test(false);
+    }
+    catch (const Ice::MarshalException&)
+    {
+    }
+
+    oa->destroy();
+    cout << "ok" << endl;
+}
+
+void
 allTests(Test::TestHelper* helper)
 {
     Ice::CommunicatorPtr communicator = helper->communicator();
     testMiddlewareExecutionOrder(communicator);
     testMiddlewareFactoryException();
+    testRequestWithEmptyIdentityName(communicator);
 }
