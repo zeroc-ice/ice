@@ -26,8 +26,17 @@ namespace Slice
     {
         enum class Severity
         {
+            /// An error reported by the parser.
             Error,
-            Warning
+
+            /// A warning reported by the preprocessor or parser.
+            Warning,
+
+            /// An error reported by the preprocessor.
+            PreprocessorError,
+
+            /// An error after which the preprocessor stops.
+            PreprocessorFatalError
         };
 
         Severity severity;
@@ -38,6 +47,10 @@ namespace Slice
         SourceSpan span;
 
         std::string message;
+
+        /// The lines the preprocessor writes after a diagnostic, such as the offending source line and the include
+        /// chain, or empty.
+        std::string trailer;
     };
 
     /// Sends each diagnostic of the preprocessor and parser to @p handler instead of writing it to standard error. The
@@ -49,8 +62,8 @@ namespace Slice
 
     /// Emits a message of mcpp's error output, such as a diagnostic or mcpp's error count. A diagnostic starts with a
     /// '<file>:<line>: <severity>: <text>' line, where severity is 'error', 'fatal error', or 'warning', and continues
-    /// with lines such as the offending source line. A diagnostic handler receives the diagnostics, from their first
-    /// line, and the other messages go to standard error.
+    /// with lines such as the offending source line. The diagnostic handler receives the diagnostics, and the other
+    /// messages go to standard error.
     void emitMcppMessage(std::string_view message);
 
     /// Splits mcpp's error output into messages, each diagnostic with the lines that follow it, and drops mcpp's

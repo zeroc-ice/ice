@@ -390,9 +390,7 @@ Slice::toCamelCase(const string& s)
 
 namespace
 {
-    function<void(const Diagnostic&)> diagnosticHandler;
-
-    // Writes a diagnostic to standard error, for when no diagnostic handler is set.
+    // Writes a diagnostic to standard error, in the form the parser or mcpp writes it.
     void writeDiagnostic(const Diagnostic& diagnostic)
     {
         const SourceSpan& span = diagnostic.span;
@@ -413,27 +411,33 @@ namespace
             case Diagnostic::Severity::Warning:
                 consoleErr << "warning: ";
                 break;
+            case Diagnostic::Severity::PreprocessorError:
+                consoleErr << "error: ";
+                break;
+            case Diagnostic::Severity::PreprocessorFatalError:
+                consoleErr << "fatal error: ";
+                break;
         }
-        consoleErr << diagnostic.message << endl;
+        consoleErr << diagnostic.message;
+        if (!diagnostic.trailer.empty())
+        {
+            consoleErr << '\n' << diagnostic.trailer;
+        }
+        consoleErr << endl;
     }
 
-    void emitDiagnostic(const Diagnostic& diagnostic)
-    {
-        if (diagnosticHandler)
-        {
-            diagnosticHandler(diagnostic);
-        }
-        else
-        {
-            writeDiagnostic(diagnostic);
-        }
-    }
+    function<void(const Diagnostic&)> diagnosticHandler = writeDiagnostic;
 
     // Parses a message of mcpp's error output into a diagnostic, or returns nullopt when the message isn't one.
     optional<Diagnostic> parseMcppDiagnostic(string_view message)
     {
-        // The lines after the first, such as the offending source line, are for a person reading standard error.
-        string_view text = message.substr(0, message.find('\n'));
+        size_t newline = message.find('\n');
+        string_view text = message.substr(0, newline);
+        string trailer;
+        if (newline != string_view::npos)
+        {
+            trailer = message.substr(newline + 1);
+        }
 
         // The file name can itself contain ':', as in 'C:\', so the location ends at the first ':<line>: '.
         const char* textEnd = text.data() + text.size();
@@ -469,12 +473,12 @@ namespace
         }
         else if (rest.substr(0, errorPrefix.size()) == errorPrefix)
         {
-            severity = Diagnostic::Severity::Error;
+            severity = Diagnostic::Severity::PreprocessorError;
             rest.remove_prefix(errorPrefix.size());
         }
         else if (rest.substr(0, fatalErrorPrefix.size()) == fatalErrorPrefix)
         {
-            severity = Diagnostic::Severity::Error;
+            severity = Diagnostic::Severity::PreprocessorFatalError;
             rest.remove_prefix(fatalErrorPrefix.size());
         }
         else
@@ -483,41 +487,50 @@ namespace
             assert(false);
             return nullopt;
         }
-        return Diagnostic{severity, SourceSpan{string{text.substr(0, colon)}, line, 0, line, 0}, string{rest}};
+        return Diagnostic{
+            severity,
+            SourceSpan{string{text.substr(0, colon)}, line, 0, line, 0},
+            string{rest},
+            std::move(trailer)};
     }
 }
 
 void
 Slice::setDiagnosticHandler(function<void(const Diagnostic&)> handler)
 {
-    diagnosticHandler = std::move(handler);
+    if (handler)
+    {
+        diagnosticHandler = std::move(handler);
+    }
+    else
+    {
+        diagnosticHandler = writeDiagnostic;
+    }
 }
 
 void
 Slice::emitError(const SourceSpan& span, string_view message)
 {
-    emitDiagnostic({Diagnostic::Severity::Error, span, string{message}});
+    diagnosticHandler({Diagnostic::Severity::Error, span, string{message}, {}});
 }
 
 void
 Slice::emitWarning(const SourceSpan& span, string_view message)
 {
-    emitDiagnostic({Diagnostic::Severity::Warning, span, string{message}});
+    diagnosticHandler({Diagnostic::Severity::Warning, span, string{message}, {}});
 }
 
 void
 Slice::emitMcppMessage(string_view message)
 {
-    if (diagnosticHandler)
+    if (auto diagnostic = parseMcppDiagnostic(message))
     {
-        if (auto diagnostic = parseMcppDiagnostic(message))
-        {
-            diagnosticHandler(*diagnostic);
-            return;
-        }
+        diagnosticHandler(*diagnostic);
     }
-
-    consoleErr << message << endl;
+    else
+    {
+        consoleErr << message << endl;
+    }
 }
 
 vector<string>
