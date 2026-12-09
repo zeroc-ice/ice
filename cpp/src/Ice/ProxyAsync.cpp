@@ -622,7 +622,7 @@ Ice::ObjectPrx::ice_invokeAsync(
         r = [response = std::move(response)](Result&& result)
         {
             auto [success, outParams] = std::move(result);
-            response(success, std::move(outParams));
+            response(success, outParams);
         };
     }
     auto outAsync = std::make_shared<Outgoing>(*this, std::move(r), std::move(ex), std::move(sent));

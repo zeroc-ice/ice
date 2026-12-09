@@ -22,19 +22,19 @@ namespace Ice::SSL::Schannel
     public:
         TransceiverI(
             const InstancePtr&,
-            const IceInternal::TransceiverPtr&,
-            const std::string&,
+            IceInternal::TransceiverPtr,
+            std::string,
             const Ice::SSL::ServerAuthenticationOptions&);
         TransceiverI(
             const InstancePtr&,
-            const IceInternal::TransceiverPtr&,
-            const std::string&,
+            IceInternal::TransceiverPtr,
+            std::string,
             const Ice::SSL::ClientAuthenticationOptions&);
         ~TransceiverI();
         [[nodiscard]] IceInternal::NativeInfoPtr getNativeInfo() final;
         [[nodiscard]] IceInternal::SocketOperation initialize(IceInternal::Buffer&, IceInternal::Buffer&) final;
         [[nodiscard]] IceInternal::SocketOperation closing(bool, std::exception_ptr) final;
-        void close();
+        void close() final;
         [[nodiscard]] IceInternal::SocketOperation write(IceInternal::Buffer&) final;
         [[nodiscard]] IceInternal::SocketOperation read(IceInternal::Buffer&) final;
         [[nodiscard]] bool startWrite(IceInternal::Buffer&) final;

@@ -32,7 +32,7 @@ IceInternal::UdpTransceiver::getAsyncInfo(SocketOperation status)
             return &_write;
         default:
             assert(false);
-            return 0;
+            return nullptr;
     }
 }
 #endif
@@ -311,7 +311,7 @@ IceInternal::UdpTransceiver::startWrite(Buffer& buf)
     }
     else
     {
-        socklen_t len = static_cast<socklen_t>(sizeof(sockaddr_storage));
+        auto len = static_cast<socklen_t>(sizeof(sockaddr_storage));
         if (_peerAddr.saStorage.ss_family == AF_INET)
         {
             len = sizeof(sockaddr_in);

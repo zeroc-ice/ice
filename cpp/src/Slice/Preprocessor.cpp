@@ -258,7 +258,7 @@ Slice::Preprocessor::preprocess(const string& languageArg)
         // _O_TEMPORARY flag inside openExclusive causes the file to be deleted automatically when the descriptor is
         // closed, so we don't need to retain the path past this point.
         //
-        wchar_t* name = _wtempnam(0, Ice::stringToWstring("slice-" + Ice::generateUUID()).c_str());
+        wchar_t* name = _wtempnam(nullptr, Ice::stringToWstring("slice-" + Ice::generateUUID()).c_str());
         if (name)
         {
             _cppHandle = openExclusive(name);

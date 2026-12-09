@@ -63,7 +63,7 @@ namespace IceInternal
         void adopt(ObserverHelperT& other)
         {
             _observer = other._observer;
-            other._observer = 0;
+            other._observer = nullptr;
         }
 
         void detach()

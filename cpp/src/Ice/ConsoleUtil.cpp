@@ -17,14 +17,14 @@ namespace
 {
     mutex consoleMutex;
     // We leak consoleUtil object to ensure that it is available during static destruction.
-    ConsoleUtil* consoleUtil = 0;
+    ConsoleUtil* consoleUtil = nullptr;
 }
 
 const ConsoleUtil&
 IceInternal::getConsoleUtil()
 {
     lock_guard sync(consoleMutex);
-    if (consoleUtil == 0)
+    if (consoleUtil == nullptr)
     {
         consoleUtil = new ConsoleUtil();
     }
@@ -74,7 +74,7 @@ ConsoleUtil::output(const string& message) const
     // Use fprintf_s to avoid encoding conversion when stderr is connected
     // to Windows console.
     //
-    fprintf_s(stdout, "%s", toConsoleEncoding(message).c_str());
+    (void)fprintf_s(stdout, "%s", toConsoleEncoding(message).c_str());
 }
 
 void
@@ -84,21 +84,21 @@ ConsoleUtil::error(const string& message) const
     // Use fprintf_s to avoid encoding conversion when stderr is connected
     // to Windows console.
     //
-    fprintf_s(stderr, "%s", toConsoleEncoding(message).c_str());
+    (void)fprintf_s(stderr, "%s", toConsoleEncoding(message).c_str());
 }
 
 ConsoleOut&
 IceInternal::endl(ConsoleOut& out)
 {
-    fprintf_s(stdout, "\n");
-    fflush(stdout);
+    (void)fprintf_s(stdout, "\n");
+    (void)fflush(stdout);
     return out;
 }
 
 ConsoleOut&
 IceInternal::flush(ConsoleOut& out)
 {
-    fflush(stdout);
+    (void)fflush(stdout);
     return out;
 }
 
@@ -112,15 +112,15 @@ ConsoleOut::operator<<(ConsoleOut& (*pf)(ConsoleOut&))
 ConsoleErr&
 IceInternal::endl(ConsoleErr& err)
 {
-    fprintf_s(stderr, "\n");
-    fflush(stderr);
+    (void)fprintf_s(stderr, "\n");
+    (void)fflush(stderr);
     return err;
 }
 
 ConsoleErr&
 IceInternal::flush(ConsoleErr& err)
 {
-    fflush(stderr);
+    (void)fflush(stderr);
     return err;
 }
 

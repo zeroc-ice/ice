@@ -67,7 +67,7 @@ protected:
 private:
     condition_variable _condVar;
 };
-map<string, ObserverBase*> ObserverBase::_observers;
+map<string, ObserverBase*> ObserverBase::_observers; // NOLINT(cert-err58-cpp)
 
 class ApplicationObserverI final : public ApplicationObserver, public ObserverBase
 {

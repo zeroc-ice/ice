@@ -157,8 +157,8 @@ namespace IceInternal
 #if !defined(ICE_USE_IOCP)
         bool _leader{false};
 #else
-        DWORD _count;
-        int _error;
+        DWORD _count{0};
+        int _error{0};
 #endif
         friend class ThreadPool;
     };
@@ -172,8 +172,8 @@ namespace IceInternal
         void queue(std::function<void(ThreadPoolCurrent&)>);
 
 #if defined(ICE_USE_IOCP)
-        bool startAsync(SocketOperation);
-        bool finishAsync(SocketOperation);
+        bool startAsync(SocketOperation) override;
+        bool finishAsync(SocketOperation) override;
 #endif
 
         void message(ThreadPoolCurrent&) override;
@@ -272,8 +272,7 @@ namespace IceInternal
 
         ThreadPoolMessage(ThreadPoolCurrent& current, const T& eventHandler)
             : _current(current),
-              _eventHandler(eventHandler),
-              _finish(false)
+              _eventHandler(eventHandler)
         {
         }
 
@@ -294,7 +293,7 @@ namespace IceInternal
     private:
         ThreadPoolCurrent& _current;
         const T& _eventHandler;
-        bool _finish;
+        bool _finish{false};
     };
 #endif
 

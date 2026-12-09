@@ -36,8 +36,8 @@ namespace IceInternal
 
     private:
 #if defined(_WIN32)
-        HCRYPTPROV _ctx;
-        HCRYPTHASH _hash;
+        HCRYPTPROV _ctx{0};
+        HCRYPTHASH _hash{0};
 #elif defined(__APPLE__)
         CC_SHA1_CTX _ctx;
 #else
@@ -53,9 +53,9 @@ namespace
     const int SHA_DIGEST_LENGTH = 20;
 }
 
-IceInternal::SHA1::Hasher::Hasher() : _ctx(0), _hash(0)
+IceInternal::SHA1::Hasher::Hasher()
 {
-    if (!CryptAcquireContext(&_ctx, 0, MS_DEF_PROV, PROV_RSA_FULL, CRYPT_VERIFYCONTEXT))
+    if (!CryptAcquireContext(&_ctx, nullptr, MS_DEF_PROV, PROV_RSA_FULL, CRYPT_VERIFYCONTEXT))
     {
         throw Ice::SyscallException{__FILE__, __LINE__, "CryptAcquireContext failed", GetLastError()};
     }

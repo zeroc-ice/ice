@@ -21,7 +21,7 @@ using namespace Test;
 
 #ifdef ICE_USE_SCHANNEL
 
-const string password = "password";
+const string password = "password"; // NOLINT(cert-err58-cpp)
 
 vector<unsigned char>
 readFile(const string& path)
@@ -31,7 +31,7 @@ readFile(const string& path)
     {
         throw runtime_error("Unable to read certificate file");
     }
-    return vector<unsigned char>((istreambuf_iterator<char>(file)), istreambuf_iterator<char>());
+    return {istreambuf_iterator<char>(file), istreambuf_iterator<char>()};
 }
 
 HCERTSTORE
@@ -60,7 +60,7 @@ loadCertificateContext(const string& certificatePath)
 {
     HCERTSTORE store = loadPfxStore(certificatePath);
     PCCERT_CONTEXT cert =
-        CertFindCertificateInStore(store, X509_ASN_ENCODING, 0, CERT_FIND_HAS_PRIVATE_KEY, 0, nullptr);
+        CertFindCertificateInStore(store, X509_ASN_ENCODING, 0, CERT_FIND_HAS_PRIVATE_KEY, nullptr, nullptr);
     CertCloseStore(store, 0);
     if (!cert)
     {
@@ -663,7 +663,7 @@ serverHotCertificateReload(Test::TestHelper* helper, const string& certificatesP
             }
         }
 
-        PCCERT_CONTEXT serverCertificateContext() const { return _serverCertificateContext; }
+        [[nodiscard]] PCCERT_CONTEXT serverCertificateContext() const { return _serverCertificateContext; }
 
         void reloadCertificateContext(const string& certificatePath)
         {
@@ -774,7 +774,7 @@ allAuthenticationOptionsTests(Test::TestHelper* helper, const string& defaultDir
 {
     cout << "testing with Schannel native APIs..." << endl;
 
-    const string certificatesPath = defaultDir;
+    const string& certificatesPath = defaultDir;
 
     clientValidatesServerSettingTrustedRootCertificates(helper, certificatesPath);
     clientValidatesServerUsingValidationCallback(helper, certificatesPath);

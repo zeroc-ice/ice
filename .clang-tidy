@@ -25,7 +25,7 @@ Checks:
 '
 WarningsAsErrors:  '*'
 HeaderFilterRegex: '.*'
-ExcludeHeaderFilterRegex: 'include/lmdb.h|include/python*/*|Grammar.h|dbus/*'
+ExcludeHeaderFilterRegex: 'msbuild[/\\]packages|include/lmdb.h|include/python*/*|Grammar.h|dbus/*'
 UseColor: true
 FormatStyle: 'file'
 CheckOptions:

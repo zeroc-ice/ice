@@ -22,7 +22,7 @@ using namespace IceInternal;
 
 namespace Ice
 {
-    const Context noExplicitContext;
+    const Context noExplicitContext; // NOLINT(cert-err58-cpp)
 }
 
 namespace

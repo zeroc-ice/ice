@@ -5,7 +5,7 @@
 #        define UNICODE
 #    endif
 #    ifndef _UNICODE
-#        define _UNICODE
+#        define _UNICODE // NOLINT(cert-dcl37-c,cert-dcl51-cpp)
 #    endif
 #endif
 
@@ -273,7 +273,8 @@ namespace
         // 1: skip the first frame (the call to getStackFrames)
         // 1 + stackSize < 63 on Windows XP according to the documentation for CaptureStackBackTrace
         //
-        USHORT frameCount = CaptureStackBackTrace(1, static_cast<DWORD>(stackFrames.size()), &stackFrames.front(), 0);
+        USHORT frameCount =
+            CaptureStackBackTrace(1, static_cast<DWORD>(stackFrames.size()), &stackFrames.front(), nullptr);
 
         stackFrames.resize(frameCount);
 
@@ -325,9 +326,9 @@ namespace
             ostringstream s;
             s << setw(3) << i << " ";
 
-            DWORD64 address = reinterpret_cast<DWORD64>(stackFrames[i]);
+            auto address = reinterpret_cast<DWORD64>(stackFrames[i]);
 
-            BOOL ok = SymFromAddr(process, address, 0, symbol);
+            BOOL ok = SymFromAddr(process, address, nullptr, symbol);
             if (ok)
             {
                 s << wstringToString(symbol->Name, converter);

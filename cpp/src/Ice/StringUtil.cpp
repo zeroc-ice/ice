@@ -830,7 +830,7 @@ IceInternal::errorToStringWithSource(DWORD error, LPCVOID source)
 {
     if (error < WSABASEERR)
     {
-        LPWSTR msg = 0;
+        LPWSTR msg = nullptr;
 
         DWORD stored = FormatMessageW(
             FORMAT_MESSAGE_ALLOCATE_BUFFER | FORMAT_MESSAGE_FROM_SYSTEM | FORMAT_MESSAGE_IGNORE_INSERTS |
