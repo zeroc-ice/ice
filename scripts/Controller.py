@@ -101,7 +101,7 @@ class ControllerDriver(Driver):
         print("--bt-image=<sdk>      System image used to create the AVDs for --bt-emulators.")
         print("")
         print("iOS harness options (exit without starting a controller):")
-        print("--boot-ios-simulator  Create the simulator the iOS tests run on and start booting it.")
+        print("--boot-ios-simulator  Start booting the simulator the iOS tests run on, creating it if needed.")
 
     def __init__(self, options: list[Option], *args: Any, **kargs: Any):
         Driver.__init__(self, options, *args, **kargs)
@@ -114,7 +114,7 @@ class ControllerDriver(Driver):
         self.btClient = ""  # emulator serial running the IceBT client
         self.btServer = ""  # emulator serial running the IceBT server
         self.btImage = ""  # system image used to create the AVDs
-        self.bootIOSSimulator = False  # when set, create the iOS simulator, start booting it, and exit
+        self.bootIOSSimulator = False  # when set, start booting the iOS simulator and exit
         # NB: don't add a self.device here -- parseOptions consumes the options it recognizes, so a
         # self.device would swallow --device before the per-mapping Config can read it. The per-device
         # Bluetooth modes read the emulator serial from the config instead (see runBluetoothDevice).
@@ -362,8 +362,7 @@ class ControllerDriver(Driver):
         from Util import iOSSimulatorProcessController
 
         runtimeID, deviceTypeID = iOSSimulatorProcessController.findDeviceType()
-        iOSSimulatorProcessController.createSimulator(runtimeID, deviceTypeID)
-        iOSSimulatorProcessController.bootSimulator()
+        iOSSimulatorProcessController.startSimulator(runtimeID, deviceTypeID)
         return 0
 
     def getCurrent(

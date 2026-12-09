@@ -3452,29 +3452,40 @@ class iOSSimulatorProcessController(RemoteProcessController):
         return runtime["identifier"], iphone["identifier"]
 
     @classmethod
-    def createSimulator(cls, runtimeID: str, deviceTypeID: str) -> str:
-        """Creates the simulator device the tests run on and returns its UDID."""
-        sys.stdout.write(f"creating iOS simulator device {cls.device}... ")
+    def startSimulator(cls, runtimeID: str, deviceTypeID: str) -> str | None:
+        """
+        Creates the simulator device the tests run on if it doesn't exist, and starts booting it unless it's booted
+        or booting. The boot finishes after this returns. Returns the UDID of the device it created, or None.
+        """
+        sys.stdout.write(f"checking for iOS simulator device {cls.device}... ")
         sys.stdout.flush()
-        simulatorID = run('xcrun simctl create "{0}" {1} {2}'.format(cls.device, deviceTypeID, runtimeID))
-        print(simulatorID)
-        return simulatorID
+        simulator = iOSSimulatorDevice(cls.device)
+        simulatorID = None
+        if simulator.exists():
+            print("ok")
+        else:
+            print("not found")
+            sys.stdout.write(f"creating iOS simulator device {cls.device}... ")
+            sys.stdout.flush()
+            simulatorID = run('xcrun simctl create "{0}" {1} {2}'.format(cls.device, deviceTypeID, runtimeID))
+            print(simulatorID)
 
-    @classmethod
-    def bootSimulator(cls) -> None:
-        """Starts booting the simulator device the tests run on; the boot finishes after this returns."""
-        sys.stdout.write("launching simulator... ")
-        sys.stdout.flush()
-        # Booting right after a shutdown, as restartControllerApp does, can fail for a few seconds.
-        for attempt in range(20):
-            try:
-                run('xcrun simctl boot "{0}"'.format(cls.device))
-                break
-            except RuntimeError:
-                if attempt == 19:
-                    raise
-                time.sleep(1.0)
-        print("ok")
+        # A device that is already booting, such as one Controller.py --boot-ios-simulator started, only needs
+        # the caller's wait.
+        if simulator.state() not in ("Booting", "Booted"):
+            sys.stdout.write("launching simulator... ")
+            sys.stdout.flush()
+            # Booting right after a shutdown, as restartControllerApp does, can fail for a few seconds.
+            for attempt in range(20):
+                try:
+                    run('xcrun simctl boot "{0}"'.format(cls.device))
+                    break
+                except RuntimeError:
+                    if attempt == 19:
+                        raise
+                    time.sleep(1.0)
+            print("ok")
+        return simulatorID
 
     def __str__(self) -> str:
         return "iOS Simulator ({})".format(self.runtimeID.replace("com.apple.CoreSimulator.SimRuntime.", ""))
@@ -3496,24 +3507,13 @@ class iOSSimulatorProcessController(RemoteProcessController):
 
         print(f"{appFullPath}")
 
-        sys.stdout.write(f"checking for iOS simulator device {self.device}... ")
-        sys.stdout.flush()
+        simulatorID = self.startSimulator(self.runtimeID, self.deviceTypeID)
+        if simulatorID:
+            # Simulators created by us are deleted in destroy().
+            self.simulatorID = simulatorID
 
         simulator = iOSSimulatorDevice(self.device)
-
-        if simulator.exists():
-            print("ok")
-        else:
-            print("not found")
-            # Simulators created by us are deleted in destroy().
-            self.simulatorID = self.createSimulator(self.runtimeID, self.deviceTypeID)
-
-        state = simulator.state()
-        if state != "Booted":
-            # Controller.py --boot-ios-simulator doesn't wait for the boot to finish, so the simulator can still be booting.
-            if state != "Booting":
-                self.bootSimulator()
-
+        if not simulator.isBooted():
             sys.stdout.write("waiting for simulator to boot... ")
             sys.stdout.flush()
             t = time.time()
