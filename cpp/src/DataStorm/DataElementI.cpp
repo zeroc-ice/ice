@@ -141,10 +141,18 @@ DataElementI::attach(
     }
 
     // Attach the key or filter, and if the attach succeeds, compute the ACK data to send to the peer.
-    if ((id > 0 &&
-         attachKey(topicId, data.id, key, sampleFilter, session, std::move(prx), facet, id, name, priority)) ||
-        (id < 0 &&
-         attachFilter(topicId, data.id, key, sampleFilter, session, std::move(prx), facet, filter, name, priority)))
+    bool attached = false;
+    if (id > 0)
+    {
+        attached = attachKey(topicId, data.id, key, sampleFilter, session, std::move(prx), facet, id, name, priority);
+    }
+    else if (id < 0)
+    {
+        attached =
+            attachFilter(topicId, data.id, key, sampleFilter, session, std::move(prx), facet, filter, name, priority);
+    }
+
+    if (attached)
     {
         auto q = data.lastIds.find(_id);
         int64_t lastId = q != data.lastIds.end() ? q->second : 0;
@@ -214,10 +222,18 @@ DataElementI::attach(
     // - If this data element is a data reader, the computed samples will be empty.
     // - If this data element is a data writer, the computed samples will contain the samples to send to the peer
     //   based on the peer reader configuration.
-    if ((id > 0 &&
-         attachKey(topicId, data.id, key, sampleFilter, session, std::move(prx), facet, id, name, priority)) ||
-        (id < 0 &&
-         attachFilter(topicId, data.id, key, sampleFilter, session, std::move(prx), facet, filter, name, priority)))
+    bool attached = false;
+    if (id > 0)
+    {
+        attached = attachKey(topicId, data.id, key, sampleFilter, session, std::move(prx), facet, id, name, priority);
+    }
+    else if (id < 0)
+    {
+        attached =
+            attachFilter(topicId, data.id, key, sampleFilter, session, std::move(prx), facet, filter, name, priority);
+    }
+
+    if (attached)
     {
         auto q = data.lastIds.find(_id);
         int64_t lastId = q != data.lastIds.end() ? q->second : 0;
