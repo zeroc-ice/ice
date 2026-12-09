@@ -583,7 +583,7 @@ jobs:
     permissions:
       actions: write
     steps:
-      # The C++ and Python workflows save ccache entries on the same branch, and this step prunes theirs too.
+      # The C++, Python, and CI Linux workflows save ccache entries on the same branch, and this step prunes theirs too.
       # A key such as ccache-ci-release-Linux-24.04-X64-<commit SHA>- names its job once the SHA is removed. The
       # trailing dash is ccache-action's.
       - name: Delete all but the newest entry of each job
