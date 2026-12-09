@@ -484,8 +484,12 @@ floating_literal    (({fractional_constant}{exponent_part}?)|((\+|-)?{dec}+{expo
   /* ========== Identifiers and Keywords ========== */
 
 {identifier} {
+    // Each name of an identifier can be escaped with a leading backslash: 'literal' holds the identifier as written,
+    // and 'v' holds it without the backslashes.
     StringTokPtr ident = make_shared<StringTok>();
-    ident->v = *yytext == '\\' ? yytext + 1 : yytext;
+    ident->literal = yytext;
+    ident->v = yytext;
+    std::erase(ident->v, '\\');
     *yylval = ident;
 
     const auto pos = keywordMap.find(ident->v);

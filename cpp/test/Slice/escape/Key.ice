@@ -77,3 +77,17 @@ module and
     ["cpp:identifier:escaped_template"]
     const int template = 0;
 }
+
+// Slice keywords escaped after '::', in a nested module definition and in a scoped type reference.
+module \idempotent::\dictionary
+{
+    struct Element
+    {
+        int value;
+    }
+
+    struct Wrapper
+    {
+        ::\idempotent::\dictionary::Element element;
+    }
+}

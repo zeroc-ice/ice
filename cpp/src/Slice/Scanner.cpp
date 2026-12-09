@@ -1117,8 +1117,8 @@ static const flex_int32_t yy_rule_linenum[52] =
       202,  203,  217,  218,  226,  235,  241,  251,  259,  280,
       288,  309,  335,  340,  344,  349,  355,  356,  361,  367,
       392,  397,  403,  404,  419,  426,  434,  439,  445,  454,
-      459,  463,  468,  474,  487,  503,  506,  527,  528,  536,
-      550
+      459,  463,  468,  474,  487,  507,  510,  531,  532,  540,
+      554
     } ;
 
 /* The intent behind this definition is that it'll catch
@@ -2073,8 +2073,12 @@ case 45:
 YY_RULE_SETUP
 #line 487 "src/Slice/Scanner.l"
 {
+    // Each name of an identifier can be escaped with a leading backslash: 'literal' holds the identifier as written,
+    // and 'v' holds it without the backslashes.
     StringTokPtr ident = make_shared<StringTok>();
-    ident->v = *yytext == '\\' ? yytext + 1 : yytext;
+    ident->literal = yytext;
+    ident->v = yytext;
+    std::erase(ident->v, '\\');
     *yylval = ident;
 
     const auto pos = keywordMap.find(ident->v);
@@ -2089,14 +2093,14 @@ YY_RULE_SETUP
 /* Matches and consumes any whitespace, except for newlines. */
 case 46:
 YY_RULE_SETUP
-#line 503 "src/Slice/Scanner.l"
+#line 507 "src/Slice/Scanner.l"
 {}
 	YY_BREAK
 /* Matches and consumes newlines, but only when the scanner isn't in a sub-scanner. */
 case 47:
 /* rule 47 can match eol */
 YY_RULE_SETUP
-#line 506 "src/Slice/Scanner.l"
+#line 510 "src/Slice/Scanner.l"
 {
     nextLine(yyleng);
 }
@@ -2107,7 +2111,7 @@ YY_RULE_SETUP
 case YY_STATE_EOF(INITIAL):
 case YY_STATE_EOF(SLICE):
 case YY_STATE_EOF(METADATA):
-#line 514 "src/Slice/Scanner.l"
+#line 518 "src/Slice/Scanner.l"
 {
     *yylloc = positionSpan();
     yyterminate();
@@ -2123,12 +2127,12 @@ case YY_STATE_EOF(METADATA):
    * If we see a BOM in any other state, we emit an error and throw it away. */
 case 48:
 YY_RULE_SETUP
-#line 527 "src/Slice/Scanner.l"
+#line 531 "src/Slice/Scanner.l"
 { /* do nothing */ }
 	YY_BREAK
 case 49:
 YY_RULE_SETUP
-#line 528 "src/Slice/Scanner.l"
+#line 532 "src/Slice/Scanner.l"
 {
     currentUnit->error(
         matchSpan(),
@@ -2140,7 +2144,7 @@ YY_RULE_SETUP
 case 50:
 /* rule 50 can match eol */
 YY_RULE_SETUP
-#line 536 "src/Slice/Scanner.l"
+#line 540 "src/Slice/Scanner.l"
 {
     stringstream s;
     s << "illegal input character: '\\";
@@ -2157,17 +2161,17 @@ YY_RULE_SETUP
    * This is the lowest priority rule in the scanner, and is only active while not in a sub-scanner. */
 case 51:
 YY_RULE_SETUP
-#line 550 "src/Slice/Scanner.l"
+#line 554 "src/Slice/Scanner.l"
 {
     return yytext[0];
 }
 	YY_BREAK
 case 52:
 YY_RULE_SETUP
-#line 554 "src/Slice/Scanner.l"
+#line 558 "src/Slice/Scanner.l"
 YY_FATAL_ERROR( "flex scanner jammed" );
 	YY_BREAK
-#line 2171 "src/Slice/Scanner.cpp"
+#line 2175 "src/Slice/Scanner.cpp"
 
 	case YY_END_OF_BUFFER:
 		{
@@ -3166,7 +3170,7 @@ void yyfree (void * ptr )
 
 /* %ok-for-header */
 
-#line 554 "src/Slice/Scanner.l"
+#line 558 "src/Slice/Scanner.l"
 
 
 // NOLINTEND

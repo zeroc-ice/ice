@@ -402,24 +402,24 @@ module_def
 
     // Reject scoped identifiers starting with "::". This generally indicates global scope, but is invalid here.
     size_t startPos = 0;
-    if (ident->v.find("::") == 0)
+    if (ident->literal.find("::") == 0)
     {
         currentUnit->error(@2, "illegal identifier: module identifiers cannot start with '::' prefix");
         startPos += 2; // Skip the leading "::".
     }
 
     // Split the scoped-identifier token into separate module names, and create the nested modules. Each module gets
-    // the span of its own name within the token.
-    const int identColumn = @2.lastColumn - static_cast<int>(ident->v.size());
+    // the span of its own name as written in the token, escaping backslash included.
     ContainerPtr cont = currentUnit->currentContainer();
     while (startPos != string::npos)
     {
-        const size_t endPos = ident->v.find("::", startPos);
-        const string name = ident->v.substr(startPos, endPos - startPos);
+        const size_t endPos = ident->literal.find("::", startPos);
+        string name = ident->literal.substr(startPos, endPos - startPos);
 
         SourceSpan nameSpan = @2;
-        nameSpan.firstColumn = identColumn + static_cast<int>(startPos);
+        nameSpan.firstColumn = @2.firstColumn + static_cast<int>(startPos);
         nameSpan.lastColumn = nameSpan.firstColumn + static_cast<int>(name.size());
+        std::erase(name, '\\');
 
         ModulePtr module = cont->createModule(name, nameSpan, true);
         cont->checkHasChangedMeaning(name, nameSpan, module);
