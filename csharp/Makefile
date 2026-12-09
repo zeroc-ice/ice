@@ -4,18 +4,22 @@ top_srcdir := ..
 
 include $(top_srcdir)/config/Make.rules
 
-# We use /p:UseSharedCompilation=false /nr:false to ensure msbuild doesn't leave processes behind
-# after the build (this causes make to hang).
-DOTNETARGS = /p:UseSharedCompilation=false /nr:false /m $(if $(filter yes,$(OPTIMIZE)),,/p:Configuration=Debug)
+# Processes msbuild leaves behind after the build keep make's output open, so anything reading it hangs. /nr:false
+# keeps msbuild from leaving its worker nodes, and builds shut down the C# compiler server once msbuild exits.
+DOTNETARGS = /nr:false /m $(if $(filter yes,$(OPTIMIZE)),,/p:Configuration=Debug)
+
+# Builds with msbuild, passing $1 as extra arguments, and keeps msbuild's exit status.
+dotnet_build = dotnet msbuild msbuild/ice.proj $(DOTNETARGS) $1; status=$$?; \
+               dotnet build-server shutdown --vbcscompiler; exit $$status
 
 all::
-	dotnet msbuild msbuild/ice.proj $(DOTNETARGS)
+	$(call dotnet_build)
 
 tests::
-	dotnet msbuild msbuild/ice.proj $(DOTNETARGS)
+	$(call dotnet_build)
 
 srcs::
-	dotnet msbuild msbuild/ice.proj $(DOTNETARGS) /t:BuildDist
+	$(call dotnet_build,/t:BuildDist)
 
 distclean:: clean
 clean::
