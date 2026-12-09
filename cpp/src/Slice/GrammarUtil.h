@@ -108,7 +108,6 @@ namespace Slice
     struct ClassIdTok final : public GrammarBase
     {
         std::string v;
-        SourceSpan span;
         std::int32_t t{0};
     };
 

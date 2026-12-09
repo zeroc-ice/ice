@@ -740,9 +740,9 @@ static const yytype_int16 yyrline[] =
        0,   211,   211,   219,   222,   230,   234,   238,   248,   252,
      256,   266,   269,   278,   282,   294,   302,   311,   319,   323,
      327,   331,   335,   339,   343,   347,   351,   355,   359,   363,
-     367,   371,   381,   380,   398,   397,   462,   473,   472,   493,
-     501,   510,   521,   534,   540,   551,   569,   583,   594,   593,
-     620,   626,   638,   659,   672,   685,   684,   718,   744,   753,
+     367,   371,   381,   380,   398,   397,   461,   472,   471,   492,
+     500,   509,   520,   533,   539,   550,   568,   582,   593,   592,
+     619,   625,   637,   660,   672,   685,   684,   718,   744,   753,
      756,   764,   773,   776,   780,   788,   832,   882,   897,   903,
      913,   917,   926,   957,   956,   990,   989,  1013,  1019,  1031,
     1045,  1044,  1078,  1088,  1098,  1103,  1113,  1117,  1126,  1135,
@@ -2186,33 +2186,32 @@ yyreduce:
         startPos += 2; // Skip the leading "::".
     }
 
-    // Split the scoped-identifier token into separate module names.
-    size_t endPos;
-    vector<string> modules;
-    while ((endPos = ident->v.find("::", startPos)) != string::npos)
-    {
-        modules.push_back(ident->v.substr(startPos, (endPos - startPos)));
-        startPos = endPos + 2; // Skip the "::" separator.
-    }
-    modules.push_back(ident->v.substr(startPos));
-
-    // Create the nested modules.
+    // Split the scoped-identifier token into separate module names, and create the nested modules. Each module gets
+    // the span of its own name within the token.
+    const int identColumn = (yylsp[0]).lastColumn - static_cast<int>(ident->v.size());
     ContainerPtr cont = currentUnit->currentContainer();
-    for (size_t i = 0; i < modules.size(); i++)
+    while (startPos != string::npos)
     {
-        const auto currentModuleName = modules[i];
-        ModulePtr module = cont->createModule(currentModuleName, (yylsp[0]), true);
+        const size_t endPos = ident->v.find("::", startPos);
+        const string name = ident->v.substr(startPos, endPos - startPos);
 
-        cont->checkHasChangedMeaning(currentModuleName, (yylsp[0]), module);
+        SourceSpan nameSpan = (yylsp[0]);
+        nameSpan.firstColumn = identColumn + static_cast<int>(startPos);
+        nameSpan.lastColumn = nameSpan.firstColumn + static_cast<int>(name.size());
+
+        ModulePtr module = cont->createModule(name, nameSpan, true);
+        cont->checkHasChangedMeaning(name, nameSpan, module);
         currentUnit->pushContainer(module);
         yyval = cont = module;
+
+        startPos = endPos == string::npos ? endPos : endPos + 2; // Skip the "::" separator.
     }
 }
-#line 2212 "src/Slice/Grammar.cpp"
+#line 2211 "src/Slice/Grammar.cpp"
     break;
 
   case 35: /* module_def: "module keyword" "scoped identifier" @2 '{' definitions '}'  */
-#line 434 "src/Slice/Grammar.y"
+#line 433 "src/Slice/Grammar.y"
 {
     // We need to pop '(N+1)' modules off the container stack, to navigate out of the nested module.
     // Where `N` is the number of scope separators ("::").
@@ -2236,20 +2235,20 @@ yyreduce:
     yyval = currentUnit->currentContainer();
     currentUnit->popContainer();
 }
-#line 2240 "src/Slice/Grammar.cpp"
+#line 2239 "src/Slice/Grammar.cpp"
     break;
 
   case 36: /* exception_decl: "exception keyword" definition_name  */
-#line 463 "src/Slice/Grammar.y"
+#line 462 "src/Slice/Grammar.y"
 {
     currentUnit->error((yyloc), "exceptions cannot be forward declared");
     yyval = nullptr;
 }
-#line 2249 "src/Slice/Grammar.cpp"
+#line 2248 "src/Slice/Grammar.cpp"
     break;
 
   case 37: /* @3: %empty  */
-#line 473 "src/Slice/Grammar.y"
+#line 472 "src/Slice/Grammar.y"
 {
     auto ident = dynamic_pointer_cast<StringTok>(yyvsp[-1]);
     auto base = dynamic_pointer_cast<Exception>(yyvsp[0]);
@@ -2260,20 +2259,20 @@ yyreduce:
     currentUnit->pushContainer(ex);
     yyval = ex;
 }
-#line 2264 "src/Slice/Grammar.cpp"
+#line 2263 "src/Slice/Grammar.cpp"
     break;
 
   case 38: /* exception_def: "exception keyword" definition_name exception_extends @3 '{' data_members '}'  */
-#line 484 "src/Slice/Grammar.y"
+#line 483 "src/Slice/Grammar.y"
 {
     currentUnit->popContainer();
     yyval = yyvsp[-3];
 }
-#line 2273 "src/Slice/Grammar.cpp"
+#line 2272 "src/Slice/Grammar.cpp"
     break;
 
   case 39: /* exception_extends: extends scoped_name  */
-#line 494 "src/Slice/Grammar.y"
+#line 493 "src/Slice/Grammar.y"
 {
     auto scoped = dynamic_pointer_cast<StringTok>(yyvsp[0]);
     ContainerPtr cont = currentUnit->currentContainer();
@@ -2281,29 +2280,29 @@ yyreduce:
     cont->checkHasChangedMeaning(scoped->v, (yylsp[0]));
     yyval = contained;
 }
-#line 2285 "src/Slice/Grammar.cpp"
+#line 2284 "src/Slice/Grammar.cpp"
     break;
 
   case 40: /* exception_extends: %empty  */
-#line 502 "src/Slice/Grammar.y"
+#line 501 "src/Slice/Grammar.y"
 {
     yyval = nullptr;
 }
-#line 2293 "src/Slice/Grammar.cpp"
+#line 2292 "src/Slice/Grammar.cpp"
     break;
 
   case 41: /* type_id: type definition_name  */
-#line 511 "src/Slice/Grammar.y"
+#line 510 "src/Slice/Grammar.y"
 {
     auto type = dynamic_pointer_cast<Type>(yyvsp[-1]);
     auto ident = dynamic_pointer_cast<StringTok>(yyvsp[0]);
     yyval = make_shared<TypeStringTok>(type, ident->v, (yylsp[0]));
 }
-#line 2303 "src/Slice/Grammar.cpp"
+#line 2302 "src/Slice/Grammar.cpp"
     break;
 
   case 42: /* optional: "optional keyword" '(' integer_constant ')'  */
-#line 522 "src/Slice/Grammar.y"
+#line 521 "src/Slice/Grammar.y"
 {
     auto integer = dynamic_pointer_cast<IntegerTok>(yyvsp[-1]);
     int32_t tag = -1;
@@ -2316,31 +2315,31 @@ yyreduce:
     auto m = make_shared<OptionalDefTok>(tag);
     yyval = m;
 }
-#line 2320 "src/Slice/Grammar.cpp"
+#line 2319 "src/Slice/Grammar.cpp"
     break;
 
   case 43: /* optional: "optional keyword" '(' ')'  */
-#line 535 "src/Slice/Grammar.y"
+#line 534 "src/Slice/Grammar.y"
 {
     currentUnit->error((yyloc), "missing tag");
     auto m = make_shared<OptionalDefTok>(-1); // Dummy
     yyval = m;
 }
-#line 2330 "src/Slice/Grammar.cpp"
+#line 2329 "src/Slice/Grammar.cpp"
     break;
 
   case 44: /* optional: "optional keyword"  */
-#line 541 "src/Slice/Grammar.y"
+#line 540 "src/Slice/Grammar.y"
 {
     currentUnit->error((yyloc), "missing tag");
     auto m = make_shared<OptionalDefTok>(-1); // Dummy
     yyval = m;
 }
-#line 2340 "src/Slice/Grammar.cpp"
+#line 2339 "src/Slice/Grammar.cpp"
     break;
 
   case 45: /* optional_type_id: optional type_id  */
-#line 552 "src/Slice/Grammar.y"
+#line 551 "src/Slice/Grammar.y"
 {
     auto m = dynamic_pointer_cast<OptionalDefTok>(yyvsp[-1]);
     auto ts = dynamic_pointer_cast<TypeStringTok>(yyvsp[0]);
@@ -2358,11 +2357,11 @@ yyreduce:
 
     yyval = m;
 }
-#line 2362 "src/Slice/Grammar.cpp"
+#line 2361 "src/Slice/Grammar.cpp"
     break;
 
   case 46: /* optional_type_id: type_id  */
-#line 570 "src/Slice/Grammar.y"
+#line 569 "src/Slice/Grammar.y"
 {
     auto ts = dynamic_pointer_cast<TypeStringTok>(yyvsp[0]);
     auto m = make_shared<OptionalDefTok>(-1);
@@ -2371,20 +2370,20 @@ yyreduce:
     m->nameSpan = ts->nameSpan;
     yyval = m;
 }
-#line 2375 "src/Slice/Grammar.cpp"
+#line 2374 "src/Slice/Grammar.cpp"
     break;
 
   case 47: /* struct_decl: "struct keyword" definition_name  */
-#line 584 "src/Slice/Grammar.y"
+#line 583 "src/Slice/Grammar.y"
 {
     currentUnit->error((yyloc), "structs cannot be forward declared");
     yyval = nullptr; // Dummy
 }
-#line 2384 "src/Slice/Grammar.cpp"
+#line 2383 "src/Slice/Grammar.cpp"
     break;
 
   case 48: /* @4: %empty  */
-#line 594 "src/Slice/Grammar.y"
+#line 593 "src/Slice/Grammar.y"
 {
     auto ident = dynamic_pointer_cast<StringTok>(yyvsp[0]);
     ContainerPtr cont = currentUnit->currentContainer();
@@ -2394,11 +2393,11 @@ yyreduce:
     currentUnit->pushContainer(st);
     yyval = st;
 }
-#line 2398 "src/Slice/Grammar.cpp"
+#line 2397 "src/Slice/Grammar.cpp"
     break;
 
   case 49: /* struct_def: "struct keyword" definition_name @4 '{' data_members '}'  */
-#line 604 "src/Slice/Grammar.y"
+#line 603 "src/Slice/Grammar.y"
 {
     currentUnit->popContainer();
 
@@ -2410,32 +2409,32 @@ yyreduce:
     }
     yyval = st;
 }
-#line 2414 "src/Slice/Grammar.cpp"
+#line 2413 "src/Slice/Grammar.cpp"
     break;
 
   case 50: /* class_name: "class keyword" "identifier"  */
-#line 621 "src/Slice/Grammar.y"
+#line 620 "src/Slice/Grammar.y"
 {
     // The span of a class name is its identifier's, like its value.
     yyval = yyvsp[0];
     (yyloc) = (yylsp[0]);
 }
-#line 2424 "src/Slice/Grammar.cpp"
+#line 2423 "src/Slice/Grammar.cpp"
     break;
 
   case 51: /* class_name: "class keyword" keyword  */
-#line 627 "src/Slice/Grammar.y"
+#line 626 "src/Slice/Grammar.y"
 {
     auto ident = dynamic_pointer_cast<StringTok>(yyvsp[0]);
     currentUnit->error((yylsp[0]), "keyword '" + ident->v + "' cannot be used as class name");
     yyval = yyvsp[0]; // Dummy
     (yyloc) = (yylsp[0]);
 }
-#line 2435 "src/Slice/Grammar.cpp"
+#line 2434 "src/Slice/Grammar.cpp"
     break;
 
   case 52: /* class_id: class_name '(' integer_constant ')'  */
-#line 639 "src/Slice/Grammar.y"
+#line 638 "src/Slice/Grammar.y"
 {
     auto integer = dynamic_pointer_cast<IntegerTok>(yyvsp[-1]);
     int32_t id = -1;
@@ -2452,19 +2451,20 @@ yyreduce:
 
     auto classId = make_shared<ClassIdTok>();
     classId->v = dynamic_pointer_cast<StringTok>(yyvsp[-3])->v;
-    classId->span = (yylsp[-3]);
     classId->t = id;
     yyval = classId;
+
+    // The span of a class ID is its name's, without the compact ID.
+    (yyloc) = (yylsp[-3]);
 }
-#line 2460 "src/Slice/Grammar.cpp"
+#line 2461 "src/Slice/Grammar.cpp"
     break;
 
   case 53: /* class_id: class_name  */
-#line 660 "src/Slice/Grammar.y"
+#line 661 "src/Slice/Grammar.y"
 {
     auto classId = make_shared<ClassIdTok>();
     classId->v = dynamic_pointer_cast<StringTok>(yyvsp[0])->v;
-    classId->span = (yylsp[0]);
     classId->t = -1;
     yyval = classId;
 }
@@ -2488,10 +2488,10 @@ yyreduce:
     auto ident = dynamic_pointer_cast<ClassIdTok>(yyvsp[-1]);
     ContainerPtr cont = currentUnit->currentContainer();
     auto base = dynamic_pointer_cast<ClassDef>(yyvsp[0]);
-    ClassDefPtr cl = cont->createClassDef(ident->v, ident->span, ident->t, base);
+    ClassDefPtr cl = cont->createClassDef(ident->v, (yylsp[-1]), ident->t, base);
     if (cl)
     {
-        cont->checkHasChangedMeaning(ident->v, ident->span, cl);
+        cont->checkHasChangedMeaning(ident->v, (yylsp[-1]), cl);
         currentUnit->pushContainer(cl);
         yyval = cl;
     }

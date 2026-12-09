@@ -408,26 +408,25 @@ module_def
         startPos += 2; // Skip the leading "::".
     }
 
-    // Split the scoped-identifier token into separate module names.
-    size_t endPos;
-    vector<string> modules;
-    while ((endPos = ident->v.find("::", startPos)) != string::npos)
-    {
-        modules.push_back(ident->v.substr(startPos, (endPos - startPos)));
-        startPos = endPos + 2; // Skip the "::" separator.
-    }
-    modules.push_back(ident->v.substr(startPos));
-
-    // Create the nested modules.
+    // Split the scoped-identifier token into separate module names, and create the nested modules. Each module gets
+    // the span of its own name within the token.
+    const int identColumn = @2.lastColumn - static_cast<int>(ident->v.size());
     ContainerPtr cont = currentUnit->currentContainer();
-    for (size_t i = 0; i < modules.size(); i++)
+    while (startPos != string::npos)
     {
-        const auto currentModuleName = modules[i];
-        ModulePtr module = cont->createModule(currentModuleName, @2, true);
+        const size_t endPos = ident->v.find("::", startPos);
+        const string name = ident->v.substr(startPos, endPos - startPos);
 
-        cont->checkHasChangedMeaning(currentModuleName, @2, module);
+        SourceSpan nameSpan = @2;
+        nameSpan.firstColumn = identColumn + static_cast<int>(startPos);
+        nameSpan.lastColumn = nameSpan.firstColumn + static_cast<int>(name.size());
+
+        ModulePtr module = cont->createModule(name, nameSpan, true);
+        cont->checkHasChangedMeaning(name, nameSpan, module);
         currentUnit->pushContainer(module);
         $$ = cont = module;
+
+        startPos = endPos == string::npos ? endPos : endPos + 2; // Skip the "::" separator.
     }
 }
 '{' definitions '}'
@@ -652,15 +651,16 @@ class_id
 
     auto classId = make_shared<ClassIdTok>();
     classId->v = dynamic_pointer_cast<StringTok>($1)->v;
-    classId->span = @1;
     classId->t = id;
     $$ = classId;
+
+    // The span of a class ID is its name's, without the compact ID.
+    @$ = @1;
 }
 | class_name
 {
     auto classId = make_shared<ClassIdTok>();
     classId->v = dynamic_pointer_cast<StringTok>($1)->v;
-    classId->span = @1;
     classId->t = -1;
     $$ = classId;
 }
@@ -686,10 +686,10 @@ class_def
     auto ident = dynamic_pointer_cast<ClassIdTok>($1);
     ContainerPtr cont = currentUnit->currentContainer();
     auto base = dynamic_pointer_cast<ClassDef>($2);
-    ClassDefPtr cl = cont->createClassDef(ident->v, ident->span, ident->t, base);
+    ClassDefPtr cl = cont->createClassDef(ident->v, @1, ident->t, base);
     if (cl)
     {
-        cont->checkHasChangedMeaning(ident->v, ident->span, cl);
+        cont->checkHasChangedMeaning(ident->v, @1, cl);
         currentUnit->pushContainer(cl);
         $$ = cl;
     }
