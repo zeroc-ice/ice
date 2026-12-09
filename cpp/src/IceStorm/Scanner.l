@@ -20,17 +20,27 @@ using namespace std;
 using namespace Ice;
 using namespace IceStorm;
 
-namespace IceStorm
+namespace
 {
-    using StringTokenMap = map<string, int>;
-    StringTokenMap keywordMap;
+    const map<string_view, int> keywordMap = {
+        {"help", ICESTORM_HELP},
+        {"quit", ICESTORM_EXIT},
+        {"exit", ICESTORM_EXIT},
+        {"current", ICESTORM_CURRENT},
+        {"create", ICESTORM_CREATE},
+        {"destroy", ICESTORM_DESTROY},
+        {"link", ICESTORM_LINK},
+        {"unlink", ICESTORM_UNLINK},
+        {"links", ICESTORM_LINKS},
+        {"topics", ICESTORM_TOPICS},
+        {"replica", ICESTORM_REPLICA},
+        {"subscribers", ICESTORM_SUBSCRIBERS},
+    };
 
-    void initScanner();
     void yynoreturn fatalError(const char* msg);
 }
 
 // Override some of the functions flex auto-generates with our own implementations.
-#define YY_USER_INIT initScanner();
 #define YY_INPUT(buf, result, maxSize) parser->getInput(buf, result, maxSize)
 #define YY_FATAL_ERROR(msg) fatalError(msg);
 
@@ -219,26 +229,8 @@ keyword [[:alpha:]]*
 
 // NOLINTEND
 
-namespace IceStorm
+namespace
 {
-    // This function is always called once, right before scanning begins.
-    // It fills the keyword map with all keyword-token pairs.
-    void initScanner()
-    {
-        keywordMap["help"] = ICESTORM_HELP;
-        keywordMap["quit"] = ICESTORM_EXIT;
-        keywordMap["exit"] = ICESTORM_EXIT;
-        keywordMap["current"] = ICESTORM_CURRENT;
-        keywordMap["create"] = ICESTORM_CREATE;
-        keywordMap["destroy"] = ICESTORM_DESTROY;
-        keywordMap["link"] = ICESTORM_LINK;
-        keywordMap["unlink"] = ICESTORM_UNLINK;
-        keywordMap["links"] = ICESTORM_LINKS;
-        keywordMap["topics"] = ICESTORM_TOPICS;
-        keywordMap["replica"] = ICESTORM_REPLICA;
-        keywordMap["subscribers"] = ICESTORM_SUBSCRIBERS;
-    }
-
     // This function is called whenever the scanner encounters an unrecoverable error.
     void yynoreturn fatalError(const char* msg)
     {

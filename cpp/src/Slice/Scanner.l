@@ -25,19 +25,42 @@
 using namespace std;
 using namespace Slice;
 
-namespace Slice
-{
-    // Definitions for the case-insensitive keyword-token map.
-    using StringTokenMap = map<string, int>;
-    StringTokenMap keywordMap;
-}
-
-// Stores the scanner's current column position. Flex also automatically
-// generates 'yylineno', which stores the scanner's current line number.
-int yycolno = 0;
-
 namespace
 {
+    // Stores the scanner's current column position. Flex also automatically
+    // generates 'yylineno', which stores the scanner's current line number.
+    int yycolno;
+
+    const map<string_view, int> keywordMap = {
+        {"module", ICE_MODULE},
+        {"class", ICE_CLASS},
+        {"interface", ICE_INTERFACE},
+        {"exception", ICE_EXCEPTION},
+        {"struct", ICE_STRUCT},
+        {"sequence", ICE_SEQUENCE},
+        {"dictionary", ICE_DICTIONARY},
+        {"enum", ICE_ENUM},
+        {"out", ICE_OUT},
+        {"extends", ICE_EXTENDS},
+        {"throws", ICE_THROWS},
+        {"void", ICE_VOID},
+        {"byte", ICE_BYTE},
+        {"bool", ICE_BOOL},
+        {"short", ICE_SHORT},
+        {"int", ICE_INT},
+        {"long", ICE_LONG},
+        {"float", ICE_FLOAT},
+        {"double", ICE_DOUBLE},
+        {"string", ICE_STRING},
+        {"Object", ICE_OBJECT},
+        {"const", ICE_CONST},
+        {"false", ICE_FALSE},
+        {"true", ICE_TRUE},
+        {"idempotent", ICE_IDEMPOTENT},
+        {"optional", ICE_OPTIONAL},
+        {"Value", ICE_VALUE},
+    };
+
     void nextLine(int count = 1);
     int scanPosition(const char* s);
     SourceSpan positionSpan();
@@ -627,34 +650,7 @@ namespace
     {
         // Ensure the scanner starts at line number 1, column position 0.
         yylineno = 1;
-
-        keywordMap["module"] = ICE_MODULE;
-        keywordMap["class"] = ICE_CLASS;
-        keywordMap["interface"] = ICE_INTERFACE;
-        keywordMap["exception"] = ICE_EXCEPTION;
-        keywordMap["struct"] = ICE_STRUCT;
-        keywordMap["sequence"] = ICE_SEQUENCE;
-        keywordMap["dictionary"] = ICE_DICTIONARY;
-        keywordMap["enum"] = ICE_ENUM;
-        keywordMap["out"] = ICE_OUT;
-        keywordMap["extends"] = ICE_EXTENDS;
-        keywordMap["throws"] = ICE_THROWS;
-        keywordMap["void"] = ICE_VOID;
-        keywordMap["byte"] = ICE_BYTE;
-        keywordMap["bool"] = ICE_BOOL;
-        keywordMap["short"] = ICE_SHORT;
-        keywordMap["int"] = ICE_INT;
-        keywordMap["long"] = ICE_LONG;
-        keywordMap["float"] = ICE_FLOAT;
-        keywordMap["double"] = ICE_DOUBLE;
-        keywordMap["string"] = ICE_STRING;
-        keywordMap["Object"] = ICE_OBJECT;
-        keywordMap["const"] = ICE_CONST;
-        keywordMap["false"] = ICE_FALSE;
-        keywordMap["true"] = ICE_TRUE;
-        keywordMap["idempotent"] = ICE_IDEMPOTENT;
-        keywordMap["optional"] = ICE_OPTIONAL;
-        keywordMap["Value"] = ICE_VALUE;
+        yycolno = 0;
     }
 
     // This function is always called directly after a match has been made, but directly before its action block is run.

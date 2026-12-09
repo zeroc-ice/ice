@@ -20,19 +20,57 @@ using namespace std;
 using namespace Ice;
 using namespace IceGrid;
 
-namespace IceGrid
+namespace
 {
-    using StringTokenMap = map<string, int>;
-    StringTokenMap keywordMap;
+    const map<string_view, int> keywordMap = {
+        {"help", ICEGRID_HELP},
+        {"quit", ICEGRID_EXIT},
+        {"exit", ICEGRID_EXIT},
+        {"application", ICEGRID_APPLICATION},
+        {"server", ICEGRID_SERVER},
+        {"adapter", ICEGRID_ADAPTER},
+        {"add", ICEGRID_ADD},
+        {"remove", ICEGRID_REMOVE},
+        {"list", ICEGRID_LIST},
+        {"shutdown", ICEGRID_SHUTDOWN},
+        {"describe", ICEGRID_DESCRIBE},
+        {"properties", ICEGRID_PROPERTIES},
+        {"property", ICEGRID_PROPERTY},
+        {"status", ICEGRID_STATUS},
+        {"pid", ICEGRID_PID},
+        {"endpoints", ICEGRID_ENDPOINTS},
+        {"start", ICEGRID_START},
+        {"stop", ICEGRID_STOP},
+        {"signal", ICEGRID_SIGNAL},
+        {"stdout", ICEGRID_STDOUT},
+        {"stderr", ICEGRID_STDERR},
+        {"node", ICEGRID_NODE},
+        {"registry", ICEGRID_REGISTRY},
+        {"ping", ICEGRID_PING},
+        {"load", ICEGRID_LOAD},
+        {"processors", ICEGRID_SOCKETS},
+        {"sockets", ICEGRID_SOCKETS},
+        {"activation", ICEGRID_ACTIVATION},
+        {"object", ICEGRID_OBJECT},
+        {"find", ICEGRID_FIND},
+        {"show", ICEGRID_SHOW},
+        {"copying", ICEGRID_COPYING},
+        {"warranty", ICEGRID_WARRANTY},
+        {"diff", ICEGRID_DIFF},
+        {"update", ICEGRID_UPDATE},
+        {"instantiate", ICEGRID_INSTANTIATE},
+        {"template", ICEGRID_TEMPLATE},
+        {"service", ICEGRID_SERVICE},
+        {"enable", ICEGRID_ENABLE},
+        {"disable", ICEGRID_DISABLE},
+    };
 
-    void initScanner();
     void yynoreturn fatalError(const char* msg);
     string parseDoubleQuotedString();
     string parseSingleQuotedString();
 }
 
 // Override some of the functions flex auto-generates with our own implementations.
-#define YY_USER_INIT initScanner();
 #define YY_INPUT(buf, result, maxSize) parser->getInput(buf, result, maxSize)
 #define YY_FATAL_ERROR(msg) fatalError(msg);
 
@@ -194,54 +232,8 @@ keyword [[:alpha:]]*
 
 // NOLINTEND
 
-namespace IceGrid
+namespace
 {
-    // This function is always called once, right before scanning begins.
-    // It fills the keyword map with all keyword-token pairs.
-    void initScanner()
-    {
-        keywordMap["help"] = ICEGRID_HELP;
-        keywordMap["quit"] = ICEGRID_EXIT;
-        keywordMap["exit"] = ICEGRID_EXIT;
-        keywordMap["application"] = ICEGRID_APPLICATION;
-        keywordMap["server"] = ICEGRID_SERVER;
-        keywordMap["adapter"] = ICEGRID_ADAPTER;
-        keywordMap["add"] = ICEGRID_ADD;
-        keywordMap["remove"] = ICEGRID_REMOVE;
-        keywordMap["list"] = ICEGRID_LIST;
-        keywordMap["shutdown"] = ICEGRID_SHUTDOWN;
-        keywordMap["describe"] = ICEGRID_DESCRIBE;
-        keywordMap["properties"] = ICEGRID_PROPERTIES;
-        keywordMap["property"] = ICEGRID_PROPERTY;
-        keywordMap["status"] = ICEGRID_STATUS;
-        keywordMap["pid"] = ICEGRID_PID;
-        keywordMap["endpoints"] = ICEGRID_ENDPOINTS;
-        keywordMap["start"] = ICEGRID_START;
-        keywordMap["stop"] = ICEGRID_STOP;
-        keywordMap["signal"] = ICEGRID_SIGNAL;
-        keywordMap["stdout"] = ICEGRID_STDOUT;
-        keywordMap["stderr"] = ICEGRID_STDERR;
-        keywordMap["node"] = ICEGRID_NODE;
-        keywordMap["registry"] = ICEGRID_REGISTRY;
-        keywordMap["ping"] = ICEGRID_PING;
-        keywordMap["load"] = ICEGRID_LOAD;
-        keywordMap["processors"] = ICEGRID_SOCKETS;
-        keywordMap["sockets"] = ICEGRID_SOCKETS;
-        keywordMap["activation"] = ICEGRID_ACTIVATION;
-        keywordMap["object"] = ICEGRID_OBJECT;
-        keywordMap["find"] = ICEGRID_FIND;
-        keywordMap["show"] = ICEGRID_SHOW;
-        keywordMap["copying"] = ICEGRID_COPYING;
-        keywordMap["warranty"] = ICEGRID_WARRANTY;
-        keywordMap["diff"] = ICEGRID_DIFF;
-        keywordMap["update"] = ICEGRID_UPDATE;
-        keywordMap["instantiate"] = ICEGRID_INSTANTIATE;
-        keywordMap["template"] = ICEGRID_TEMPLATE;
-        keywordMap["service"] = ICEGRID_SERVICE;
-        keywordMap["enable"] = ICEGRID_ENABLE;
-        keywordMap["disable"] = ICEGRID_DISABLE;
-    }
-
     // This function is called whenever the scanner encounters an unrecoverable error.
     void yynoreturn fatalError(const char* msg)
     {
