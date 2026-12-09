@@ -410,7 +410,7 @@ allTests(TestHelper* helper)
              {"\xFF\x33", "\\3773"},
              {"\xFF\xE2\x82\xAC", "\\377\\u20ac"},
              {"\xE2\x82", "\\342\\202"},
-             {"\xE2\x82/", "\\342\\202\\/"}})
+             {"\xE2\x82/", R"(\342\202\/)"}})
     {
         id.name = name;
         idStr = identityToString(id, Ice::ToStringMode::ASCII);
