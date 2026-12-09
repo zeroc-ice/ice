@@ -48,9 +48,8 @@ runs:
         fi
       shell: bash
 
-    # ccache-action unpacks the ccache it downloads with unzip, which Git for Windows no longer ships
-    # (https://github.com/git-for-windows/git/issues/6585). ccache-action skips the download when ccache is on PATH.
-    # Remove this step once ccache-action unpacks its download without unzip.
+    # ccache-action unpacks the ccache it downloads with unzip, which Git for Windows doesn't ship. ccache-action skips
+    # the download when ccache is on PATH. Remove once https://github.com/hendrikmuhs/ccache-action/issues/487 is fixed.
     - name: Install ccache
       if: runner.os == 'Windows'
       shell: powershell
