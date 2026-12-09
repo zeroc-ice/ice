@@ -181,7 +181,6 @@ IceInternal::TcpAcceptor::TcpAcceptor(
       _bufSize(instance->properties())
 #    ifdef ICE_USE_IOCP
       ,
-      _acceptFd(INVALID_SOCKET),
       _info(SocketOperationRead)
 #    endif
 {

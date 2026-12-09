@@ -11,7 +11,7 @@ using namespace std;
 #    pragma GCC diagnostic push
 #    pragma GCC diagnostic ignored "-Wdeprecated-declarations"
 #endif
-const Ice::Current Ice::emptyCurrent{};
+const Ice::Current Ice::emptyCurrent{}; // NOLINT(cert-err58-cpp)
 #if defined(__GNUC__)
 #    pragma GCC diagnostic pop
 #endif

@@ -13,14 +13,13 @@
 
 #include "../Ice/DisableWarnings.h"
 
+#include <csignal>
 #include <fstream>
 #include <sys/types.h>
 
 #ifdef _WIN32
 #    include <direct.h>
-#    include <signal.h>
 #else
-#    include <csignal>
 #    include <dirent.h>
 #    include <pwd.h> // for getpwnam
 #    include <sys/wait.h>
@@ -325,9 +324,9 @@ namespace IceGrid
 #ifdef _WIN32
         vector<wchar_t> buf;
         buf.resize(32767);
-        while ((beg = v.find("%", beg)) != string::npos && beg < v.size() - 1)
+        while ((beg = v.find('%', beg)) != string::npos && beg < v.size() - 1)
         {
-            end = v.find("%", beg + 1);
+            end = v.find('%', beg + 1);
             if (end == string::npos)
             {
                 break;
@@ -2347,7 +2346,7 @@ ServerI::checkAndUpdateUser(const shared_ptr<InternalServerDescriptor>& desc, bo
         // one which is specified.
         //
         vector<char> buf(256);
-        DWORD size = static_cast<DWORD>(buf.size());
+        auto size = static_cast<DWORD>(buf.size());
         bool success = GetUserName(buf.data(), &size);
         if (!success && GetLastError() == ERROR_INSUFFICIENT_BUFFER)
         {

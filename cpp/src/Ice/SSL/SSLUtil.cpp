@@ -239,8 +239,12 @@ namespace
     {
         assert(certName);
         DWORD length = 0;
-        if ((length =
-                 CertNameToStr(X509_ASN_ENCODING, certName, CERT_OID_NAME_STR | CERT_NAME_STR_REVERSE_FLAG, 0, 0)) == 0)
+        if ((length = CertNameToStr(
+                 X509_ASN_ENCODING,
+                 certName,
+                 CERT_OID_NAME_STR | CERT_NAME_STR_REVERSE_FLAG,
+                 nullptr,
+                 0)) == 0)
         {
             throw CertificateEncodingException(__FILE__, __LINE__, IceInternal::lastErrorToString());
         }
@@ -302,7 +306,7 @@ Ice::SSL::getSubjectAltNames(PCCERT_CONTEXT cert)
                 extension->Value.pbData,
                 extension->Value.cbData,
                 CRYPT_DECODE_ALLOC_FLAG,
-                0,
+                nullptr,
                 &altName,
                 &length))
         {
@@ -317,22 +321,22 @@ Ice::SSL::getSubjectAltNames(PCCERT_CONTEXT cert)
             {
                 case CERT_ALT_NAME_RFC822_NAME:
                 {
-                    altNames.push_back(make_pair(AltNameEmail, Ice::wstringToString(entry->pwszRfc822Name)));
+                    altNames.emplace_back(AltNameEmail, Ice::wstringToString(entry->pwszRfc822Name));
                     break;
                 }
                 case CERT_ALT_NAME_DNS_NAME:
                 {
-                    altNames.push_back(make_pair(AltNameDNS, Ice::wstringToString(entry->pwszDNSName)));
+                    altNames.emplace_back(AltNameDNS, Ice::wstringToString(entry->pwszDNSName));
                     break;
                 }
                 case CERT_ALT_NAME_DIRECTORY_NAME:
                 {
-                    altNames.push_back(make_pair(AltNameDirectory, certNameToString(&entry->DirectoryName)));
+                    altNames.emplace_back(AltNameDirectory, certNameToString(&entry->DirectoryName));
                     break;
                 }
                 case CERT_ALT_NAME_URL:
                 {
-                    altNames.push_back(make_pair(AltNameURL, Ice::wstringToString(entry->pwszURL)));
+                    altNames.emplace_back(AltNameURL, Ice::wstringToString(entry->pwszURL));
                     break;
                 }
                 case CERT_ALT_NAME_IP_ADDRESS:
@@ -343,11 +347,11 @@ Ice::SSL::getSubjectAltNames(PCCERT_CONTEXT cert)
                         // IPv4 address
                         //
                         ostringstream os;
-                        uint8_t* src = reinterpret_cast<uint8_t*>(entry->IPAddress.pbData);
+                        auto* src = reinterpret_cast<uint8_t*>(entry->IPAddress.pbData);
                         for (int j = 0; j < 4;)
                         {
                             int value = 0;
-                            uint8_t* dest = reinterpret_cast<uint8_t*>(&value);
+                            auto* dest = reinterpret_cast<uint8_t*>(&value);
                             *dest = *src++;
                             os << value;
                             if (++j < 4)
@@ -355,7 +359,7 @@ Ice::SSL::getSubjectAltNames(PCCERT_CONTEXT cert)
                                 os << ".";
                             }
                         }
-                        altNames.push_back(make_pair(AltNameIP, os.str()));
+                        altNames.emplace_back(AltNameIP, os.str());
                     }
                     //
                     // TODO IPv6 Address support.
@@ -383,7 +387,7 @@ Ice::SSL::encodeCertificate(PCCERT_CONTEXT cert)
             cert->pbCertEncoded,
             cert->cbCertEncoded,
             CRYPT_STRING_BASE64HEADER | CRYPT_STRING_NOCR,
-            0,
+            nullptr,
             &encodedLength))
     {
         throw CertificateEncodingException(__FILE__, __LINE__, IceInternal::lastErrorToString());
@@ -408,7 +412,7 @@ PCCERT_CONTEXT
 Ice::SSL::decodeCertificate(const string& data)
 {
     CERT_SIGNED_CONTENT_INFO* cert = nullptr;
-    DWORD derLength = static_cast<DWORD>(data.size());
+    auto derLength = static_cast<DWORD>(data.size());
     vector<BYTE> derBuffer;
     derBuffer.resize(derLength);
 

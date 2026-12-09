@@ -218,7 +218,7 @@ namespace
 #    if defined(__APPLE__)
         CCPseudoRandomAlgorithm algorithmId = 0;
 #    else
-        LPCWSTR algorithmId = 0;
+        LPCWSTR algorithmId = nullptr;
 #    endif
         size_t checksumLength = 0;
 
@@ -421,7 +421,7 @@ namespace
         }
         return constantTimeEquals(checksumBuffer1.data(), checksumBuffer2.data(), checksumBuffer1.size());
 #    else
-        DWORD saltLength = static_cast<DWORD>(salt.size());
+        auto saltLength = static_cast<DWORD>(salt.size());
         vector<BYTE> saltBuffer(saltLength);
 
         if (!CryptStringToBinary(
@@ -430,15 +430,15 @@ namespace
                 CRYPT_STRING_BASE64,
                 saltBuffer.data(),
                 &saltLength,
-                0,
-                0))
+                nullptr,
+                nullptr))
         {
             return false;
         }
         saltBuffer.resize(saltLength);
 
-        BCRYPT_ALG_HANDLE algorithmHandle = 0;
-        if (BCryptOpenAlgorithmProvider(&algorithmHandle, algorithmId, 0, BCRYPT_ALG_HANDLE_HMAC_FLAG) != 0)
+        BCRYPT_ALG_HANDLE algorithmHandle = nullptr;
+        if (BCryptOpenAlgorithmProvider(&algorithmHandle, algorithmId, nullptr, BCRYPT_ALG_HANDLE_HMAC_FLAG) != 0)
         {
             return false;
         }
@@ -465,7 +465,7 @@ namespace
             return false;
         }
 
-        DWORD checksumBuffer2Length = static_cast<DWORD>(checksumLength);
+        auto checksumBuffer2Length = static_cast<DWORD>(checksumLength);
         vector<BYTE> checksumBuffer2(checksumLength);
 
         if (!CryptStringToBinary(
@@ -474,8 +474,8 @@ namespace
                 CRYPT_STRING_BASE64,
                 checksumBuffer2.data(),
                 &checksumBuffer2Length,
-                0,
-                0))
+                nullptr,
+                nullptr))
         {
             return false;
         }

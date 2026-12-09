@@ -26,7 +26,7 @@ namespace
 
 #if defined(ICE_USE_IOCP)
 
-Selector::Selector(const InstancePtr& instance) : _instance(instance) {}
+Selector::Selector(InstancePtr instance) : _instance(std::move(instance)) {}
 
 void
 Selector::setup(int sizeIO)
@@ -56,7 +56,7 @@ Selector::initialize(EventHandler* handler)
     if (socket != INVALID_SOCKET)
     {
         if (CreateIoCompletionPort(
-                reinterpret_cast<HANDLE>(socket),
+                reinterpret_cast<HANDLE>(socket), // NOLINT(performance-no-int-to-ptr)
                 _handle,
                 reinterpret_cast<ULONG_PTR>(handler),
                 0) == nullptr)
@@ -135,32 +135,32 @@ Selector::getNextHandler(SocketOperation& status, DWORD& count, int& error, int 
                 std::abort();
             }
         }
-        AsyncInfo* info = static_cast<AsyncInfo*>(ol);
+        auto* info = static_cast<AsyncInfo*>(ol);
         if (info)
         {
             status = info->status;
         }
         count = 0;
         error = WSAGetLastError();
-        return reinterpret_cast<EventHandler*>(key);
+        return reinterpret_cast<EventHandler*>(key); // NOLINT(performance-no-int-to-ptr)
     }
 
-    AsyncInfo* info = static_cast<AsyncInfo*>(ol);
+    auto* info = static_cast<AsyncInfo*>(ol);
     if (info)
     {
         status = info->status;
     }
     else
     {
-        status = reinterpret_cast<EventHandler*>(key)->_ready;
+        status = reinterpret_cast<EventHandler*>(key)->_ready; // NOLINT(performance-no-int-to-ptr)
     }
-    return reinterpret_cast<EventHandler*>(key);
+    return reinterpret_cast<EventHandler*>(key); // NOLINT(performance-no-int-to-ptr)
 }
 
 void
 Selector::completed(EventHandler* handler, SocketOperation op)
 {
-    AsyncInfo* info = 0;
+    AsyncInfo* info = nullptr;
     NativeInfoPtr nativeInfo = handler->getNativeInfo();
     if (nativeInfo)
     {

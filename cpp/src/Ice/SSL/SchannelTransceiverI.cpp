@@ -164,15 +164,15 @@ Schannel::TransceiverI::sslHandshake(SecBuffer* initialBuffer)
         }
 
         err = AcquireCredentialsHandle(
-            0,
+            nullptr,
             const_cast<char*>(UNISP_NAME),
             (_incoming ? SECPKG_CRED_INBOUND : SECPKG_CRED_OUTBOUND),
-            0,
+            nullptr,
             &_credentials,
-            0,
-            0,
+            nullptr,
+            nullptr,
             &_credentialsHandle,
-            0);
+            nullptr);
 
         if (err != SEC_E_OK)
         {
@@ -192,22 +192,22 @@ Schannel::TransceiverI::sslHandshake(SecBuffer* initialBuffer)
         }
         else
         {
-            SecBuffer outBuffer = {0, SECBUFFER_TOKEN, 0};
+            SecBuffer outBuffer = {0, SECBUFFER_TOKEN, nullptr};
             SecBufferDesc outBufferDesc = {SECBUFFER_VERSION, 1, &outBuffer};
 
             err = InitializeSecurityContext(
                 &_credentialsHandle,
-                0,
+                nullptr,
                 const_cast<char*>(_host.c_str()),
                 _remoteCertificateValidationCallback ? flags | ISC_REQ_MANUAL_CRED_VALIDATION : flags,
                 0,
                 0,
-                0,
+                nullptr,
                 0,
                 &_ssl,
                 &outBufferDesc,
                 &_ctxFlags,
-                0);
+                nullptr);
             if (err != SEC_E_OK && err != SEC_I_CONTINUE_NEEDED)
             {
                 if (outBuffer.pvBuffer)
@@ -240,7 +240,7 @@ Schannel::TransceiverI::sslHandshake(SecBuffer* initialBuffer)
     {
         if (_state == StateHandshakeReadContinue)
         {
-            SecBuffer inBuffers[2]{{0, SECBUFFER_EMPTY, 0}, {0, SECBUFFER_EMPTY, 0}};
+            SecBuffer inBuffers[2]{{0, SECBUFFER_EMPTY, nullptr}, {0, SECBUFFER_EMPTY, nullptr}};
             SecBufferDesc inBufferDesc{SECBUFFER_VERSION, 2, inBuffers};
 
             if (initialBuffer)
@@ -262,7 +262,7 @@ Schannel::TransceiverI::sslHandshake(SecBuffer* initialBuffer)
                     _readBuffer.b.begin()};
             }
 
-            SecBuffer outBuffers[2]{{0, SECBUFFER_TOKEN, 0}, {0, SECBUFFER_ALERT, 0}};
+            SecBuffer outBuffers[2]{{0, SECBUFFER_TOKEN, nullptr}, {0, SECBUFFER_ALERT, nullptr}};
             SecBufferDesc outBufferDesc{SECBUFFER_VERSION, 2, outBuffers};
 
             if (_incoming)
@@ -270,14 +270,14 @@ Schannel::TransceiverI::sslHandshake(SecBuffer* initialBuffer)
                 bool newSession = _ssl.dwLower == 0 && _ssl.dwUpper == 0;
                 err = AcceptSecurityContext(
                     &_credentialsHandle,
-                    newSession ? 0 : &_ssl,
+                    newSession ? nullptr : &_ssl,
                     &inBufferDesc,
                     _clientCertificateRequired ? flags | ASC_REQ_MUTUAL_AUTH : flags,
                     0,
                     &_ssl,
                     &outBufferDesc,
                     &_ctxFlags,
-                    0);
+                    nullptr);
 
                 if (newSession && _sslNewSessionCallback)
                 {
@@ -295,10 +295,10 @@ Schannel::TransceiverI::sslHandshake(SecBuffer* initialBuffer)
                     0,
                     &inBufferDesc,
                     0,
-                    0,
+                    nullptr,
                     &outBufferDesc,
                     &_ctxFlags,
-                    0);
+                    nullptr);
             }
 
             // If the message is incomplete we need to read more data.
@@ -563,9 +563,9 @@ Schannel::TransceiverI::decryptMessage(IceInternal::Buffer& buffer)
         // Try to decrypt the buffered data.
         SecBuffer inBuffers[4]{
             {static_cast<DWORD>(_readBuffer.i - _readBuffer.b.begin()), SECBUFFER_DATA, _readBuffer.b.begin()},
-            {0, SECBUFFER_EMPTY, 0},
-            {0, SECBUFFER_EMPTY, 0},
-            {0, SECBUFFER_EMPTY, 0}};
+            {0, SECBUFFER_EMPTY, nullptr},
+            {0, SECBUFFER_EMPTY, nullptr},
+            {0, SECBUFFER_EMPTY, nullptr}};
         SecBufferDesc inBufferDesc{SECBUFFER_VERSION, 4, inBuffers};
 
         SECURITY_STATUS err = DecryptMessage(&_ssl, &inBufferDesc, 0, nullptr);
@@ -685,7 +685,7 @@ Schannel::TransceiverI::encryptMessage(IceInternal::Buffer& buffer)
         {_sizes.cbHeader, SECBUFFER_STREAM_HEADER, _writeBuffer.i},
         {length, SECBUFFER_DATA, _writeBuffer.i + _sizes.cbHeader},
         {_sizes.cbTrailer, SECBUFFER_STREAM_TRAILER, _writeBuffer.i + _sizes.cbHeader + length},
-        {0, SECBUFFER_EMPTY, 0}};
+        {0, SECBUFFER_EMPTY, nullptr}};
     SecBufferDesc buffersDesc = {SECBUFFER_VERSION, 4, buffers};
 
     // Data is encrypted in place, copy the data to be encrypted to the data buffer.
@@ -1014,15 +1014,15 @@ Schannel::TransceiverI::setBufferSize(int rcvSize, int sndSize)
 
 Schannel::TransceiverI::TransceiverI(
     const InstancePtr& instance,
-    const IceInternal::TransceiverPtr& delegate,
-    const string& adapterName,
+    IceInternal::TransceiverPtr delegate,
+    string adapterName,
     const Ice::SSL::ServerAuthenticationOptions& serverAuthenticationOptions)
     : _instance(instance),
       _engine(dynamic_pointer_cast<Schannel::SSLEngine>(instance->engine())),
       _host(""),
-      _adapterName(adapterName),
+      _adapterName(std::move(adapterName)),
       _incoming(true),
-      _delegate(delegate),
+      _delegate(std::move(delegate)),
       _state(StateNotInitialized),
       _bufferedW(0),
       _clientCertificateRequired(serverAuthenticationOptions.clientCertificateRequired),
@@ -1062,15 +1062,15 @@ Schannel::TransceiverI::TransceiverI(
 
 Schannel::TransceiverI::TransceiverI(
     const InstancePtr& instance,
-    const IceInternal::TransceiverPtr& delegate,
-    const string& host,
+    IceInternal::TransceiverPtr delegate,
+    string host,
     const Ice::SSL::ClientAuthenticationOptions& clientAuthenticationOptions)
     : _instance(instance),
       _engine(dynamic_pointer_cast<Schannel::SSLEngine>(instance->engine())),
-      _host(host),
+      _host(std::move(host)),
       _adapterName(""),
       _incoming(false),
-      _delegate(delegate),
+      _delegate(std::move(delegate)),
       _state(StateNotInitialized),
       _bufferedW(0),
       _clientCertificateRequired(false),

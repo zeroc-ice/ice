@@ -67,7 +67,7 @@ public:
         _store = CertOpenStore(CERT_STORE_PROV_SYSTEM, 0, 0, CERT_SYSTEM_STORE_CURRENT_USER, L"MY");
         test(_store);
 
-        for (int i = 0; certificates[i] != 0; ++i)
+        for (int i = 0; certificates[i] != nullptr; ++i)
         {
             vector<char> buffer;
             readFile(defaultDir + certificates[i], buffer);
@@ -79,8 +79,8 @@ public:
             HCERTSTORE p12 = PFXImportCertStore(&p12Blob, L"password", CRYPT_USER_KEYSET);
             _stores.push_back(p12);
 
-            PCCERT_CONTEXT next = 0;
-            PCCERT_CONTEXT newCert = 0;
+            PCCERT_CONTEXT next = nullptr;
+            PCCERT_CONTEXT newCert = nullptr;
             do
             {
                 if ((next = CertFindCertificateInStore(
@@ -88,8 +88,8 @@ public:
                          X509_ASN_ENCODING | PKCS_7_ASN_ENCODING,
                          0,
                          CERT_FIND_ANY,
-                         0,
-                         next)) != 0)
+                         nullptr,
+                         next)) != nullptr)
                 {
                     if (CertAddCertificateContextToStore(_store, next, CERT_STORE_ADD_ALWAYS, &newCert))
                     {
@@ -111,12 +111,12 @@ public:
             // Retrieve the certificate CERT_KEY_PROV_INFO_PROP_ID property, we use the CRYPT_KEY_PROV_INFO
             // data to then remove the key set associated with the certificate.
             DWORD size = 0;
-            if (CertGetCertificateContextProperty(cert, CERT_KEY_PROV_INFO_PROP_ID, 0, &size))
+            if (CertGetCertificateContextProperty(cert, CERT_KEY_PROV_INFO_PROP_ID, nullptr, &size))
             {
                 vector<char> buf(size);
                 if (CertGetCertificateContextProperty(cert, CERT_KEY_PROV_INFO_PROP_ID, buf.data(), &size))
                 {
-                    CRYPT_KEY_PROV_INFO* keyProvInfo = reinterpret_cast<CRYPT_KEY_PROV_INFO*>(buf.data());
+                    auto* keyProvInfo = reinterpret_cast<CRYPT_KEY_PROV_INFO*>(buf.data());
                     HCRYPTPROV cryptProv = 0;
                     if (CryptAcquireContextW(
                             &cryptProv,
@@ -145,7 +145,7 @@ public:
         if (_store)
         {
             CertCloseStore(_store, 0);
-            _store = 0;
+            _store = nullptr;
         }
     }
 
@@ -754,7 +754,7 @@ testFindCert(const string& factoryRef, const string& defaultDir, const Ice::Prop
         "SUBJECT:ca1.client",
         "THUMBPRINT:'C2 DF 7A 0F B4 F5 01 D0 CE B9 39 18 CE A4 98 26 87 C2 D4 E4'",
         "SUBJECTKEYID:'2D 11 2F 7A 2D 11 1A 67 CF 3B 87 B3 17 0B 66 B1 7B 1B 76 F2'",
-        0};
+        nullptr};
 
     const char* serverFindCertProperties[] = {
         "SUBJECTDN:'CN=ca1.server, C=US, S=Florida, L=Jupiter, O=ZeroC, OU=Ice test infrastructure, E=info@zeroc.com'",
@@ -763,7 +763,7 @@ testFindCert(const string& factoryRef, const string& defaultDir, const Ice::Prop
         "SUBJECT:ca1.server",
         "THUMBPRINT:'37 2D 0D 5E 79 74 0F 67 43 50 A9 DE 2B 62 FA 41 C3 D2 53 26'",
         "SUBJECTKEYID:'69 4D B6 56 96 5D 95 92 29 DB 95 7C 00 E1 05 2E 71 72 C2 35'",
-        0};
+        nullptr};
 
     const char* failFindCertProperties[] = {
         "nolabel",
@@ -775,12 +775,12 @@ testFindCert(const string& factoryRef, const string& defaultDir, const Ice::Prop
         " L = \"Palm Beach Gardens\", S = Florida, C = ES' SUBJECT:Client",
         "THUMBPRINT:'27 e0 18 c9 23 12 6c f0 5c da fa 36 5a 4c 63 5a e2 53 07 ff'",
         "SUBJECTKEYID:'a6 42 aa 17 04 41 86 56 67 e4 04 64 59 34 30 c7 4c 6b ef ff'",
-        0};
+        nullptr};
 
-    const char* certificates[] = {"/ca1/server.p12", "/ca1/client.p12", 0};
+    const char* certificates[] = {"/ca1/server.p12", "/ca1/client.p12", nullptr};
     ImportCerts import{defaultDir, certificates};
 
-    for (int i = 0; clientFindCertProperties[i] != 0; i++)
+    for (int i = 0; clientFindCertProperties[i] != nullptr; i++)
     {
         InitializationData initData;
         initData.properties = createClientProps(defaultProps, p12);
@@ -819,7 +819,7 @@ testFindCert(const string& factoryRef, const string& defaultDir, const Ice::Prop
     }
 
     // These must fail because the search criteria does not match any certificates.
-    for (int i = 0; failFindCertProperties[i] != 0; i++)
+    for (int i = 0; failFindCertProperties[i] != nullptr; i++)
     {
         InitializationData initData;
         initData.properties = createClientProps(defaultProps, p12);
@@ -849,7 +849,7 @@ testFindCert(const string& factoryRef, const string& defaultDir, const Ice::Prop
     //
     // These must fail because we have already removed the certificates.
     //
-    for (int i = 0; clientFindCertProperties[i] != 0; i++)
+    for (int i = 0; clientFindCertProperties[i] != nullptr; i++)
     {
         InitializationData initData;
         initData.properties = createClientProps(defaultProps, p12);

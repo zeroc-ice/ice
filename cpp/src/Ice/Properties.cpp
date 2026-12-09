@@ -98,7 +98,7 @@ Ice::argsToStringSeq(int /*argc*/, const wchar_t* const argv[])
     //
     const StringConverterPtr converter = getProcessStringConverter();
     StringSeq args;
-    for (int i = 0; argv[i] != 0; i++)
+    for (int i = 0; argv[i] != nullptr; i++)
     {
         args.push_back(wstringToString(argv[i], converter));
     }
@@ -454,7 +454,7 @@ Ice::Properties::load(string_view file)
     {
         HKEY key = file.find("HKCU\\") == 0 ? HKEY_CURRENT_USER : HKEY_LOCAL_MACHINE;
         HKEY iceKey;
-        const wstring keyName = stringToWstring(string{file}, stringConverter).substr(file.find("\\") + 1).c_str();
+        const wstring keyName = stringToWstring(string{file}, stringConverter).substr(file.find('\\') + 1).c_str();
         LONG err;
         if ((err = RegOpenKeyExW(key, keyName.c_str(), 0, KEY_QUERY_VALUE, &iceKey)) != ERROR_SUCCESS)
         {
@@ -495,8 +495,8 @@ Ice::Properties::load(string_view file)
                 vector<wchar_t> nameBuf(maxNameSize + 1);
                 vector<BYTE> dataBuf(maxDataSize);
                 DWORD keyType;
-                DWORD nameBufSize = static_cast<DWORD>(nameBuf.size());
-                DWORD dataBufSize = static_cast<DWORD>(dataBuf.size());
+                auto nameBufSize = static_cast<DWORD>(nameBuf.size());
+                auto dataBufSize = static_cast<DWORD>(dataBuf.size());
                 err = RegEnumValueW(
                     iceKey,
                     i,

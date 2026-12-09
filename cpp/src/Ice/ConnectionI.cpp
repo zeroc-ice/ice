@@ -3340,11 +3340,11 @@ Ice::ConnectionI::parseMessage(int32_t& upcallCount, function<bool(InputStream&)
                     // sent yet, we queue the reply instead of processing it right away. It
                     // will be processed once the write callback is invoked for the message.
                     //
-                    OutgoingMessage* message = _sendStreams.empty() ? 0 : &_sendStreams.front();
+                    OutgoingMessage* message = _sendStreams.empty() ? nullptr : &_sendStreams.front();
                     if (message && message->outAsync.get() == outAsync.get())
                     {
                         message->receivedReply = true;
-                        outAsync = 0;
+                        outAsync = nullptr;
                     }
 #endif
                     if (outAsync && outAsync->response())

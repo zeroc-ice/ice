@@ -487,6 +487,7 @@ vector<string>
 Slice::argvToArgs(int argc, wchar_t* argv[])
 {
     vector<string> args;
+    args.reserve(static_cast<size_t>(argc));
     for (int i = 0; i < argc; i++)
     {
         args.push_back(Ice::wstringToString(argv[i]));

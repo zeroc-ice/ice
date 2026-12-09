@@ -32,13 +32,11 @@ namespace
     }
 }
 
-IceServiceInstaller::IceServiceInstaller(int serviceType, const string& configFile, const CommunicatorPtr& communicator)
+IceServiceInstaller::IceServiceInstaller(int serviceType, const string& configFile, CommunicatorPtr communicator)
     : _serviceType(serviceType),
       _configFile(fixDirSeparator(configFile)),
-      _communicator(communicator),
-      _serviceProperties(make_shared<Properties>("IceGrid", "Glacier2")),
-      _sid(nullptr),
-      _debug(false)
+      _communicator(std::move(communicator)),
+      _serviceProperties(make_shared<Properties>("IceGrid", "Glacier2"))
 {
     _serviceProperties->load(_configFile);
 
@@ -170,7 +168,7 @@ IceServiceInstaller::install(const PropertiesPtr& properties)
             grantPermissions(nodeDataDir, SE_FILE_OBJECT, true, FILE_ALL_ACCESS);
         }
 
-        grantPermissions("MACHINE\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Perflib", SE_REGISTRY_KEY, true);
+        grantPermissions(R"(MACHINE\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Perflib)", SE_REGISTRY_KEY, true);
 
         if (properties->getPropertyAsInt("DependOnRegistry") != 0)
         {
@@ -213,8 +211,8 @@ IceServiceInstaller::install(const PropertiesPtr& properties)
 
     addSource(eventLogSource, eventLog, getIceDLLPath(imagePath));
 
-    SC_HANDLE scm = OpenSCManager(0, 0, SC_MANAGER_ALL_ACCESS);
-    if (scm == 0)
+    SC_HANDLE scm = OpenSCManager(nullptr, nullptr, SC_MANAGER_ALL_ACCESS);
+    if (scm == nullptr)
     {
         DWORD res = GetLastError();
         throw runtime_error("Cannot open SCM: " + IceInternal::errorToString(res));
@@ -230,7 +228,7 @@ IceServiceInstaller::install(const PropertiesPtr& properties)
         for (int i = 0; i < candidatesLen; ++i)
         {
             SC_HANDLE service = OpenService(scm, candidates[i].c_str(), GENERIC_READ);
-            if (service != 0)
+            if (service != nullptr)
             {
                 deps = candidates[i];
                 CloseServiceHandle(service);
@@ -248,7 +246,7 @@ IceServiceInstaller::install(const PropertiesPtr& properties)
     if (_configFile.find("HKLM\\") != 0)
     {
         char fullPath[MAX_PATH];
-        if (GetFullPathName(_configFile.c_str(), MAX_PATH, fullPath, 0) > MAX_PATH)
+        if (GetFullPathName(_configFile.c_str(), MAX_PATH, fullPath, nullptr) > MAX_PATH)
         {
             throw runtime_error("Could not compute the full path of " + _configFile);
         }
@@ -278,13 +276,13 @@ IceServiceInstaller::install(const PropertiesPtr& properties)
         autoStart ? SERVICE_AUTO_START : SERVICE_DEMAND_START,
         SERVICE_ERROR_NORMAL,
         stringToWstring(command).c_str(),
-        0,
-        0,
+        nullptr,
+        nullptr,
         stringToWstring(deps).c_str(),
         stringToWstring(_sidName).c_str(),
         stringToWstring(password).c_str());
 
-    if (service == 0)
+    if (service == nullptr)
     {
         DWORD res = GetLastError();
         CloseServiceHandle(scm);
@@ -330,8 +328,8 @@ IceServiceInstaller::install(const PropertiesPtr& properties)
 void
 IceServiceInstaller::uninstall()
 {
-    SC_HANDLE scm = OpenSCManager(0, 0, SC_MANAGER_ALL_ACCESS);
-    if (scm == 0)
+    SC_HANDLE scm = OpenSCManager(nullptr, nullptr, SC_MANAGER_ALL_ACCESS);
+    if (scm == nullptr)
     {
         DWORD res = GetLastError();
         throw runtime_error("Cannot open SCM: " + IceInternal::errorToString(res));
@@ -342,7 +340,7 @@ IceServiceInstaller::uninstall()
     // use string converters in calls to stringToWstring.
     //
     SC_HANDLE service = OpenServiceW(scm, stringToWstring(_serviceName).c_str(), SERVICE_ALL_ACCESS);
-    if (service == 0)
+    if (service == nullptr)
     {
         DWORD res = GetLastError();
         CloseServiceHandle(scm);
@@ -441,7 +439,7 @@ string
 IceServiceInstaller::getServiceInstallerPath()
 {
     wchar_t buffer[MAX_PATH];
-    if (!GetModuleFileNameW(0, buffer, MAX_PATH))
+    if (!GetModuleFileNameW(nullptr, buffer, MAX_PATH))
     {
         throw runtime_error("Can not get full path to service installer:\n" + IceInternal::lastErrorToString());
     }
@@ -467,7 +465,7 @@ IceServiceInstaller::initializeSid(const string& name)
         //
         SID_NAME_USE nameUse;
         while (LookupAccountNameW(
-                   0,
+                   nullptr,
                    stringToWstring(name).c_str(),
                    _sidBuffer.data(),
                    &sidSize,
@@ -511,7 +509,7 @@ IceServiceInstaller::initializeSid(const string& name)
         DWORD domainLen = 1024;
 
         SID_NAME_USE nameUse;
-        if (LookupAccountSidW(0, _sid, accountName, &accountNameLen, domainName, &domainLen, &nameUse) == false)
+        if (LookupAccountSidW(nullptr, _sid, accountName, &accountNameLen, domainName, &domainLen, &nameUse) == false)
         {
             DWORD res = GetLastError();
             throw runtime_error(
@@ -524,7 +522,7 @@ IceServiceInstaller::initializeSid(const string& name)
     if (_debug)
     {
         Trace trace(_communicator->getLogger(), "IceServiceInstaller");
-        wchar_t* sidString = 0;
+        wchar_t* sidString = nullptr;
         ConvertSidToStringSidW(_sid, &sidString);
         trace << "SID: " << wstringToString(sidString) << "; ";
         LocalFree(sidString);
@@ -544,17 +542,24 @@ IceServiceInstaller::grantPermissions(const string& path, SE_OBJECT_TYPE type, b
     //
     // First retrieve the ACL for our file/directory/key
     //
-    PACL acl = 0; // will point to memory in sd
-    PACL newAcl = 0;
-    PSECURITY_DESCRIPTOR sd = 0;
+    PACL acl = nullptr; // will point to memory in sd
+    PACL newAcl = nullptr;
+    PSECURITY_DESCRIPTOR sd = nullptr;
 
-    AUTHZ_RESOURCE_MANAGER_HANDLE manager = 0;
-    AUTHZ_CLIENT_CONTEXT_HANDLE clientContext = 0;
+    AUTHZ_RESOURCE_MANAGER_HANDLE manager = nullptr;
+    AUTHZ_CLIENT_CONTEXT_HANDLE clientContext = nullptr;
 
     SECURITY_INFORMATION flags = DACL_SECURITY_INFORMATION | OWNER_SECURITY_INFORMATION | GROUP_SECURITY_INFORMATION;
 
-    DWORD res =
-        GetNamedSecurityInfoW(const_cast<wchar_t*>(stringToWstring(path).c_str()), type, flags, 0, 0, &acl, 0, &sd);
+    DWORD res = GetNamedSecurityInfoW(
+        const_cast<wchar_t*>(stringToWstring(path).c_str()),
+        type,
+        flags,
+        nullptr,
+        nullptr,
+        &acl,
+        nullptr,
+        &sd);
     if (res != ERROR_SUCCESS)
     {
         throw runtime_error("Could not retrieve security info for " + path + ": " + IceInternal::errorToString(res));
@@ -565,24 +570,24 @@ IceServiceInstaller::grantPermissions(const string& path, SE_OBJECT_TYPE type, b
     //
     try
     {
-        if (!AuthzInitializeResourceManager(AUTHZ_RM_FLAG_NO_AUDIT, 0, 0, 0, 0, &manager))
+        if (!AuthzInitializeResourceManager(AUTHZ_RM_FLAG_NO_AUDIT, nullptr, nullptr, nullptr, nullptr, &manager))
         {
             throw runtime_error("AuthzInitializeResourceManager failed: " + IceInternal::lastErrorToString());
         }
 
         LUID unusedId = {0};
 
-        if (!AuthzInitializeContextFromSid(0, _sid, manager, 0, unusedId, 0, &clientContext))
+        if (!AuthzInitializeContextFromSid(0, _sid, manager, nullptr, unusedId, nullptr, &clientContext))
         {
             throw runtime_error("AuthzInitializeContextFromSid failed: " + IceInternal::lastErrorToString());
         }
 
         AUTHZ_ACCESS_REQUEST accessRequest = {0};
         accessRequest.DesiredAccess = MAXIMUM_ALLOWED;
-        accessRequest.PrincipalSelfSid = 0;
-        accessRequest.ObjectTypeList = 0;
+        accessRequest.PrincipalSelfSid = nullptr;
+        accessRequest.ObjectTypeList = nullptr;
         accessRequest.ObjectTypeListLength = 0;
-        accessRequest.OptionalArguments = 0;
+        accessRequest.OptionalArguments = nullptr;
 
         ACCESS_MASK accessMask = 0;
         DWORD accessUnused = 0;
@@ -593,7 +598,7 @@ IceServiceInstaller::grantPermissions(const string& path, SE_OBJECT_TYPE type, b
         accessReply.SaclEvaluationResults = &accessUnused;
         accessReply.Error = &accessError;
 
-        if (!AuthzAccessCheck(0, clientContext, &accessRequest, 0, sd, 0, 0, &accessReply, 0))
+        if (!AuthzAccessCheck(0, clientContext, &accessRequest, nullptr, sd, nullptr, 0, &accessReply, nullptr))
         {
             throw runtime_error("AuthzAccessCheck failed: " + IceInternal::lastErrorToString());
         }
@@ -655,10 +660,10 @@ IceServiceInstaller::grantPermissions(const string& path, SE_OBJECT_TYPE type, b
                 const_cast<wchar_t*>(stringToWstring(path).c_str()),
                 type,
                 DACL_SECURITY_INFORMATION,
-                0,
-                0,
+                nullptr,
+                nullptr,
                 newAcl,
-                0);
+                nullptr);
             if (res != ERROR_SUCCESS)
             {
                 throw runtime_error(
@@ -694,7 +699,7 @@ IceServiceInstaller::mkdir(const string& path) const
     // We don't support to use a string converter with this tool, so don't need to
     // use string converters in calls to stringToWstring.
     //
-    if (CreateDirectoryW(stringToWstring(path).c_str(), 0) == 0)
+    if (CreateDirectoryW(stringToWstring(path).c_str(), nullptr) == 0)
     {
         DWORD res = GetLastError();
         if (res == ERROR_ALREADY_EXISTS)
@@ -705,7 +710,7 @@ IceServiceInstaller::mkdir(const string& path) const
         {
             string parentPath = path;
             parentPath.erase(parentPath.rfind('\\'));
-            mkdir(parentPath);
+            (void)mkdir(parentPath);
             return mkdir(path);
         }
         else
@@ -727,7 +732,7 @@ IceServiceInstaller::addLog(const string& log) const
     // Create or open the corresponding registry key
     //
 
-    HKEY key = 0;
+    HKEY key = nullptr;
     DWORD disposition = 0;
     //
     // We don't support to use a string converter with this tool, so don't need to
@@ -740,7 +745,7 @@ IceServiceInstaller::addLog(const string& log) const
         const_cast<wchar_t*>(L"REG_SZ"),
         REG_OPTION_NON_VOLATILE,
         KEY_ALL_ACCESS,
-        0,
+        nullptr,
         &key,
         &disposition);
 
@@ -782,7 +787,7 @@ IceServiceInstaller::addSource(const string& source, const string& log, const st
     // We don't support to use a string converter with this tool, so don't need to
     // use string converters in calls to stringToWstring.
     //
-    HKEY key = 0;
+    HKEY key = nullptr;
     DWORD disposition = 0;
     LONG res = RegCreateKeyExW(
         HKEY_LOCAL_MACHINE,
@@ -791,7 +796,7 @@ IceServiceInstaller::addSource(const string& source, const string& log, const st
         const_cast<wchar_t*>(L"REG_SZ"),
         REG_OPTION_NON_VOLATILE,
         KEY_ALL_ACCESS,
-        0,
+        nullptr,
         &key,
         &disposition);
     if (res != ERROR_SUCCESS)
@@ -849,7 +854,7 @@ IceServiceInstaller::removeSource(const string& source) const
     // Find the source and return the log
     //
 
-    HKEY key = 0;
+    HKEY key = nullptr;
 
     LONG res = RegOpenKeyExW(
         HKEY_LOCAL_MACHINE,
@@ -869,7 +874,7 @@ IceServiceInstaller::removeSource(const string& source) const
         DWORD subkeySize = 4096;
         wchar_t subkey[4096];
 
-        res = RegEnumKeyExW(key, index, subkey, &subkeySize, 0, 0, 0, 0);
+        res = RegEnumKeyExW(key, index, subkey, &subkeySize, nullptr, nullptr, nullptr, nullptr);
 
         if (res == ERROR_SUCCESS)
         {
@@ -932,7 +937,7 @@ IceServiceInstaller::createLog(const string& log) const
     //
     // HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\EventLog\<log>.
     //
-    return "SYSTEM\\CurrentControlSet\\Services\\EventLog\\" + log;
+    return R"(SYSTEM\CurrentControlSet\Services\EventLog\)" + log;
 }
 
 string

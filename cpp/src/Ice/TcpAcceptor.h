@@ -46,7 +46,7 @@ namespace IceInternal
 
         int _backlog;
 #if defined(ICE_USE_IOCP)
-        SOCKET _acceptFd;
+        SOCKET _acceptFd{INVALID_SOCKET};
         int _acceptError;
         std::vector<char> _acceptBuf;
         AsyncInfo _info;

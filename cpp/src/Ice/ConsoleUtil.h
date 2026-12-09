@@ -24,7 +24,7 @@ namespace IceInternal
         void error(const std::string&) const;
 
     private:
-        std::string toConsoleEncoding(const std::string&) const;
+        [[nodiscard]] std::string toConsoleEncoding(const std::string&) const;
         Ice::StringConverterPtr _converter;
         Ice::StringConverterPtr _consoleConverter;
     };

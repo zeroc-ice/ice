@@ -19,7 +19,7 @@
 #    include <windows.h>
 #    include <winsock2.h>
 #    include <ws2tcpip.h>
-typedef int ssize_t;
+using ssize_t = int;
 #else
 #    include <arpa/inet.h>
 #    include <fcntl.h>
@@ -44,7 +44,7 @@ typedef int ssize_t;
 #endif
 
 #if defined(_WIN32)
-typedef int socklen_t;
+using socklen_t = int;
 #endif
 
 #if !defined(_WIN32)

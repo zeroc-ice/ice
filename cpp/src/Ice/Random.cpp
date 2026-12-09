@@ -1,7 +1,7 @@
 // Copyright (c) ZeroC, Inc.
 
 #ifdef _WIN32
-#    define _CRT_RAND_S
+#    define _CRT_RAND_S // NOLINT(cert-dcl37-c,cert-dcl51-cpp)
 #endif
 
 #include "Random.h"

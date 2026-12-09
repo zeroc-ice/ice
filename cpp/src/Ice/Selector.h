@@ -49,7 +49,7 @@ namespace IceInternal
     class Selector final
     {
     public:
-        Selector(const InstancePtr&);
+        Selector(InstancePtr);
 
         void setup(int);
         void destroy();
