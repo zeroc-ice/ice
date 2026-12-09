@@ -1195,6 +1195,15 @@ export class Client extends TestHelper {
         test(b1.equals(b2));
 
         con = await b1.ice_getConnection();
+        for (const noNameId of [new Ice.Identity("", ""), new Ice.Identity("", "cat")]) {
+            try {
+                con.createProxy(noNameId);
+                test(false);
+            } catch (ex) {
+                test(ex instanceof TypeError, ex as Error);
+            }
+        }
+
         b2 = con.createProxy(Ice.stringToIdentity("fixed"));
         const str = communicator.proxyToString(b2);
         test(b2.toString() === str);

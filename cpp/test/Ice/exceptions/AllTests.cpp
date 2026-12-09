@@ -166,7 +166,8 @@ allTests(Test::TestHelper* helper)
 
             try
             {
-                adapter->add(obj, Ice::stringToIdentity(""));
+                adapter->add(obj, Ice::Identity{"", ""});
+                test(false);
             }
             catch (const std::invalid_argument& ex)
             {

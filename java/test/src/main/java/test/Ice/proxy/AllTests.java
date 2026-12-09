@@ -11,6 +11,7 @@ import com.zeroc.Ice.FacetNotExistException;
 import com.zeroc.Ice.FeatureNotSupportedException;
 import com.zeroc.Ice.Identity;
 import com.zeroc.Ice.InitializationData;
+import com.zeroc.Ice.InputStream;
 import com.zeroc.Ice.LocatorPrx;
 import com.zeroc.Ice.MarshalException;
 import com.zeroc.Ice.NoEndpointException;
@@ -394,6 +395,14 @@ public class AllTests {
                 communicator.identityToString(noNameId);
                 test(false);
             } catch (IllegalArgumentException e) {}
+        }
+
+        {
+            // A marshaled proxy whose identity has an empty name is a null proxy, whatever its category.
+            OutputStream os = new OutputStream(communicator);
+            Identity.ice_write(os, new Identity("", "cat"));
+            InputStream is = new InputStream(communicator, os.finished());
+            test(is.readProxy() == null);
         }
 
         // Testing bytes 127 (\x7F, \177) and €

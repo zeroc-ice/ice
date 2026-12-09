@@ -345,14 +345,59 @@ allTests(TestHelper* helper)
     id2 = Ice::stringToIdentity(idStr);
     test(id == id2);
 
+    // Ice APIs don't return or accept an identity with an empty name.
+    for (const char* noName : {"", "cat/"})
+    {
+        try
+        {
+            id = Ice::stringToIdentity(noName);
+            test(false);
+        }
+        catch (const std::invalid_argument&)
+        {
+        }
+    }
+
     try
     {
-        // Ice APIs don't return illegal identities.
-        id = Ice::stringToIdentity("");
-        assert(false);
+        communicator->stringToProxy("cat/:tcp -h localhost -p 10000");
+        test(false);
     }
     catch (const std::invalid_argument&)
     {
+    }
+
+    for (const Ice::Identity& noNameId : {Ice::Identity{"", ""}, Ice::Identity{"", "cat"}})
+    {
+        try
+        {
+            Ice::identityToString(noNameId);
+            test(false);
+        }
+        catch (const std::invalid_argument&)
+        {
+        }
+
+        try
+        {
+            communicator->identityToString(noNameId);
+            test(false);
+        }
+        catch (const std::invalid_argument&)
+        {
+        }
+    }
+
+    {
+        // A marshaled proxy whose identity has an empty name is a null proxy, whatever its category.
+        Ice::OutputStream out{communicator};
+        out.write(Ice::Identity{"", "cat"});
+        vector<byte> bytes;
+        out.finished(bytes);
+        Ice::InputStream in{communicator, bytes};
+        optional<ObjectPrx> nullProxy;
+        in.read(nullProxy);
+        test(!nullProxy);
     }
 
     // Input string with various pitfalls
@@ -455,6 +500,18 @@ allTests(TestHelper* helper)
 
     if (b1->ice_getConnection()) // not colloc-optimized target
     {
+        for (const Ice::Identity& noNameId : {Ice::Identity{"", ""}, Ice::Identity{"", "cat"}})
+        {
+            try
+            {
+                b1->ice_getConnection()->createProxy(noNameId);
+                test(false);
+            }
+            catch (const std::invalid_argument&)
+            {
+            }
+        }
+
         b2 = b1->ice_getConnection()->createProxy(Ice::stringToIdentity("fixed"));
         string str = communicator->proxyToString(b2);
         test(b2->ice_toString() == str);
