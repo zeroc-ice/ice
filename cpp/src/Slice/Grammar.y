@@ -409,7 +409,7 @@ module_def
     }
 
     // Split the scoped-identifier token into separate module names, and create the nested modules. Each module gets
-    // the span of its own name as written in the token, escaping backslash included.
+    // the span of its identifier's segment within the token, escaping backslash included.
     ContainerPtr cont = currentUnit->currentContainer();
     while (startPos != string::npos)
     {
@@ -510,7 +510,10 @@ type_id
 {
     auto type = dynamic_pointer_cast<Type>($1);
     auto ident = dynamic_pointer_cast<StringTok>($2);
-    $$ = make_shared<TypeStringTok>(type, ident->v, @2);
+    $$ = make_shared<TypeStringTok>(type, ident->v);
+
+    // The span of a type ID is its name's, without the type.
+    @$ = @2;
 }
 ;
 
@@ -553,7 +556,7 @@ optional_type_id
     auto ts = dynamic_pointer_cast<TypeStringTok>($2);
     m->type = ts->type;
     m->name = ts->name;
-    m->nameSpan = ts->nameSpan;
+    m->nameSpan = @2;
 
     // It's safe to perform this check in the parser, since we already have enough information to know whether a type
     // can be optional. This is because the only types that can be forward declared (classes/interfaces) have constant
@@ -571,7 +574,7 @@ optional_type_id
     auto m = make_shared<OptionalDefTok>(-1);
     m->type = ts->type;
     m->name = ts->name;
-    m->nameSpan = ts->nameSpan;
+    m->nameSpan = @1;
     $$ = m;
 }
 ;

@@ -31,16 +31,10 @@ namespace Slice
 
     struct TypeStringTok final : public GrammarBase
     {
-        TypeStringTok(TypePtr type, std::string name, SourceSpan nameSpan)
-            : type(std::move(type)),
-              name(std::move(name)),
-              nameSpan(std::move(nameSpan))
-        {
-        }
+        TypeStringTok(TypePtr type, std::string name) : type(std::move(type)), name(std::move(name)) {}
 
         const TypePtr type;
         const std::string name;
-        const SourceSpan nameSpan;
     };
 
     struct IntegerTok final : public GrammarBase
