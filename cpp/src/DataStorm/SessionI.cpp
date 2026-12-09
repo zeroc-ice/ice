@@ -856,7 +856,7 @@ SessionI::sessionCreationFailed(NodePrx node, exception_ptr exception, int64_t c
         }
     }
 
-    return retryImpl(std::move(node), std::move(exception));
+    return retryImpl(std::move(node), std::move(exception)); // NOLINT(performance-move-const-arg)
 }
 
 int64_t
