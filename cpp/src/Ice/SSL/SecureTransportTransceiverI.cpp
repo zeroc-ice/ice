@@ -89,13 +89,16 @@ Ice::SSL::SecureTransport::TransceiverI::initialize(IceInternal::Buffer& readBuf
         _ssl.reset(_engine->newContext(_incoming));
 
         // Enable SNI by default for outgoing connections. The SNI host name is always empty for incoming connections.
-        if (!_host.empty() && !IceInternal::isIpAddress(_host) &&
-            (err = SSLSetPeerDomainName(_ssl.get(), _host.data(), _host.length())))
+        if (!_host.empty() && !IceInternal::isIpAddress(_host))
         {
-            throw SecurityException(
-                __FILE__,
-                __LINE__,
-                "SSL transport: setting SNI host failed '" + _host + "'\n" + sslErrorToString(err));
+            err = SSLSetPeerDomainName(_ssl.get(), _host.data(), _host.length());
+            if (err)
+            {
+                throw SecurityException(
+                    __FILE__,
+                    __LINE__,
+                    "SSL transport: setting SNI host failed '" + _host + "'\n" + sslErrorToString(err));
+            }
         }
 
         if (_sslNewSessionCallback)
@@ -326,7 +329,7 @@ Ice::SSL::SecureTransport::TransceiverI::write(IceInternal::Buffer& buf)
     //
     // It's impossible for remaining to be more than an Int.
     //
-    size_t remaining = static_cast<size_t>(buf.b.end() - buf.i);
+    auto remaining = static_cast<size_t>(buf.b.end() - buf.i);
     while (remaining > 0)
     {
         size_t processed = 0;
@@ -404,7 +407,7 @@ Ice::SSL::SecureTransport::TransceiverI::read(IceInternal::Buffer& buf)
 
     _delegate->getNativeInfo()->ready(IceInternal::SocketOperationRead, false);
 
-    size_t remaining = static_cast<size_t>(buf.b.end() - buf.i);
+    auto remaining = static_cast<size_t>(buf.b.end() - buf.i);
     while (remaining > 0)
     {
         size_t processed = 0;
