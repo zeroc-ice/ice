@@ -1099,6 +1099,41 @@ allTests(Test::TestHelper* helper, const CustomSliceLoaderPtr& customSliceLoader
         }
     }
     cout << "ok" << endl;
+
+    cout << "testing class instance index validation... " << flush;
+    {
+        // The 1.1 encoding gives index 2 to the first instance, so no instance has this index yet.
+        Ice::OutputStream out(communicator, Ice::Encoding_1_1);
+        out.writeSize(2);
+        out.finished(data);
+
+        Ice::InputStream in(communicator, Ice::Encoding_1_1, data);
+        try
+        {
+            MyClassPtr v;
+            in.read(v);
+            test(false);
+        }
+        catch (const Ice::MarshalException&)
+        {
+        }
+    }
+    {
+        // A reference to an instance that precedes it in the stream.
+        Ice::OutputStream out(communicator, Ice::Encoding_1_1);
+        auto obj = std::make_shared<MyClass>();
+        out.write(obj);
+        out.write(obj);
+        out.finished(data);
+
+        Ice::InputStream in(communicator, Ice::Encoding_1_1, data);
+        MyClassPtr v1;
+        MyClassPtr v2;
+        in.read(v1);
+        in.read(v2);
+        test(v1 && v1 == v2);
+    }
+    cout << "ok" << endl;
 }
 
 class Client : public Test::TestHelper

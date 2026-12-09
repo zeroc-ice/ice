@@ -293,6 +293,11 @@ classdef (Hidden) EncapsDecoder11 < IceInternal.EncapsDecoder
             end
 
             if index > 1
+                % An instance gets its index when it is first marshaled, before any reference to it.
+                if index > obj.valueIdIndex
+                    throw(Ice.MarshalException('invalid class instance index'));
+                end
+
                 if ~isempty(cb)
                     obj.addPatchEntry(index, cb);
                 end

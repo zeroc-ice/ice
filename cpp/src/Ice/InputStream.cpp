@@ -2095,6 +2095,12 @@ Ice::InputStream::EncapsDecoder11::readInstance(int32_t index, const PatchFunc& 
 
     if (index > 1)
     {
+        // An instance gets its index when it is first marshaled, before any reference to it.
+        if (index > _valueIdIndex)
+        {
+            throw MarshalException(__FILE__, __LINE__, "invalid class instance index");
+        }
+
         if (patchFunc)
         {
             addPatchEntry(index, patchFunc, patchAddr);

@@ -1544,6 +1544,11 @@ private class EncapsDecoder11: EncapsDecoder {
         }
 
         if index > 1 {
+            // An instance gets its index when it is first marshaled, before any reference to it.
+            if index > valueIdIndex {
+                throw MarshalException("invalid class instance index")
+            }
+
             if let cb = cb {
                 try addPatchEntry(index: index, cb: cb)
             }

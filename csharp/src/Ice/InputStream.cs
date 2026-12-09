@@ -2784,6 +2784,12 @@ public sealed class InputStream
 
             if (index > 1)
             {
+                // An instance gets its index when it is first marshaled, before any reference to it.
+                if (index > _valueIdIndex)
+                {
+                    throw new MarshalException("invalid class instance index");
+                }
+
                 if (cb != null)
                 {
                     addPatchEntry(index, cb);
