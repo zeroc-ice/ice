@@ -9,6 +9,13 @@ To use it, add the package to your `Package.swift` dependencies:
 .package(url: "https://github.com/zeroc-ice/ice-spm.git", from: "3.7.12")
 ```
 
+Then add the Ice product to the dependencies of your target. The package is named after its URL, so the product must
+be referenced with its package:
+
+```swift
+.product(name: "Ice", package: "ice-spm")
+```
+
 Ice 3.8 and later are distributed as Swift packages directly from the [ZeroC Ice repository]; this repository only
 provides the Ice 3.7 releases.
 
