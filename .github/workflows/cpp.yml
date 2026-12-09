@@ -215,6 +215,7 @@ jobs:
         run: |
           make V=1 | tee build.log
           bear parse-sh < build.log
+          jq -e 'length > 0' compile_commands.json > /dev/null || { echo "::error::Empty compilation database"; exit 1; }
 
       - name: Build IcePy
         timeout-minutes: 10
@@ -223,6 +224,7 @@ jobs:
         run: |
           make V=1 | tee build.log
           bear parse-sh < build.log
+          jq -e 'length > 0' compile_commands.json > /dev/null || { echo "::error::Empty compilation database"; exit 1; }
 
       - name: Select files to check
         uses: tj-actions/glob@2deae40528141fc53131606d56b4e4ce2a486b29 # v22.0.2
