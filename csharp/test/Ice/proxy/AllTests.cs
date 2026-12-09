@@ -369,7 +369,6 @@ public class AllTests : global::Test.AllTests
             catch (ParseException)
             {
             }
-
         }
 
         try
