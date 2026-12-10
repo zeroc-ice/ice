@@ -2832,6 +2832,7 @@ public sealed class ConnectionI : Internal.EventHandler, CancellationHandler, Co
         {
             Debug.Assert(outAsync is not null); // Only requests can timeout.
             outAsync = null;
+            receivedReply = false;
         }
 
         internal bool sent()

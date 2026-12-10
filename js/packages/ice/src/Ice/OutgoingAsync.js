@@ -57,8 +57,9 @@ export class OutgoingAsyncBase extends AsyncResult {
         this.markSent(true);
     }
 
-    exception(ex) {
-        return this.markFinishedEx(ex);
+    // Called by the connection when it fails or cancels the request.
+    completedEx(ex) {
+        this.markFinishedEx(ex);
     }
 }
 
