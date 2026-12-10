@@ -46,8 +46,12 @@ class NetworkProxyTestCase(ClientServerTestCase):
     def teardownClientSide(self, current: Driver.Current, success: bool) -> None:
         current.write("terminating {0} proxy... ".format(self.proxyName))
         assert self.proxy is not None
+        with self.proxy.cond:
+            connections = len(self.proxy.connections)
         self.proxy.terminate()
         self.proxy = None
+        if success and connections == 0:
+            raise RuntimeError("the client did not connect through the {0} proxy".format(self.proxyName))
         testsuite = current.testsuite
         assert isinstance(testsuite, NetworkProxyTestSuite)
         testsuite.portNum += 1
