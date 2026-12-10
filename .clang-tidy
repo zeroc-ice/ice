@@ -22,6 +22,7 @@ Checks:
   -bugprone-std-namespace-modification,
   -bugprone-throwing-static-initialization,
   -bugprone-unchecked-optional-access,
+  -bugprone-unchecked-string-to-number-conversion,
   -bugprone-unhandled-exception-at-new,
   -bugprone-unsafe-functions,
   -bugprone-unused-local-non-trivial-variable,

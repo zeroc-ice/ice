@@ -7,6 +7,7 @@
 #include <memory>
 #include <sstream>
 #include <string>
+#include <type_traits>
 #include <vector>
 
 using namespace std;
@@ -157,7 +158,14 @@ namespace IceBT::DBus
         [[nodiscard]] std::string toString() const final
         {
             std::ostringstream out;
-            out << v;
+            if constexpr (std::is_same_v<E, unsigned char>)
+            {
+                out << static_cast<unsigned int>(v);
+            }
+            else
+            {
+                out << v;
+            }
             return out.str();
         }
 
@@ -165,7 +173,7 @@ namespace IceBT::DBus
         Type::Kind kind;
 
     protected:
-        void print(std::ostream& ostr) final { ostr << v; }
+        void print(std::ostream& ostr) final { ostr << toString(); }
     };
 
     using BooleanValue = PrimitiveValue<bool, Type::KindBoolean>;
