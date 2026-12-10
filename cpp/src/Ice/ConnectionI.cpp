@@ -2917,13 +2917,8 @@ Ice::ConnectionI::sendNextMessage(vector<OutgoingMessage>& callbacks)
             else
             {
 #endif
-                if(message->compress)
-                {
-                    //
-                    // Message not compressed. Request compressed response, if any.
-                    //
-                    message->stream->b[9] = 1;
-                }
+                // Message not compressed. Request compressed response, if any.
+                message->stream->b[9] = message->compress ? 1 : 0;
 
                 //
                 // No compression, just fill in the message size.
@@ -3057,13 +3052,8 @@ Ice::ConnectionI::sendMessage(OutgoingMessage& message)
     else
     {
 #endif
-        if(message.compress)
-        {
-            //
-            // Message not compressed. Request compressed response, if any.
-            //
-            message.stream->b[9] = 1;
-        }
+        // Message not compressed. Request compressed response, if any.
+        message.stream->b[9] = message.compress ? 1 : 0;
 
         //
         // No compression, just fill in the message size.
