@@ -478,7 +478,7 @@ Schannel::TransceiverI::sslHandshake(SecBuffer* initialBuffer)
         _peerCertificate = nullptr;
     }
 
-    err = QueryContextAttributes(&_ssl, SECPKG_ATTR_REMOTE_CERT_CONTEXT, &_peerCertificate);
+    err = QueryContextAttributes(&_ssl, SECPKG_ATTR_REMOTE_CERT_CONTEXT, static_cast<void*>(&_peerCertificate));
     if (err != SEC_E_OK && err != SEC_E_NO_CREDENTIALS)
     {
         ostringstream os;

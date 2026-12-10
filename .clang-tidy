@@ -4,6 +4,7 @@ Checks:
   -bugprone-assignment-in-if-condition,
   -bugprone-bad-signal-to-kill-thread,
   -bugprone-branch-clone,
+  -bugprone-command-processor,
   -bugprone-copy-constructor-init,
   -bugprone-crtp-constructor-accessibility,
   -bugprone-derived-method-shadowing-base-method,
