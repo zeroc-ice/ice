@@ -739,6 +739,81 @@ testCertificateVerification(
         fact->destroyServer(server);
         comm->destroy();
     }
+
+#ifdef ICE_USE_SCHANNEL
+    // The server presents ca1/client, a certificate that only allows client authentication.
+    initData.properties = createClientProps(defaultProps, p12, "", "ca1/ca1");
+    comm = initialize(initData);
+    fact = Test::ServerFactoryPrx{comm, factoryRef};
+    d = createServerProps(defaultProps, p12, "ca1/client", "");
+    d["IceSSL.VerifyPeer"] = "0";
+    server = fact->createServer(d);
+    try
+    {
+        server->ice_ping();
+        test(false);
+    }
+    catch (const SecurityException&)
+    {
+        // Expected.
+    }
+    catch (const LocalException& ex)
+    {
+        cerr << ex << endl;
+        test(false);
+    }
+    fact->destroyServer(server);
+    comm->destroy();
+
+    // The client presents ca1/server, a certificate that only allows server authentication.
+    initData.properties = createClientProps(defaultProps, p12, "ca1/server", "ca1/ca1");
+    comm = initialize(initData);
+    fact = Test::ServerFactoryPrx{comm, factoryRef};
+    d = createServerProps(defaultProps, p12, "ca1/server", "ca1/ca1");
+    d["IceSSL.VerifyPeer"] = "2";
+    server = fact->createServer(d);
+    try
+    {
+        server->ice_ping();
+        test(false);
+    }
+    catch (const ConnectionLostException&)
+    {
+        // Expected.
+    }
+    catch (const LocalException& ex)
+    {
+        cerr << ex << endl;
+        test(false);
+    }
+    fact->destroyServer(server);
+    comm->destroy();
+
+    // The client presents ca2/client. This certificate allows client authentication, but its root certificate only
+    // allows server authentication.
+    initData.properties = createClientProps(defaultProps, p12, "ca2/client", "ca2/ca2");
+    comm = initialize(initData);
+    fact = Test::ServerFactoryPrx{comm, factoryRef};
+    d = createServerProps(defaultProps, p12, "ca2/server", "ca2/ca2");
+    d["IceSSL.VerifyPeer"] = "2";
+    server = fact->createServer(d);
+    try
+    {
+        server->ice_ping();
+        test(false);
+    }
+    catch (const ConnectionLostException&)
+    {
+        // Expected.
+    }
+    catch (const LocalException& ex)
+    {
+        cerr << ex << endl;
+        test(false);
+    }
+    fact->destroyServer(server);
+    comm->destroy();
+#endif
     cout << "ok" << endl;
 }
 
