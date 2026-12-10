@@ -996,7 +996,7 @@ public class AllTests {
             for (String endpoint : endpoints) {
                 ObjectPrx validProxy = communicator.stringToProxy("test:" + endpoint);
 
-                for (char invalidChar : new char[] {' ', '\t', '\r', '\n', '\u007f'}) {
+                for (char invalidChar : new char[]{' ', '\t', '\r', '\n', '\u007f'}) {
                     try {
                         communicator.stringToProxy("test:" + endpoint.replace('_', invalidChar));
                         test(false);
