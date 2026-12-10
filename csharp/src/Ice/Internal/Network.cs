@@ -1,5 +1,6 @@
 // Copyright (c) ZeroC, Inc.
 
+using System.Buffers.Binary;
 using System.Globalization;
 using System.Net;
 using System.Net.NetworkInformation;
@@ -424,18 +425,25 @@ internal sealed class Network
         }
     }
 
+    // SIO_TCP_INITIAL_RTO and the TCP_INITIAL_RTO_PARAMETERS values it takes, from mstcpip.h. See
+    // https://learn.microsoft.com/windows/win32/api/mstcpip/ns-mstcpip-tcp_initial_rto_parameters.
+    private const IOControlCode SioTcpInitialRto = (IOControlCode)0x98000011;
+    private const ushort TcpInitialRtoUnspecifiedRtt = 0xFFFF;
+    private const byte TcpInitialRtoNoSynRetransmissions = 0xFE;
+
     // Windows resends the SYN of a refused connect for about 2 seconds. A refused connect to a loopback address fails at
     // once with this option. Windows versions older than 10.0.16299 reject it, which leaves the default behavior.
     internal static void disableLoopbackSynRetransmissions(Socket socket, EndPoint addr)
     {
         if (AssemblyUtil.isWindows && addr is IPEndPoint ipEndPoint && IPAddress.IsLoopback(ipEndPoint.Address))
         {
-            // SIO_TCP_INITIAL_RTO with a TCP_INITIAL_RTO_PARAMETERS of TCP_INITIAL_RTO_UNSPECIFIED_RTT and
-            // TCP_INITIAL_RTO_NO_SYN_RETRANSMISSIONS. See
-            // https://learn.microsoft.com/windows/win32/api/mstcpip/ns-mstcpip-tcp_initial_rto_parameters.
+            // TCP_INITIAL_RTO_PARAMETERS is a USHORT Rtt and a UCHAR MaxSynRetransmissions, padded to 4 bytes.
+            byte[] parameters = new byte[4];
+            BinaryPrimitives.WriteUInt16LittleEndian(parameters, TcpInitialRtoUnspecifiedRtt);
+            parameters[2] = TcpInitialRtoNoSynRetransmissions;
             try
             {
-                socket.IOControl(unchecked((int)0x98000011), [0xFF, 0xFF, 0xFE, 0x00], null);
+                socket.IOControl(SioTcpInitialRto, parameters, null);
             }
             catch (System.Net.Sockets.SocketException)
             {
