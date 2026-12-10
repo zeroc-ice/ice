@@ -416,8 +416,6 @@ namespace
         consoleErr << diagnostic.message << endl;
     }
 
-    function<void(const Diagnostic&)> diagnosticHandler = writeDiagnostic;
-
     // Parses a message of mcpp's error output into a diagnostic, or returns nullopt when the message isn't one.
     optional<Diagnostic> parseMcppDiagnostic(string_view message)
     {
@@ -480,36 +478,24 @@ namespace
 }
 
 void
-Slice::setDiagnosticHandler(function<void(const Diagnostic&)> handler)
+Slice::emitDiagnostic(const function<void(const Diagnostic&)>& handler, const Diagnostic& diagnostic)
 {
     if (handler)
     {
-        diagnosticHandler = std::move(handler);
+        handler(diagnostic);
     }
     else
     {
-        diagnosticHandler = writeDiagnostic;
+        writeDiagnostic(diagnostic);
     }
 }
 
 void
-Slice::emitError(const SourceSpan& span, string_view message)
-{
-    diagnosticHandler({Diagnostic::Severity::Error, span, string{message}});
-}
-
-void
-Slice::emitWarning(const SourceSpan& span, string_view message)
-{
-    diagnosticHandler({Diagnostic::Severity::Warning, span, string{message}});
-}
-
-void
-Slice::emitMcppMessage(string_view message)
+Slice::emitMcppMessage(const function<void(const Diagnostic&)>& handler, string_view message)
 {
     if (auto diagnostic = parseMcppDiagnostic(message))
     {
-        diagnosticHandler(*diagnostic);
+        emitDiagnostic(handler, *diagnostic);
     }
     else
     {

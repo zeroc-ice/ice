@@ -101,9 +101,13 @@ extern "C" int mcpp_lib_main(int argc, char** argv);
 extern "C" void mcpp_use_mem_buffers(int tf);
 extern "C" char* mcpp_get_mem_buffer(Outdest od);
 
-Slice::Preprocessor::Preprocessor(const string& fileName, const vector<string>& args)
+Slice::Preprocessor::Preprocessor(
+    const string& fileName,
+    const vector<string>& args,
+    function<void(const Diagnostic&)> diagnosticHandler)
     : _fileName(fullPath(fileName)),
-      _args(args)
+      _args(args),
+      _diagnosticHandler(std::move(diagnosticHandler))
 {
 }
 
@@ -118,9 +122,11 @@ Slice::Preprocessor::~Preprocessor()
         _cppHandle = nullptr;
         if (status != 0)
         {
-            emitWarning(
-                SourceSpan{_fileName},
-                "failed to close preprocessor file: " + IceInternal::lastErrorToString());
+            emitDiagnostic(
+                _diagnosticHandler,
+                {Diagnostic::Severity::Warning,
+                 SourceSpan{_fileName},
+                 "failed to close preprocessor file: " + IceInternal::lastErrorToString()});
         }
     }
 }
@@ -237,7 +243,7 @@ Slice::Preprocessor::preprocess(const string& languageArg)
         vector<string> messages = splitMcppMessages(err);
         for (const auto& message : messages)
         {
-            emitMcppMessage(message);
+            emitMcppMessage(_diagnosticHandler, message);
         }
     }
 

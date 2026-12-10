@@ -184,6 +184,31 @@ namespace Slice
     };
 
     // ----------------------------------------------------------------------
+    // Diagnostic
+    // ----------------------------------------------------------------------
+
+    /// An error or warning reported by the Slice preprocessor or parser.
+    struct Diagnostic
+    {
+        enum class Severity
+        {
+            Error,
+            Warning
+        };
+
+        Severity severity;
+
+        /// The text the diagnostic is about. Its filename is empty when the diagnostic isn't about a file, and its
+        /// lines are 0 when it isn't about a line. A preprocessor diagnostic has a line but no columns: its span is
+        /// empty, at the start of that line.
+        SourceSpan span;
+
+        /// The message of a preprocessor diagnostic continues with the lines the preprocessor writes after it, such as
+        /// the offending source line and the include chain.
+        std::string message;
+    };
+
+    // ----------------------------------------------------------------------
     // Metadata
     // ----------------------------------------------------------------------
 
@@ -1165,6 +1190,9 @@ namespace Slice
         /// Provides a function that returns the default mapped name for a Contained element. nullptr, the default,
         /// is equivalent to using the element's Slice name as its mapped name.
         std::function<std::string(const Contained&)> defaultMappedName{nullptr};
+
+        /// Receives each error and warning of the parser. nullptr, the default, writes them to standard error.
+        std::function<void(const Diagnostic&)> diagnosticHandler{nullptr};
     };
 
     class Unit final : public Container
@@ -1257,6 +1285,7 @@ namespace Slice
         const std::string _languageName;
         bool _all;
         std::function<std::string(const Contained&)> _defaultMappedName;
+        std::function<void(const Diagnostic&)> _diagnosticHandler;
         int _errors{0};
         std::string _currentDocComment;
         int _currentIncludeLevel{0};

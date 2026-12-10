@@ -21,39 +21,14 @@ namespace Slice
     /// Converts a string to camel case. For example, "MyClass" becomes "myClass".
     std::string toCamelCase(const std::string& s);
 
-    /// An error or warning reported by the Slice preprocessor or parser.
-    struct Diagnostic
-    {
-        enum class Severity
-        {
-            Error,
-            Warning
-        };
-
-        Severity severity;
-
-        /// The text the diagnostic is about. Its filename is empty when the diagnostic isn't about a file, and its
-        /// lines are 0 when it isn't about a line. A preprocessor diagnostic has a line but no columns: its span is
-        /// empty, at the start of that line.
-        SourceSpan span;
-
-        /// The message of a preprocessor diagnostic continues with the lines the preprocessor writes after it, such as
-        /// the offending source line and the include chain.
-        std::string message;
-    };
-
-    /// Sends each diagnostic of the preprocessor and parser to @p handler instead of writing it to standard error. The
-    /// handler applies to the whole process, and a null handler restores standard error.
-    void setDiagnosticHandler(std::function<void(const Diagnostic&)> handler);
-
-    void emitError(const SourceSpan& span, std::string_view message);
-    void emitWarning(const SourceSpan& span, std::string_view message);
+    /// Sends @p diagnostic to @p handler, or writes it to standard error when @p handler is null.
+    void emitDiagnostic(const std::function<void(const Diagnostic&)>& handler, const Diagnostic& diagnostic);
 
     /// Emits a message of mcpp's error output, such as a diagnostic or mcpp's error count. A diagnostic starts with a
     /// '<file>:<line>: <severity>: <text>' line, where severity is 'error', 'fatal error', or 'warning', and continues
-    /// with lines such as the offending source line. The diagnostic handler receives the diagnostics, and the other
+    /// with lines such as the offending source line. Diagnostics are sent as emitDiagnostic sends them, and the other
     /// messages go to standard error.
-    void emitMcppMessage(std::string_view message);
+    void emitMcppMessage(const std::function<void(const Diagnostic&)>& handler, std::string_view message);
 
     /// Splits mcpp's error output into messages, each diagnostic with the lines that follow it, and drops mcpp's
     /// warnings about CR+LF line endings and a missing final newline.
