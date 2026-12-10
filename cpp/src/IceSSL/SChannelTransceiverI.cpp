@@ -763,6 +763,12 @@ SChannel::TransceiverI::initialize(IceInternal::Buffer& readBuffer, IceInternal:
         CERT_CHAIN_PARA chainP;
         memset(&chainP, 0, sizeof(chainP));
         chainP.cbSize = sizeof(chainP);
+        // The chain's trust status reports a usage error when the peer's certificate, or a CA certificate in its
+        // chain, does not allow the usage requested here.
+        LPSTR requestedUsage = const_cast<LPSTR>(_incoming ? szOID_PKIX_KP_CLIENT_AUTH : szOID_PKIX_KP_SERVER_AUTH);
+        chainP.RequestedUsage.dwType = USAGE_MATCH_TYPE_OR;
+        chainP.RequestedUsage.Usage.cUsageIdentifier = 1;
+        chainP.RequestedUsage.Usage.rgpszUsageIdentifier = &requestedUsage;
 
         string trustError;
         PCCERT_CHAIN_CONTEXT certChain;
