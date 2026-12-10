@@ -615,5 +615,20 @@ public class Client: TestHelperI {
             } catch is Ice.MarshalException {}
         }
         writer.writeLine("ok")
+
+        writer.write("testing class instance index validation... ")
+        do {
+            // The 1.1 encoding gives index 2 to the first instance, so no instance has this index yet.
+            outS = Ice.OutputStream(communicator: communicator, encoding: Ice.Encoding_1_1)
+            outS.write(size: 2)
+            let data = outS.finished()
+
+            inS = Ice.InputStream(communicator: communicator, encoding: Ice.Encoding_1_1, bytes: data)
+            do {
+                try inS.read { _ in }
+                try test(false)
+            } catch is Ice.MarshalException {}
+        }
+        writer.writeLine("ok")
     }
 }

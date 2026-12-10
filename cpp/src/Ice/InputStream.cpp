@@ -2607,6 +2607,12 @@ Ice::InputStream::EncapsDecoder11::readInstance(Int index, PatchFunc patchFunc, 
 
     if(index > 1)
     {
+        // An instance gets its index when it is first marshaled, before any reference to it.
+        if(index > _valueIdIndex)
+        {
+            throw MarshalException(__FILE__, __LINE__, "invalid class instance index");
+        }
+
         if(patchFunc)
         {
             addPatchEntry(index, patchFunc, patchAddr);
@@ -2703,15 +2709,6 @@ Ice::InputStream::EncapsDecoder11::readInstance(Int index, PatchFunc patchFunc, 
     unmarshal(index, v);
 
     --_classGraphDepth;
-
-    if(!_current && !_patchMap.empty())
-    {
-        //
-        // If any entries remain in the patch map, the sender has sent an index for an object, but failed
-        // to supply the object.
-        //
-        throw MarshalException(__FILE__, __LINE__, "index for class received, but no instance");
-    }
 
     if(patchFunc)
     {

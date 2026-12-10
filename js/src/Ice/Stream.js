@@ -885,6 +885,12 @@ class EncapsDecoder11 extends EncapsDecoder
 
         if(index > 1)
         {
+            // An instance gets its index when it is first marshaled, before any reference to it.
+            if(index > this._valueIdIndex)
+            {
+                throw new Ice.MarshalException("invalid class instance index");
+            }
+
             if(cb !== null)
             {
                 this.addPatchEntry(index, cb);
@@ -981,15 +987,6 @@ class EncapsDecoder11 extends EncapsDecoder
         // Unmarshal the instance.
         //
         this.unmarshal(index, v);
-
-        if(this._current === null && this._patchMap !== null && this._patchMap.size !== 0)
-        {
-            //
-            // If any entries remain in the patch map, the sender has sent an index for an instance, but failed
-            // to supply the instance.
-            //
-            throw new Ice.MarshalException("index for class received, but no instance");
-        }
 
         if(cb !== null)
         {
