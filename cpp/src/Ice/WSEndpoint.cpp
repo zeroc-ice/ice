@@ -73,6 +73,33 @@ namespace
         return nullptr;
     }
 
+    /// Checks whether a string can be written into the HTTP upgrade request of a WebSocket connection: the request
+    /// target and the Host header field of an HTTP request contain no space or control character.
+    /// @param value The resource or the host of a WebSocket endpoint.
+    /// @return `true` if @p value contains a space or an ASCII control character, `false` otherwise.
+    bool hasSpaceOrControlCharacter(string_view value)
+    {
+        return any_of(value.begin(), value.end(), [](unsigned char c) { return c <= 0x20 || c == 0x7f; });
+    }
+
+    /// Checks the resource of a WebSocket endpoint and the host of its underlying endpoint.
+    /// @param resource The resource of the endpoint.
+    /// @param delegate The underlying endpoint.
+    /// @return The description of the first problem found, or `nullptr` when the resource and the host are valid.
+    const char* checkResourceAndHost(const string& resource, const EndpointIPtr& delegate)
+    {
+        if (hasSpaceOrControlCharacter(resource))
+        {
+            return "the resource of the WebSocket endpoint contains a space or a control character";
+        }
+        IPEndpointInfoPtr info = getIPEndpointInfo(delegate->getInfo());
+        if (info && hasSpaceOrControlCharacter(info->host))
+        {
+            return "the host of the WebSocket endpoint contains a space or a control character";
+        }
+        return nullptr;
+    }
+
     Plugin* createIceWS(const CommunicatorPtr& c, const string& name, const StringSeq&)
     {
         string pluginName{wsPluginName};
@@ -135,6 +162,11 @@ IceInternal::WSEndpoint::WSEndpoint(ProtocolInstancePtr inst, EndpointIPtr del, 
     {
         const_cast<string&>(_resource) = "/";
     }
+
+    if (const char* problem = checkResourceAndHost(_resource, _delegate))
+    {
+        throw ParseException{__FILE__, __LINE__, problem};
+    }
 }
 
 IceInternal::WSEndpoint::WSEndpoint(ProtocolInstancePtr instance, EndpointIPtr del, InputStream* s)
@@ -142,6 +174,11 @@ IceInternal::WSEndpoint::WSEndpoint(ProtocolInstancePtr instance, EndpointIPtr d
       _delegate(std::move(del))
 {
     s->read(const_cast<string&>(_resource), false);
+
+    if (const char* problem = checkResourceAndHost(_resource, _delegate))
+    {
+        throw MarshalException{__FILE__, __LINE__, problem};
+    }
 }
 
 EndpointInfoPtr
