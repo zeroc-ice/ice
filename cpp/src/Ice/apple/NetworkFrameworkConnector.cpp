@@ -9,6 +9,7 @@
 #    include "../ProtocolInstance.h"
 #    include "Ice/LocalExceptions.h"
 #    include "NetworkFrameworkConnector.h"
+#    include "NetworkFrameworkProxy.h"
 #    include "NetworkFrameworkTransceiver.h"
 
 #    include <cassert>
@@ -30,34 +31,6 @@ namespace
         }
         return endpoint;
     }
-
-    // Configures the proxy Network.framework connects through, see NetworkFrameworkConnector::Protocol::TLS. The
-    // proxy is explicitly configured: the connection never falls back to a direct connection when it cannot be used.
-    void setProxy(nw_parameters_t parameters, const NetworkProxy& proxy)
-    {
-        if (__builtin_available(macOS 14.0, iOS 17.0, tvOS 17.0, watchOS 10.0, *))
-        {
-            string host;
-            int port;
-            addrToAddressAndPort(proxy.getAddress(), host, port);
-            NetworkRef<nw_endpoint_t> endpoint = createEndpoint(host, port);
-            auto proxyConfig = NetworkRef<nw_proxy_config_t>::adopt(
-                proxy.getName() == "HTTP" ? nw_proxy_config_create_http_connect(endpoint.get(), nullptr)
-                                          : nw_proxy_config_create_socksv5(endpoint.get()));
-            nw_proxy_config_set_failover_allowed(proxyConfig.get(), false);
-            auto privacyContext =
-                NetworkRef<nw_privacy_context_t>::adopt(nw_privacy_context_create("com.zeroc.ice.ssl-proxy"));
-            nw_privacy_context_add_proxy(privacyContext.get(), proxyConfig.get());
-            nw_parameters_set_privacy_context(parameters, privacyContext.get());
-        }
-        else
-        {
-            throw FeatureNotSupportedException(
-                __FILE__,
-                __LINE__,
-                "SSL connections through a network proxy require macOS 14 or iOS 17");
-        }
-    }
 }
 
 TransceiverPtr
@@ -76,19 +49,17 @@ IceInternal::NetworkFrameworkConnector::connect(Protocol protocol, NetworkRef<nw
 {
     assert(parameters);
 
-    // The destination of the connection, and how it reaches it through the proxy: see Protocol.
+    // With a network proxy, the connection is established with the proxy: see Protocol for the proxy handshake.
     string host = _host;
     int port = _port;
+    shared_ptr<NetworkFrameworkProxy::HandshakeFailure> proxyFailure;
     if (_proxy)
     {
-        switch (protocol)
+        addrToAddressAndPort(_proxy->getAddress(), host, port);
+        if (protocol == Protocol::TLS)
         {
-            case Protocol::TCP:
-                addrToAddressAndPort(_proxy->getAddress(), host, port); // The transceiver performs the handshake.
-                break;
-            case Protocol::TLS:
-                setProxy(parameters.get(), *_proxy); // Network.framework performs the handshake.
-                break;
+            proxyFailure = make_shared<NetworkFrameworkProxy::HandshakeFailure>();
+            NetworkFrameworkProxy::insertHandshake(parameters.get(), _proxy, _addr, proxyFailure);
         }
     }
     NetworkRef<nw_endpoint_t> endpoint = createEndpoint(host, port);
@@ -111,12 +82,14 @@ IceInternal::NetworkFrameworkConnector::connect(Protocol protocol, NetworkRef<nw
     }
 
     // The transceiver owns the connection. With a proxy, it describes the connection with the destination address.
-    return make_shared<NetworkFrameworkTransceiver>(
+    auto transceiver = make_shared<NetworkFrameworkTransceiver>(
         _instance,
         std::move(connection),
         protocol == Protocol::TLS,
         _proxy,
         _addr);
+    transceiver->setProxyFailure(std::move(proxyFailure));
+    return transceiver;
 }
 
 int16_t

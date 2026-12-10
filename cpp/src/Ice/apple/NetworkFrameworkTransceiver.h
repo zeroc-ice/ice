@@ -9,6 +9,7 @@
 #include "../Transceiver.h"
 #include "AsyncOperation.h"
 #include "Ice/SSL/ConnectionInfoF.h"
+#include "NetworkFrameworkProxy.h"
 #include "ObjectRef.h"
 
 #include <Network/Network.h>
@@ -92,8 +93,8 @@ namespace IceInternal
 
         // With a network proxy, the connection is established with the proxy and, for plain TCP connections, the
         // transceiver performs the proxy handshake for the destination address (addr) during initialize(). For
-        // secure connections Network.framework performs the proxy handshake itself; the proxy is only used to
-        // describe the connection.
+        // secure connections the handshake is part of the connection, see NetworkFrameworkProxy; the proxy is only
+        // used to describe the connection.
         // The transceiver owns the connection it is given.
         NetworkFrameworkTransceiver(
             ProtocolInstancePtr,
@@ -124,6 +125,12 @@ namespace IceInternal
         getInfo(bool incoming, std::string adapterName, std::string connectionId) const final;
         void checkSendSize(const Buffer&) final;
         void setBufferSize(int rcvSize, int sndSize) final;
+
+        // Sets the failure the proxy handshake of an outgoing secure connection records, see initialize.
+        void setProxyFailure(std::shared_ptr<NetworkFrameworkProxy::HandshakeFailure> failure)
+        {
+            _proxyFailure = std::move(failure);
+        }
 
         // Sets the rejection the TLS verify block of an outgoing connection records, see initialize.
         void setPeerRejection(std::shared_ptr<NetworkFrameworkTLS::PeerRejection> rejection)
@@ -203,6 +210,10 @@ namespace IceInternal
 
         int _rcvSize{0};
         int _sndSize{0};
+
+        // Shared with the proxy handshake of an outgoing secure connection, which records why it failed. Null
+        // without a network proxy.
+        std::shared_ptr<NetworkFrameworkProxy::HandshakeFailure> _proxyFailure;
 
         // Shared with the TLS verify block of an outgoing connection, which records why it rejected the server. Null
         // for an incoming connection: the verify block of a listener is shared by the connections it accepts.

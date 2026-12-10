@@ -25,16 +25,14 @@ namespace IceInternal
     class NetworkFrameworkConnector final : public Connector
     {
     public:
-        // The protocol of the connection, which decides how the connection reaches its destination when a network
-        // proxy is configured. The two choices are deliberate, they are not interchangeable:
+        // The protocol of the connection, which decides who performs the handshake with the network proxy, when one
+        // is configured. In both cases the connection is established with the proxy, and Ice's SOCKS4 or HTTP
+        // CONNECT handshake for the destination runs on it before anything else:
         //
-        // - TCP: the connection is established with the proxy, and the transceiver performs Ice's SOCKS4 or HTTP
-        //   CONNECT handshake for the destination before Ice uses the connection, as on the other platforms.
+        // - TCP: the transceiver performs the handshake before Ice uses the connection, as on the other platforms.
         //
         // - TLS: the TLS handshake starts as soon as the transport connection is established, which leaves no room
-        //   for an in-band handshake. The connection is established with the destination through the proxy
-        //   configured in the parameters, and Network.framework performs the proxy handshake itself (its SOCKS
-        //   client interoperates with the SOCKS4 proxy of the Ice test suite). Requires macOS 14 or iOS 17.
+        //   for the transceiver. The handshake is performed below TLS, see NetworkFrameworkProxy.
         enum class Protocol
         {
             TCP,
