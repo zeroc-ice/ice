@@ -41,6 +41,9 @@ public:
     virtual Ice::ObjectPrx sync(const Ice::Current&) const;
     virtual NodeInfoSeq nodes(const Ice::Current&) const;
     virtual QueryInfo query(const Ice::Current&) const;
+
+    // When merge() or invitation() starts an election while recovery waits for in-flight updates, recovery returns
+    // without creating a new self-coordinated group, so the node can be in any state on return.
     void recovery(Ice::Long = -1);
 
     void destroy();
