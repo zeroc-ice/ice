@@ -205,26 +205,23 @@ IceInternal::ServantManager::findServant(const Identity& ident, const string_vie
         p = servantMapMap.find(ident);
     }
 
-    FacetMap::iterator q;
     if (p != servantMapMap.end())
     {
-        q = p->second.find(facet);
+        auto q = p->second.find(facet);
+        if (q != p->second.end())
+        {
+            _servantMapMapHint = p;
+            return q->second;
+        }
     }
 
-    if (p == servantMapMap.end() || q == p->second.end())
+    auto d = _defaultServantMap.find(ident.category);
+    if (d == _defaultServantMap.end())
     {
-        auto d = _defaultServantMap.find(ident.category);
+        d = _defaultServantMap.find("");
         if (d == _defaultServantMap.end())
         {
-            d = _defaultServantMap.find("");
-            if (d == _defaultServantMap.end())
-            {
-                return nullptr;
-            }
-            else
-            {
-                return d->second;
-            }
+            return nullptr;
         }
         else
         {
@@ -233,8 +230,7 @@ IceInternal::ServantManager::findServant(const Identity& ident, const string_vie
     }
     else
     {
-        _servantMapMapHint = p;
-        return q->second;
+        return d->second;
     }
 }
 
