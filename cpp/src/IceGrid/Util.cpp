@@ -453,7 +453,7 @@ IceGrid::readDirectory(const string& pa)
         }
     }
 
-    free(namelist);
+    free(static_cast<void*>(namelist));
 
     //
     // Sort byte-wise so the result has the same ordering as the Windows branch above. Callers combine

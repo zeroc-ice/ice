@@ -480,7 +480,8 @@ Slice::IceRpc::TypesVisitor::visitEnum(const EnumPtr& p)
     // during decoding.
     // Note that the values are not necessarily in order, e.g. we can use a simple range check
     // for enum E { A = 3, B = 2, C = 1 } during decoding.
-    bool useSet = p->enumerators().size() < static_cast<size_t>(p->maxValue() - p->minValue() + 1);
+    int64_t valueRange = static_cast<int64_t>(p->maxValue()) - p->minValue() + 1;
+    bool useSet = static_cast<int64_t>(p->enumerators().size()) < valueRange;
 
     if (useSet)
     {

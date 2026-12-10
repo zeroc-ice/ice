@@ -529,7 +529,7 @@ namespace
             bool* array = new bool[static_cast<size_t>(sz)];
             for (int idx = 0; idx < sz; ++idx)
             {
-                array[idx] = static_cast<bool>(*(i + idx));
+                array[idx] = *(i + idx) != std::byte{0};
             }
             v.first = array;
             v.second = array + sz;

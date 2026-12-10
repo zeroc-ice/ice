@@ -39,8 +39,7 @@ void
 removeProperty(const shared_ptr<CommunicatorDescriptor>& communicator, const string& name)
 {
     PropertyDescriptorSeq& properties = communicator->propertySet.properties;
-    properties.erase(
-        remove_if(properties.begin(), properties.end(), [&name](const auto& p) { return p.name == name; }));
+    erase_if(properties, [&name](const auto& p) { return p.name == name; });
 }
 
 PropertyDescriptor

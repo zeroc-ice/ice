@@ -36,7 +36,7 @@ namespace
         Address _address;
     };
 
-    class HTTPNetworkProxy final : public NetworkProxy
+    class HTTPNetworkProxy final : public NetworkProxy // NOLINT(bugprone-tagged-union-member-count)
     {
     public:
         HTTPNetworkProxy(string, int);

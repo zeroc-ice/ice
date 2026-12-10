@@ -61,7 +61,7 @@ Slice::CsVisitor::emitObsoleteAttribute(const ContainedPtr& p)
     {
         if (auto reason = p->getDeprecationReason())
         {
-            const string escapedReason = toStringLiteral(*reason, "\a\b\f\n\r\t\v\0", "", UCN, 0);
+            const string escapedReason = toStringLiteral(*reason, "\a\b\f\n\r\t\v", "", UCN, 0);
             _out << nl << "[global::System.Obsolete(\"" << escapedReason << "\")]";
         }
         else

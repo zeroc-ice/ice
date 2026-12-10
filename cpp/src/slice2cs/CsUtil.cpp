@@ -87,7 +87,7 @@ Slice::Csharp::writeConstantValue(
         BuiltinPtr bp = dynamic_pointer_cast<Builtin>(type);
         if (bp && bp->kind() == Builtin::KindString)
         {
-            out << "\"" << toStringLiteral(value, "\a\b\f\n\r\t\v\0", "", UCN, 0) << "\"";
+            out << "\"" << toStringLiteral(value, "\a\b\f\n\r\t\v", "", UCN, 0) << "\"";
         }
         else if (bp && bp->kind() == Builtin::KindLong)
         {
