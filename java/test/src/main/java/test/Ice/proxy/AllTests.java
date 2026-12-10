@@ -11,6 +11,7 @@ import com.zeroc.Ice.FacetNotExistException;
 import com.zeroc.Ice.FeatureNotSupportedException;
 import com.zeroc.Ice.Identity;
 import com.zeroc.Ice.InitializationData;
+import com.zeroc.Ice.InputStream;
 import com.zeroc.Ice.LocatorPrx;
 import com.zeroc.Ice.MarshalException;
 import com.zeroc.Ice.NoEndpointException;
@@ -982,6 +983,42 @@ public class AllTests {
             }
             out.println("ok");
         }
+
+        out.print("testing WebSocket endpoints with a space or a control character... ");
+        out.flush();
+        for (String protocol : new String[]{"ws", "wss"}) {
+            // The placeholder character is valid in a resource and in a host.
+            String[] endpoints = {
+                protocol + " -h localhost -p 4061 -r \"/a_b\"",
+                protocol + " -h \"local_host\" -p 4061 -r /ab"
+            };
+
+            for (String endpoint : endpoints) {
+                ObjectPrx validProxy = communicator.stringToProxy("test:" + endpoint);
+
+                for (char invalidChar : new char[]{' ', '\t', '\r', '\n', '\u007f'}) {
+                    try {
+                        communicator.stringToProxy("test:" + endpoint.replace('_', invalidChar));
+                        test(false);
+                    } catch (ParseException ex) {}
+
+                    // Marshal the valid proxy, replace the placeholder in the stream, and unmarshal the result.
+                    OutputStream os = new OutputStream(communicator);
+                    os.writeProxy(validProxy);
+                    byte[] bytes = os.finished();
+                    for (int i = 0; i < bytes.length; i++) {
+                        if (bytes[i] == '_') {
+                            bytes[i] = (byte) invalidChar;
+                        }
+                    }
+                    try {
+                        new InputStream(communicator, bytes).readProxy();
+                        test(false);
+                    } catch (MarshalException ex) {}
+                }
+            }
+        }
+        out.println("ok");
 
         out.print("testing encoding versioning... ");
         out.flush();

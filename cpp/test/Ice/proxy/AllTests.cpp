@@ -7,6 +7,7 @@
 #include "Test.h"
 #include "TestHelper.h"
 
+#include <algorithm>
 #include <array>
 #include <cstdint>
 #include <limits>
@@ -1023,6 +1024,52 @@ allTests(TestHelper* helper)
         }
         cout << "ok" << endl;
     }
+
+    cout << "testing WebSocket endpoints with a space or a control character... " << flush;
+    for (const string wsProtocol : {"ws", "wss"})
+    {
+        // The placeholder character is valid in a resource and in a host.
+        const array<string, 2> endpoints = {
+            wsProtocol + " -h localhost -p 4061 -r \"/a_b\"",
+            wsProtocol + " -h \"local_host\" -p 4061 -r /ab"};
+
+        for (const string& endpoint : endpoints)
+        {
+            const ObjectPrx validProxy{communicator, "test:" + endpoint};
+
+            for (char invalidChar : {' ', '\t', '\r', '\n', '\x7f'})
+            {
+                string invalidEndpoint = endpoint;
+                replace(invalidEndpoint.begin(), invalidEndpoint.end(), '_', invalidChar);
+                try
+                {
+                    communicator->stringToProxy("test:" + invalidEndpoint);
+                    test(false);
+                }
+                catch (const Ice::ParseException&)
+                {
+                }
+
+                // Marshal the valid proxy, replace the placeholder in the stream, and unmarshal the result.
+                Ice::OutputStream os{communicator};
+                os.write(optional<ObjectPrx>{validProxy});
+                vector<byte> bytes;
+                os.finished(bytes);
+                replace(bytes.begin(), bytes.end(), byte{'_'}, static_cast<byte>(invalidChar));
+                Ice::InputStream is{communicator, bytes};
+                try
+                {
+                    optional<ObjectPrx> invalidProxy;
+                    is.read(invalidProxy);
+                    test(false);
+                }
+                catch (const Ice::MarshalException&)
+                {
+                }
+            }
+        }
+    }
+    cout << "ok" << endl;
 
     cout << "testing encoding versioning... " << flush;
     string ref20 = "test -e 2.0:" + endp;
