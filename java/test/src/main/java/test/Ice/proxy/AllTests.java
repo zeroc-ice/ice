@@ -986,7 +986,7 @@ public class AllTests {
 
         out.print("testing WebSocket endpoints with a space or a control character... ");
         out.flush();
-        for (String protocol : new String[] {"ws", "wss"}) {
+        for (String protocol : new String[]{"ws", "wss"}) {
             // The placeholder character is valid in a resource and in a host.
             String[] endpoints = {
                 protocol + " -h localhost -p 4061 -r \"/a_b\"",
