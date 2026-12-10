@@ -390,7 +390,7 @@ Slice::toCamelCase(const string& s)
 
 namespace
 {
-    // Writes a diagnostic to standard error, as '<file>:<line>: <severity>: <message>' followed by its trailer.
+    // Writes a diagnostic to standard error, as '<file>:<line>: <severity>: <message>'.
     void writeDiagnostic(const Diagnostic& diagnostic)
     {
         const SourceSpan& span = diagnostic.span;
@@ -413,12 +413,7 @@ namespace
                 consoleErr << "warning: ";
                 break;
         }
-        consoleErr << diagnostic.message;
-        if (!diagnostic.trailer.empty())
-        {
-            consoleErr << '\n' << diagnostic.trailer;
-        }
-        consoleErr << endl;
+        consoleErr << diagnostic.message << endl;
     }
 
     function<void(const Diagnostic&)> diagnosticHandler = writeDiagnostic;
@@ -426,13 +421,8 @@ namespace
     // Parses a message of mcpp's error output into a diagnostic, or returns nullopt when the message isn't one.
     optional<Diagnostic> parseMcppDiagnostic(string_view message)
     {
-        size_t newline = message.find('\n');
-        string_view text = message.substr(0, newline);
-        string trailer;
-        if (newline != string_view::npos)
-        {
-            trailer = message.substr(newline + 1);
-        }
+        // The first line has the location, severity, and text, and the lines after it continue the message.
+        string_view text = message.substr(0, message.find('\n'));
 
         // The file name can itself contain ':', as in 'C:\', so the location ends at the first ':<line>: '.
         const char* textEnd = text.data() + text.size();
@@ -485,8 +475,7 @@ namespace
         return Diagnostic{
             severity,
             SourceSpan{string{text.substr(0, colon)}, line, 0, line, 0},
-            string{rest},
-            std::move(trailer)};
+            string{rest} + string{message.substr(text.size())}};
     }
 }
 
@@ -506,13 +495,13 @@ Slice::setDiagnosticHandler(function<void(const Diagnostic&)> handler)
 void
 Slice::emitError(const SourceSpan& span, string_view message)
 {
-    diagnosticHandler({Diagnostic::Severity::Error, span, string{message}, {}});
+    diagnosticHandler({Diagnostic::Severity::Error, span, string{message}});
 }
 
 void
 Slice::emitWarning(const SourceSpan& span, string_view message)
 {
-    diagnosticHandler({Diagnostic::Severity::Warning, span, string{message}, {}});
+    diagnosticHandler({Diagnostic::Severity::Warning, span, string{message}});
 }
 
 void

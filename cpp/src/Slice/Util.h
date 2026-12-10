@@ -37,11 +37,9 @@ namespace Slice
         /// empty, at the start of that line.
         SourceSpan span;
 
+        /// The message of a preprocessor diagnostic continues with the lines the preprocessor writes after it, such as
+        /// the offending source line and the include chain.
         std::string message;
-
-        /// The lines the preprocessor writes after a diagnostic, such as the offending source line and the include
-        /// chain, or empty.
-        std::string trailer;
     };
 
     /// Sends each diagnostic of the preprocessor and parser to @p handler instead of writing it to standard error. The
