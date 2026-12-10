@@ -908,6 +908,50 @@ public class AllTests : global::Test.AllTests
         }
         output.WriteLine("ok");
 
+        output.Write("testing WebSocket endpoints with a space or a control character... ");
+        output.Flush();
+        foreach (string protocol in new string[] { "ws", "wss" })
+        {
+            // The placeholder character is valid in a resource and in a host.
+            string[] endpoints =
+            [
+                $"{protocol} -h localhost -p 4061 -r \"/a_b\"",
+                $"{protocol} -h \"local_host\" -p 4061 -r /ab"
+            ];
+
+            foreach (string endpoint in endpoints)
+            {
+                ObjectPrx validProxy = communicator.stringToProxy($"test:{endpoint}");
+
+                foreach (char invalidChar in new char[] { ' ', '\t', '\r', '\n', '\x7f' })
+                {
+                    try
+                    {
+                        communicator.stringToProxy($"test:{endpoint.Replace('_', invalidChar)}");
+                        test(false);
+                    }
+                    catch (ParseException)
+                    {
+                    }
+
+                    // Marshal the valid proxy, replace the placeholder in the stream, and unmarshal the result.
+                    var os = new OutputStream(communicator);
+                    os.writeProxy(validProxy);
+                    byte[] bytes = os.finished();
+                    bytes[Array.IndexOf(bytes, (byte)'_')] = (byte)invalidChar;
+                    try
+                    {
+                        new InputStream(communicator, bytes).readProxy();
+                        test(false);
+                    }
+                    catch (MarshalException)
+                    {
+                    }
+                }
+            }
+        }
+        output.WriteLine("ok");
+
         output.Write("testing encoding versioning... ");
         output.Flush();
         string ref20 = "test -e 2.0:" + helper.getTestEndpoint(0);
