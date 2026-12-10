@@ -488,12 +488,7 @@ Ice::ConnectionI::close(function<void()> response, function<void(std::exception_
     std::exception_ptr closeException = nullptr;
     {
         std::lock_guard lock(_mutex);
-        if (_state >= StateClosed)
-        {
-            closeException = _exception;
-            assert(closeException);
-        }
-        else
+        if (_state < StateClosed)
         {
             if (response || exception)
             {
@@ -514,10 +509,15 @@ Ice::ConnectionI::close(function<void()> response, function<void(std::exception_
                 }
             }
             // else nothing to do
+
+            return;
         }
+
+        closeException = _exception;
+        assert(closeException);
     }
 
-    if ((response || exception) && closeException) // already closed
+    if (response || exception) // already closed
     {
         bool success = false;
         try

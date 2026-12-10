@@ -1775,14 +1775,9 @@ IceInternal::Instance::destroyAsync(function<void()> completed) noexcept
 {
     assert(completed); // the caller (Communicator) makes sure completed is callable.
 
-    bool executeCallback = false;
     {
         lock_guard lock(_mutex);
-        if (_state == StateDestroyed)
-        {
-            executeCallback = true; // execute outside the lock
-        }
-        else
+        if (_state != StateDestroyed)
         {
             // Start a thread that calls destroy() and then executes the callback.
             // We join these threads in the destructor. It's important to capture this and not shared_from_this() here.
@@ -1792,13 +1787,12 @@ IceInternal::Instance::destroyAsync(function<void()> completed) noexcept
                     this->destroy();
                     completed();
                 });
+            return;
         }
     }
 
-    if (executeCallback)
-    {
-        completed();
-    }
+    // Already destroyed: execute the callback outside the lock.
+    completed();
 }
 
 void
