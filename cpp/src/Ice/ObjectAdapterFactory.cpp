@@ -76,14 +76,9 @@ IceInternal::ObjectAdapterFactory::waitForShutdownAsync(function<void()> complet
 {
     assert(completed); // the caller (Communicator) makes sure completed is callable.
 
-    bool executeCallback = false;
     {
         lock_guard lock(_mutex);
-        if (_shutdownCompleted)
-        {
-            executeCallback = true; // execute outside the lock
-        }
-        else
+        if (!_shutdownCompleted)
         {
             // Start the shutdown completed thread if there is no callback yet.
             if (_shutdownCompletedCallbacks.empty())
@@ -106,13 +101,12 @@ IceInternal::ObjectAdapterFactory::waitForShutdownAsync(function<void()> complet
             }
 
             _shutdownCompletedCallbacks.push_back(std::move(completed));
+            return;
         }
     }
 
-    if (executeCallback)
-    {
-        completed();
-    }
+    // Shutdown already completed: execute the callback outside the lock.
+    completed();
 }
 
 bool

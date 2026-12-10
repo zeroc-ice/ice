@@ -38,20 +38,16 @@ ResponderI::pendingResponseCount(const Ice::Current&)
 void
 ResponderI::queueResponse(std::function<void()> response)
 {
-    bool queued = false;
     {
         lock_guard<mutex> lock(_mutex);
         if (!_started)
         {
             _responses.push_back(std::move(response));
-            queued = true;
+            return;
         }
     }
 
-    if (!queued)
-    {
-        response();
-    }
+    response();
 }
 
 void

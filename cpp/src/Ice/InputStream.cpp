@@ -117,7 +117,7 @@ Ice::InputStream::InputStream(
 
 Ice::InputStream::InputStream(InputStream&& other) noexcept
     // only moves (and resets) the base class
-    : InputStream{other._instance, other._encoding, std::move(other), other._sliceLoader}
+    : InputStream{other._instance, other._encoding, static_cast<Buffer&&>(other), other._sliceLoader}
 {
     _closure = other._closure;
     _startSeq = other._startSeq;
@@ -137,7 +137,7 @@ Ice::InputStream::operator=(InputStream&& other) noexcept
 
     if (this != &other)
     {
-        Buffer::operator=(std::move(other)); // only moves (and resets) the base class
+        Buffer::operator=(static_cast<Buffer&&>(other)); // only moves (and resets) the base class
 
         _encoding = other._encoding;
         _closure = other._closure;
