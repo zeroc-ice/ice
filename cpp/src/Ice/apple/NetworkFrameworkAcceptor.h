@@ -14,6 +14,7 @@
 #include <dispatch/dispatch.h>
 
 #include <condition_variable>
+#include <cstdint>
 #include <deque>
 #include <mutex>
 #include <optional>
@@ -60,6 +61,11 @@ namespace IceInternal
         std::string _host;
         uint16_t _port;
         bool _secure{false};
+
+        /// The maximum number of accepted connections waiting for accept() (Ice.TCP.Backlog). The listener stops
+        /// delivering connections once that many are queued, for example while the object adapter is held, and
+        /// Network.framework eventually rejects the connections it does not deliver.
+        const std::uint32_t _backlog;
 
         /// Whether listen() started the listener; only a started listener reports the cancelled state to close().
         bool _listenerStarted{false};

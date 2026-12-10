@@ -12,6 +12,7 @@
 #    include "NetworkFrameworkTLS.h"
 #    include "NetworkFrameworkTransceiver.h"
 
+#    include <algorithm>
 #    include <utility>
 
 using namespace std;
@@ -102,6 +103,7 @@ IceInternal::NetworkFrameworkAcceptor::listen()
     // Start the listener and wait for it to become ready.
     //
     nw_listener_set_queue(_listener.get(), _dispatchQueue.get());
+    nw_listener_set_new_connection_limit(_listener.get(), _backlog);
     nw_listener_start(_listener.get());
     _listenerStarted = true;
 
@@ -183,6 +185,12 @@ IceInternal::NetworkFrameworkAcceptor::accept()
         }
         connection = std::move(_acceptState->connections.front());
         _acceptState->connections.pop_front();
+
+        // The listener decrements its limit each time it delivers a connection and stops delivering them at 0: give
+        // it back the room this accept freed. A connection delivered but not queued yet is not counted, so the queue
+        // can briefly hold one connection more than the backlog.
+        auto queued = static_cast<uint32_t>(_acceptState->connections.size());
+        nw_listener_set_new_connection_limit(_listener.get(), queued < _backlog ? _backlog - queued : 0);
     }
     return make_shared<NetworkFrameworkTransceiver>(_instance, std::move(connection), _secure);
 }
@@ -223,7 +231,8 @@ IceInternal::NetworkFrameworkAcceptor::NetworkFrameworkAcceptor(
       _nativeInfo(make_shared<NativeInfo>(INVALID_SOCKET)),
       _host(host),
       _port(static_cast<uint16_t>(port)),
-      _secure(serverAuthenticationOptions.has_value())
+      _secure(serverAuthenticationOptions.has_value()),
+      _backlog(static_cast<uint32_t>(max(instance->properties()->getIcePropertyAsInt("Ice.TCP.Backlog"), 1)))
 {
     //
     // Create TCP parameters — with or without TLS.
