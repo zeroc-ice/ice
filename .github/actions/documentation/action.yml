@@ -20,8 +20,8 @@ runs:
     # Use --formula to silence homebrew warning when installing doxygen from a formula.
     - name: Install doxygen and graphviz (a dependency of Doxygen for generating diagrams)
       run: |
-        brew install graphviz || true
-        brew install doxygen --formula || true
+        brew install graphviz
+        brew install doxygen --formula
       shell: bash
 
     - name: Install docfx for C# API reference
