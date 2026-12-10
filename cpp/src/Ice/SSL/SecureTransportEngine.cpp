@@ -849,7 +849,8 @@ SecureTransport::SSLEngine::validationCallback(SecTrustRef trust, const Connecti
     }
 
     // Do not allow to fetch missing intermediate certificates from the network.
-    if ((err = SecTrustSetNetworkFetchAllowed(trust, false)))
+    err = SecTrustSetNetworkFetchAllowed(trust, false);
+    if (err != noErr)
     {
         throw SecurityException(__FILE__, __LINE__, "SSL transport: handshake failure:\n" + sslErrorToString(err));
     }
@@ -888,7 +889,8 @@ SecureTransport::SSLEngine::validationCallback(SecTrustRef trust, const Connecti
         CFArrayAppendValue(policies.get(), revocationPolicy.get());
     }
 
-    if ((err = SecTrustSetPolicies(trust, policies.get())))
+    err = SecTrustSetPolicies(trust, policies.get());
+    if (err != noErr)
     {
         throw SecurityException(__FILE__, __LINE__, "SSL transport: handshake failure:\n" + sslErrorToString(err));
     }

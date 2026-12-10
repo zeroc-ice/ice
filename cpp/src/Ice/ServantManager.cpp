@@ -80,14 +80,19 @@ IceInternal::ServantManager::removeServant(const Identity& ident, const string_v
     assert(_instance); // Must not be called after destruction.
 
     auto p = _servantMapMapHint;
-    FacetMap::iterator q;
 
     if (p == _servantMapMap.end() || p->first != ident)
     {
         p = _servantMapMap.find(ident);
     }
 
-    if (p == _servantMapMap.end() || (q = p->second.find(facet)) == p->second.end())
+    FacetMap::iterator q;
+    if (p != _servantMapMap.end())
+    {
+        q = p->second.find(facet);
+    }
+
+    if (p == _servantMapMap.end() || q == p->second.end())
     {
         ToStringMode toStringMode = _instance->toStringMode();
         ostringstream os;
@@ -192,7 +197,6 @@ IceInternal::ServantManager::findServant(const Identity& ident, const string_vie
     // assert(_instance); // Must not be called after destruction.
 
     auto p = _servantMapMapHint;
-    FacetMap::iterator q;
 
     auto& servantMapMap = const_cast<ServantMapMap&>(_servantMapMap);
 
@@ -201,7 +205,13 @@ IceInternal::ServantManager::findServant(const Identity& ident, const string_vie
         p = servantMapMap.find(ident);
     }
 
-    if (p == servantMapMap.end() || (q = p->second.find(facet)) == p->second.end())
+    FacetMap::iterator q;
+    if (p != servantMapMap.end())
+    {
+        q = p->second.find(facet);
+    }
+
+    if (p == servantMapMap.end() || q == p->second.end())
     {
         auto d = _defaultServantMap.find(ident.category);
         if (d == _defaultServantMap.end())

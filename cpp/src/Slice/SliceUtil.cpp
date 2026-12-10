@@ -308,8 +308,8 @@ string
 Slice::removeExtension(const string& path)
 {
     string result = path;
-    string::size_type pos;
-    if ((pos = result.rfind('.')) != string::npos)
+    string::size_type pos = result.rfind('.');
+    if (pos != string::npos)
     {
         result.erase(pos);
     }

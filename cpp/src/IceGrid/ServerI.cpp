@@ -35,8 +35,8 @@ namespace IceGrid
     void chownRecursive(const string& path, uid_t uid, gid_t gid)
     {
         vector<vector<uint8_t>> namelist;
-        DIR* d;
-        if ((d = opendir(path.c_str())) == nullptr)
+        DIR* d = opendir(path.c_str());
+        if (d == nullptr)
         {
             throw runtime_error("cannot read directory '" + path + "':\n" + IceInternal::lastErrorToString());
         }
