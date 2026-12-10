@@ -860,10 +860,7 @@ Slice::TypesVisitor::visitDictionary(const DictionaryPtr& p)
     _out << nl << "public static func read(from istr: " << istr << ") throws -> sending " << name;
     _out << sb;
     _out << nl << "let sz = try istr.readAndCheckSeqSize(minSize: " << minWireSize << ")";
-    _out << nl << "var v = " << name << "()";
-    // The helper for class values saves the address of each value while it reads the entries: with the capacity
-    // reserved, inserting the keys does not reallocate the storage of the dictionary.
-    _out << nl << "v.reserveCapacity(sz)";
+    _out << nl << "var v = " << name << "(minimumCapacity: sz)";
     if (p->valueType()->isClassType())
     {
         _out << nl << "nonisolated(unsafe) let e = " << getUnqualified("Ice.DictEntryArray", swiftModule) << "<"
