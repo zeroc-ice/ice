@@ -329,6 +329,9 @@ Ice::ConnectionI::OutgoingMessage::canceled(bool adoptStream)
 {
     assert(outAsync); // Only requests can timeout.
     outAsync = 0;
+#if defined(ICE_USE_IOCP)
+    receivedReply = false;
+#endif
     if(adoptStream)
     {
         adopt(0); // Adopt the request stream
