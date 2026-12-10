@@ -8,6 +8,8 @@
 #include <TestHelper.h>
 #include <Test.h>
 
+#include <algorithm>
+
 #ifdef _MSC_VER
 #   pragma warning(disable:4125) // decimal digit terminates octal escape sequence
 #endif
@@ -1239,6 +1241,59 @@ allTests(Test::TestHelper* helper)
         }
         cout << "ok" << endl;
     }
+
+    cout << "testing WebSocket endpoints with a space or a control character... " << flush;
+    {
+        // wss endpoints can only be parsed when the IceSSL plug-in is loaded.
+        const string defaultProtocol = communicator->getProperties()->getProperty("Ice.Default.Protocol");
+        const string wsProtocol = (defaultProtocol == "ssl" || defaultProtocol == "wss") ? "wss" : "ws";
+
+        // The placeholder character is valid in a resource and in a host.
+        const string endpoints[] =
+        {
+            wsProtocol + " -h localhost -p 4061 -r \"/a_b\"",
+            wsProtocol + " -h \"local_host\" -p 4061 -r /ab"
+        };
+        const char invalidChars[] = { ' ', '\t', '\r', '\n', '\x7f' };
+
+        for(size_t i = 0; i < sizeof(endpoints) / sizeof(endpoints[0]); ++i)
+        {
+            const Ice::ObjectPrxPtr validProxy = communicator->stringToProxy("test:" + endpoints[i]);
+
+            for(size_t j = 0; j < sizeof(invalidChars); ++j)
+            {
+                string invalidEndpoint = endpoints[i];
+                replace(invalidEndpoint.begin(), invalidEndpoint.end(), '_', invalidChars[j]);
+                try
+                {
+                    communicator->stringToProxy("test:" + invalidEndpoint);
+                    test(false);
+                }
+                catch(const Ice::EndpointParseException&)
+                {
+                }
+
+                // Marshal the valid proxy, replace the placeholder in the stream, and unmarshal the result.
+                Ice::OutputStream os(communicator);
+                os.write(validProxy);
+                vector<Ice::Byte> bytes;
+                os.finished(bytes);
+                replace(bytes.begin(), bytes.end(), static_cast<Ice::Byte>('_'),
+                        static_cast<Ice::Byte>(invalidChars[j]));
+                Ice::InputStream is(communicator, bytes);
+                try
+                {
+                    Ice::ObjectPrxPtr invalidProxy;
+                    is.read(invalidProxy);
+                    test(false);
+                }
+                catch(const Ice::MarshalException&)
+                {
+                }
+            }
+        }
+    }
+    cout << "ok" << endl;
 
     cout << "testing encoding versioning... " << flush;
     string ref20 = "test -e 2.0:" + endp;
