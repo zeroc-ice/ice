@@ -24,10 +24,10 @@ namespace IceGrid
         struct Process
         {
 #ifdef _WIN32
-            Activator* activator;
-            DWORD pid;
-            HANDLE hnd;
-            HANDLE waithnd;
+            Activator* activator{nullptr};
+            DWORD pid{0};
+            HANDLE hnd{nullptr};
+            HANDLE waithnd{nullptr};
 #else
             pid_t pid;
             int pipeFd;

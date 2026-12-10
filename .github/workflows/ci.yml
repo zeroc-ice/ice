@@ -74,7 +74,6 @@ jobs:
             build_flags: "OPTIMIZE=no"
             test_flags: "--swift-config=debug --csharp-config=Debug"
             python_tests: true
-            enable_csharp_analysis: true
           - os: ubuntu-24.04
             config: "debug"
             gradle_cache: java
@@ -91,7 +90,6 @@ jobs:
             test_flags: "--platform=x64 --config=Debug"
             msbuild_project: "msbuild/ice.proj"
             python_tests: true
-            enable_csharp_analysis: true
 
           # iOS
           - os: xcode-27
@@ -197,6 +195,7 @@ jobs:
             test_flags: "--target-framework=net10.0"
             build_cpp_and_python: true
             skip_lto: true
+            enable_csharp_analysis: true
 
           - os: windows-2025
             config: ".NET10"
@@ -311,6 +310,12 @@ jobs:
         shell: bash
         if: (runner.os == 'macOS') && (matrix.config == 'ios')
 
+      # Booting a new simulator takes minutes, so it boots while the tests build.
+      - name: Start booting the iOS simulator
+        run: python3 scripts/Controller.py --boot-ios-simulator
+        shell: bash
+        if: matrix.config == 'ios'
+
       - name: Setup Cache
         uses: ./.github/actions/setup-cache
         with:
@@ -348,6 +353,9 @@ jobs:
         # `skip_lto`, since LTO slows every build, mostly at link time.
         env:
           DEB_BUILD_MAINT_OPTIONS: ${{ matrix.skip_lto && 'optimize=-lto' || '' }}
+          # The C# analyzers report the same findings on every platform and take most of the C# build time, so only
+          # the jobs that enable C# analysis run them.
+          RunAnalyzers: ${{ matrix.enable_csharp_analysis == true }}
         with:
           working_directory: ${{ matrix.working_directory || '.' }}
           build_cpp_and_python: ${{ matrix.build_cpp_and_python || false }}

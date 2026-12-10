@@ -1,4 +1,4 @@
-#line 1 "src/IceGrid/Scanner.cpp"
+#line 2 "src/IceGrid/Scanner.cpp"
 // Copyright (c) ZeroC, Inc.
 
 #include "../Ice/ScannerConfig.h"
@@ -6,7 +6,7 @@
 
 // NOLINTBEGIN
 
-#line 9 "src/IceGrid/Scanner.cpp"
+#line 10 "src/IceGrid/Scanner.cpp"
 
 #define  YY_INT_ALIGNED long int
 
@@ -481,24 +481,62 @@ using namespace std;
 using namespace Ice;
 using namespace IceGrid;
 
-namespace IceGrid
+namespace
 {
-    using StringTokenMap = map<string, int>;
-    StringTokenMap keywordMap;
+    const map<string_view, int> keywordMap = {
+        {"help", ICEGRID_HELP},
+        {"quit", ICEGRID_EXIT},
+        {"exit", ICEGRID_EXIT},
+        {"application", ICEGRID_APPLICATION},
+        {"server", ICEGRID_SERVER},
+        {"adapter", ICEGRID_ADAPTER},
+        {"add", ICEGRID_ADD},
+        {"remove", ICEGRID_REMOVE},
+        {"list", ICEGRID_LIST},
+        {"shutdown", ICEGRID_SHUTDOWN},
+        {"describe", ICEGRID_DESCRIBE},
+        {"properties", ICEGRID_PROPERTIES},
+        {"property", ICEGRID_PROPERTY},
+        {"status", ICEGRID_STATUS},
+        {"pid", ICEGRID_PID},
+        {"endpoints", ICEGRID_ENDPOINTS},
+        {"start", ICEGRID_START},
+        {"stop", ICEGRID_STOP},
+        {"signal", ICEGRID_SIGNAL},
+        {"stdout", ICEGRID_STDOUT},
+        {"stderr", ICEGRID_STDERR},
+        {"node", ICEGRID_NODE},
+        {"registry", ICEGRID_REGISTRY},
+        {"ping", ICEGRID_PING},
+        {"load", ICEGRID_LOAD},
+        {"processors", ICEGRID_SOCKETS},
+        {"sockets", ICEGRID_SOCKETS},
+        {"activation", ICEGRID_ACTIVATION},
+        {"object", ICEGRID_OBJECT},
+        {"find", ICEGRID_FIND},
+        {"show", ICEGRID_SHOW},
+        {"copying", ICEGRID_COPYING},
+        {"warranty", ICEGRID_WARRANTY},
+        {"diff", ICEGRID_DIFF},
+        {"update", ICEGRID_UPDATE},
+        {"instantiate", ICEGRID_INSTANTIATE},
+        {"template", ICEGRID_TEMPLATE},
+        {"service", ICEGRID_SERVICE},
+        {"enable", ICEGRID_ENABLE},
+        {"disable", ICEGRID_DISABLE},
+    };
 
-    void initScanner();
     void yynoreturn fatalError(const char* msg);
     string parseDoubleQuotedString();
     string parseSingleQuotedString();
 }
 
 // Override some of the functions flex auto-generates with our own implementations.
-#define YY_USER_INIT initScanner();
 #define YY_INPUT(buf, result, maxSize) parser->getInput(buf, result, maxSize)
 #define YY_FATAL_ERROR(msg) fatalError(msg);
 
-#line 500 "src/IceGrid/Scanner.cpp"
-#line 42 "src/IceGrid/Scanner.l"
+#line 539 "src/IceGrid/Scanner.cpp"
+#line 80 "src/IceGrid/Scanner.l"
   /* Instructs flex to not suppress any warnings when generating the scanner. */
   /* By default flex will 'default match' any text it encounters that doesn't match any specified rules. This
    * option disables default-matching (it throws 'scanner jammed' instead) to make grammar holes more obvious. */
@@ -510,7 +548,7 @@ namespace IceGrid
   /* Directs flex to store matched text as 'char *' instead of char arrays, for improved performance. */
   /* We always want the scanner to run in interactive mode. */
   /* Disables the generation of functions we don't use to reduce clutter, and possibly improve performance. */
-#line 513 "src/IceGrid/Scanner.cpp"
+#line 552 "src/IceGrid/Scanner.cpp"
 
 #define INITIAL 0
 
@@ -711,10 +749,10 @@ YY_DECL
 		}
 
 	{
-#line 73 "src/IceGrid/Scanner.l"
+#line 111 "src/IceGrid/Scanner.l"
 
 
-#line 717 "src/IceGrid/Scanner.cpp"
+#line 756 "src/IceGrid/Scanner.cpp"
 
 	while ( /*CONSTCOND*/1 )		/* loops until end-of-file is reached */
 		{
@@ -773,7 +811,7 @@ do_action:	/* This label is used only to access EOF actions. */
 
 case 1:
 YY_RULE_SETUP
-#line 75 "src/IceGrid/Scanner.l"
+#line 113 "src/IceGrid/Scanner.l"
 {
     // C++-style comment
     int c;
@@ -786,7 +824,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 2:
 YY_RULE_SETUP
-#line 85 "src/IceGrid/Scanner.l"
+#line 123 "src/IceGrid/Scanner.l"
 {
     // C-style comment
     while (true)
@@ -815,7 +853,7 @@ YY_RULE_SETUP
 case 3:
 /* rule 3 can match eol */
 YY_RULE_SETUP
-#line 110 "src/IceGrid/Scanner.l"
+#line 148 "src/IceGrid/Scanner.l"
 {
     size_t len = strlen(yytext);
     for (size_t i = 0; i < len; ++i)
@@ -830,14 +868,14 @@ YY_RULE_SETUP
 case 4:
 /* rule 4 can match eol */
 YY_RULE_SETUP
-#line 121 "src/IceGrid/Scanner.l"
+#line 159 "src/IceGrid/Scanner.l"
 {
     return ';';
 }
 	YY_BREAK
 case 5:
 YY_RULE_SETUP
-#line 125 "src/IceGrid/Scanner.l"
+#line 163 "src/IceGrid/Scanner.l"
 {
     // "..."-type strings
     string s = parseDoubleQuotedString();
@@ -848,7 +886,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 6:
 YY_RULE_SETUP
-#line 133 "src/IceGrid/Scanner.l"
+#line 171 "src/IceGrid/Scanner.l"
 {
     // '...'-type strings
     string s;
@@ -876,7 +914,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 7:
 YY_RULE_SETUP
-#line 158 "src/IceGrid/Scanner.l"
+#line 196 "src/IceGrid/Scanner.l"
 {
     // Simple strings
     string s;
@@ -915,10 +953,10 @@ YY_RULE_SETUP
 	YY_BREAK
 case 8:
 YY_RULE_SETUP
-#line 194 "src/IceGrid/Scanner.l"
+#line 232 "src/IceGrid/Scanner.l"
 YY_FATAL_ERROR( "flex scanner jammed" );
 	YY_BREAK
-#line 921 "src/IceGrid/Scanner.cpp"
+#line 960 "src/IceGrid/Scanner.cpp"
 case YY_STATE_EOF(INITIAL):
 	yyterminate();
 
@@ -1763,59 +1801,13 @@ void yyfree (void * ptr )
 
 #define YYTABLES_NAME "yytables"
 
-#line 194 "src/IceGrid/Scanner.l"
+#line 232 "src/IceGrid/Scanner.l"
 
 
 // NOLINTEND
 
-namespace IceGrid
+namespace
 {
-    // This function is always called once, right before scanning begins.
-    // It fills the keyword map with all keyword-token pairs.
-    void initScanner()
-    {
-        keywordMap["help"] = ICEGRID_HELP;
-        keywordMap["quit"] = ICEGRID_EXIT;
-        keywordMap["exit"] = ICEGRID_EXIT;
-        keywordMap["application"] = ICEGRID_APPLICATION;
-        keywordMap["server"] = ICEGRID_SERVER;
-        keywordMap["adapter"] = ICEGRID_ADAPTER;
-        keywordMap["add"] = ICEGRID_ADD;
-        keywordMap["remove"] = ICEGRID_REMOVE;
-        keywordMap["list"] = ICEGRID_LIST;
-        keywordMap["shutdown"] = ICEGRID_SHUTDOWN;
-        keywordMap["describe"] = ICEGRID_DESCRIBE;
-        keywordMap["properties"] = ICEGRID_PROPERTIES;
-        keywordMap["property"] = ICEGRID_PROPERTY;
-        keywordMap["status"] = ICEGRID_STATUS;
-        keywordMap["pid"] = ICEGRID_PID;
-        keywordMap["endpoints"] = ICEGRID_ENDPOINTS;
-        keywordMap["start"] = ICEGRID_START;
-        keywordMap["stop"] = ICEGRID_STOP;
-        keywordMap["signal"] = ICEGRID_SIGNAL;
-        keywordMap["stdout"] = ICEGRID_STDOUT;
-        keywordMap["stderr"] = ICEGRID_STDERR;
-        keywordMap["node"] = ICEGRID_NODE;
-        keywordMap["registry"] = ICEGRID_REGISTRY;
-        keywordMap["ping"] = ICEGRID_PING;
-        keywordMap["load"] = ICEGRID_LOAD;
-        keywordMap["processors"] = ICEGRID_SOCKETS;
-        keywordMap["sockets"] = ICEGRID_SOCKETS;
-        keywordMap["activation"] = ICEGRID_ACTIVATION;
-        keywordMap["object"] = ICEGRID_OBJECT;
-        keywordMap["find"] = ICEGRID_FIND;
-        keywordMap["show"] = ICEGRID_SHOW;
-        keywordMap["copying"] = ICEGRID_COPYING;
-        keywordMap["warranty"] = ICEGRID_WARRANTY;
-        keywordMap["diff"] = ICEGRID_DIFF;
-        keywordMap["update"] = ICEGRID_UPDATE;
-        keywordMap["instantiate"] = ICEGRID_INSTANTIATE;
-        keywordMap["template"] = ICEGRID_TEMPLATE;
-        keywordMap["service"] = ICEGRID_SERVICE;
-        keywordMap["enable"] = ICEGRID_ENABLE;
-        keywordMap["disable"] = ICEGRID_DISABLE;
-    }
-
     // This function is called whenever the scanner encounters an unrecoverable error.
     void yynoreturn fatalError(const char* msg)
     {

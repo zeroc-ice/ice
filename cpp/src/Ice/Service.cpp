@@ -100,7 +100,7 @@ namespace
         SERVICE_STATUS_HANDLE _handle;
         SERVICE_STATUS _status;
         std::thread _thread;
-        bool _stopped;
+        bool _stopped{false};
         std::mutex _mutex;
         std::condition_variable _conditionVariable;
     };
@@ -124,8 +124,8 @@ namespace
     class SMEventLoggerIWrapper final : public Ice::Logger
     {
     public:
-        SMEventLoggerIWrapper(const SMEventLoggerPtr& logger, string prefix)
-            : _logger(logger),
+        SMEventLoggerIWrapper(SMEventLoggerPtr logger, string prefix)
+            : _logger(std::move(logger)),
               _prefix(std::move(prefix))
         {
             assert(_logger);
@@ -154,15 +154,15 @@ namespace
     class SMEventLoggerI : public SMEventLogger
     {
     public:
-        SMEventLoggerI(const string& source, const StringConverterPtr& stringConverter)
-            : _stringConverter(stringConverter)
+        SMEventLoggerI(const string& source, StringConverterPtr stringConverter)
+            : _stringConverter(std::move(stringConverter))
         {
             //
             // Don't need to use a wide string converter as the wide string is passed
             // to Windows API.
             //
-            _source = RegisterEventSourceW(0, stringToWstring(mangleSource(source), _stringConverter).c_str());
-            if (_source == 0)
+            _source = RegisterEventSourceW(nullptr, stringToWstring(mangleSource(source), _stringConverter).c_str());
+            if (_source == nullptr)
             {
                 throw SyscallException{__FILE__, __LINE__, "RegisterEventSourceW failed", GetLastError()};
             }
@@ -174,7 +174,7 @@ namespace
             DeregisterEventSource(_source);
         }
 
-        virtual void print(const string& prefix, const string& message)
+        void print(const string& prefix, const string& message) override
         {
             string s;
             if (!prefix.empty())
@@ -199,10 +199,10 @@ namespace
             // We ignore any failures from ReportEvent since there isn't
             // anything we can do about it.
             //
-            ReportEventW(_source, EVENTLOG_INFORMATION_TYPE, 0, EVENT_LOGGER_MSG, 0, 1, 0, messages, 0);
+            ReportEventW(_source, EVENTLOG_INFORMATION_TYPE, 0, EVENT_LOGGER_MSG, nullptr, 1, 0, messages, nullptr);
         }
 
-        virtual void trace(const string& prefix, const string& category, const string& message)
+        void trace(const string& prefix, const string& category, const string& message) override
         {
             string s;
             if (!category.empty())
@@ -235,10 +235,10 @@ namespace
             // We ignore any failures from ReportEvent since there isn't
             // anything we can do about it.
             //
-            ReportEventW(_source, EVENTLOG_INFORMATION_TYPE, 0, EVENT_LOGGER_MSG, 0, 1, 0, messages, 0);
+            ReportEventW(_source, EVENTLOG_INFORMATION_TYPE, 0, EVENT_LOGGER_MSG, nullptr, 1, 0, messages, nullptr);
         }
 
-        virtual void warning(const string& prefix, const string& message)
+        void warning(const string& prefix, const string& message) override
         {
             string s;
             if (!prefix.empty())
@@ -263,10 +263,10 @@ namespace
             // We ignore any failures from ReportEvent since there isn't
             // anything we can do about it.
             //
-            ReportEventW(_source, EVENTLOG_WARNING_TYPE, 0, EVENT_LOGGER_MSG, 0, 1, 0, messages, 0);
+            ReportEventW(_source, EVENTLOG_WARNING_TYPE, 0, EVENT_LOGGER_MSG, nullptr, 1, 0, messages, nullptr);
         }
 
-        virtual void error(const string& prefix, const string& message)
+        void error(const string& prefix, const string& message) override
         {
             string s;
             if (!prefix.empty())
@@ -291,7 +291,7 @@ namespace
             // We ignore any failures from ReportEvent since there isn't
             // anything we can do about it.
             //
-            ReportEventW(_source, EVENTLOG_ERROR_TYPE, 0, EVENT_LOGGER_MSG, 0, 1, 0, messages, 0);
+            ReportEventW(_source, EVENTLOG_ERROR_TYPE, 0, EVENT_LOGGER_MSG, nullptr, 1, 0, messages, nullptr);
         }
 
     private:
@@ -897,7 +897,7 @@ Ice::Service::runService(int argc, const char* const argv[], InitializationData 
     //
     for (int idx = 1; idx < argc; ++idx)
     {
-        _serviceArgs.push_back(argv[idx]);
+        _serviceArgs.emplace_back(argv[idx]);
     }
 
     _initData = std::move(initData);
@@ -909,7 +909,7 @@ Ice::Service::runService(int argc, const char* const argv[], InitializationData 
     const wstring serviceName = stringToWstring(_name, getProcessStringConverter());
     SERVICE_TABLE_ENTRYW ste[] = {
         {const_cast<wchar_t*>(serviceName.c_str()), Ice_Service_ServiceMain},
-        {0, 0},
+        {nullptr, nullptr},
     };
 
     //
@@ -929,7 +929,7 @@ Ice::Service::terminateService(DWORD exitCode)
 {
     serviceStatusManager->stopUpdate();
     delete serviceStatusManager;
-    serviceStatusManager = 0;
+    serviceStatusManager = nullptr;
 
     SERVICE_STATUS status;
 
@@ -1067,7 +1067,7 @@ Ice::Service::serviceMain(int argc, const wchar_t* const argv[])
     // Register the control handler function.
     //
     _statusHandle = RegisterServiceCtrlHandlerW(argv[0], Ice_Service_CtrlHandler);
-    if (_statusHandle == 0)
+    if (_statusHandle == nullptr)
     {
         syserror("unable to register service control handler");
         return;
@@ -1100,7 +1100,7 @@ Ice::Service::serviceMain(int argc, const wchar_t* const argv[])
     args[0] = const_cast<char*>(serviceName.c_str());
 
     int i = 1;
-    for (vector<string>::iterator p = _serviceArgs.begin(); p != _serviceArgs.end(); ++p)
+    for (auto p = _serviceArgs.begin(); p != _serviceArgs.end(); ++p)
     {
         args[i++] = const_cast<char*>(p->c_str());
     }
@@ -1114,7 +1114,7 @@ Ice::Service::serviceMain(int argc, const wchar_t* const argv[])
     {
         executableArgs.push_back(Ice::wstringToString(argv[j], converter));
     }
-    for (vector<string>::iterator p = executableArgs.begin(); p != executableArgs.end(); ++p)
+    for (auto p = executableArgs.begin(); p != executableArgs.end(); ++p)
     {
         args[i++] = const_cast<char*>(p->c_str());
     }
@@ -1238,7 +1238,7 @@ Ice::Service::control(int ctrl)
     }
 }
 
-ServiceStatusManager::ServiceStatusManager(SERVICE_STATUS_HANDLE handle) : _handle(handle), _stopped(false)
+ServiceStatusManager::ServiceStatusManager(SERVICE_STATUS_HANDLE handle) : _handle(handle)
 {
     _status.dwServiceType = SERVICE_WIN32_OWN_PROCESS;
     _status.dwControlsAccepted = 0;

@@ -541,6 +541,7 @@ namespace IceBT
                     {
                         path = adapter.first;
                         adapter.second.callbacks.push_back(std::move(cb));
+                        break;
                     }
                 }
             }

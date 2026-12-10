@@ -182,7 +182,7 @@ namespace
     {
         assert(policyStatus);
         ostringstream os;
-        switch (policyStatus)
+        switch (static_cast<HRESULT>(policyStatus))
         {
             case TRUST_E_CERT_SIGNATURE:
             {
@@ -295,7 +295,7 @@ namespace
 
     void addMatchingCertificates(HCERTSTORE source, HCERTSTORE target, DWORD findType, const void* findParam)
     {
-        PCCERT_CONTEXT next = 0;
+        PCCERT_CONTEXT next = nullptr;
         do
         {
             if ((next = CertFindCertificateInStore(
@@ -304,9 +304,9 @@ namespace
                      0,
                      findType,
                      findParam,
-                     next)) != 0)
+                     next)) != nullptr)
             {
-                if (!CertAddCertificateContextToStore(target, next, CERT_STORE_ADD_ALWAYS, 0))
+                if (!CertAddCertificateContextToStore(target, next, CERT_STORE_ADD_ALWAYS, nullptr))
                 {
                     throw InitializationException(
                         __FILE__,
@@ -352,7 +352,7 @@ namespace
         //
         //   A value must be enclosed in single or double quotes if it contains whitespace.
         //
-        HCERTSTORE tmpStore = 0;
+        HCERTSTORE tmpStore = nullptr;
         try
         {
             if (value != "*")
@@ -428,7 +428,7 @@ namespace
                         }
                     }
 
-                    tmpStore = CertOpenStore(CERT_STORE_PROV_MEMORY, 0, 0, 0, 0);
+                    tmpStore = CertOpenStore(CERT_STORE_PROV_MEMORY, 0, 0, 0, nullptr);
                     if (!tmpStore)
                     {
                         throw InitializationException(
@@ -454,7 +454,14 @@ namespace
                         for (size_t i = 0; i < sizeof(flags) / sizeof(DWORD); ++i)
                         {
                             DWORD length = 0;
-                            if (!CertStrToNameW(X509_ASN_ENCODING, argW.c_str(), flags[i], 0, 0, &length, 0))
+                            if (!CertStrToNameW(
+                                    X509_ASN_ENCODING,
+                                    argW.c_str(),
+                                    flags[i],
+                                    nullptr,
+                                    nullptr,
+                                    &length,
+                                    nullptr))
                             {
                                 throw InitializationException(
                                     __FILE__,
@@ -468,10 +475,10 @@ namespace
                                     X509_ASN_ENCODING,
                                     argW.c_str(),
                                     flags[i],
-                                    0,
+                                    nullptr,
                                     buffer.data(),
                                     &length,
-                                    0))
+                                    nullptr))
                             {
                                 throw InitializationException(
                                     __FILE__,
@@ -526,12 +533,16 @@ namespace
                                      X509_ASN_ENCODING | PKCS_7_ASN_ENCODING,
                                      0,
                                      CERT_FIND_ANY,
-                                     0,
-                                     next)) != 0)
+                                     nullptr,
+                                     next)) != nullptr)
                             {
                                 if (CertCompareIntegerBlob(&serial, &next->pCertInfo->SerialNumber))
                                 {
-                                    if (!CertAddCertificateContextToStore(tmpStore, next, CERT_STORE_ADD_ALWAYS, 0))
+                                    if (!CertAddCertificateContextToStore(
+                                            tmpStore,
+                                            next,
+                                            CERT_STORE_ADD_ALWAYS,
+                                            nullptr))
                                     {
                                         throw InitializationException(
                                             __FILE__,
@@ -574,7 +585,7 @@ namespace
                          X509_ASN_ENCODING | PKCS_7_ASN_ENCODING,
                          0,
                          CERT_FIND_ANY,
-                         0,
+                         nullptr,
                          next)) != nullptr)
                 {
                     // CertFindCertificateInStore frees the context passed as pPrevCertContext on the next iteration
@@ -629,15 +640,15 @@ namespace
 
             vector<BYTE> outBuffer;
             outBuffer.resize(size);
-            DWORD outLength = static_cast<DWORD>(outBuffer.size());
+            auto outLength = static_cast<DWORD>(outBuffer.size());
             if (!CryptStringToBinary(
                     &buffer[startpos],
                     static_cast<DWORD>(size),
                     CRYPT_STRING_ANY,
                     outBuffer.data(),
                     &outLength,
-                    0,
-                    0))
+                    nullptr,
+                    nullptr))
             {
                 assert(GetLastError() != ERROR_MORE_DATA); // Base64 data should always be bigger than binary
                 throw InitializationException(
@@ -652,7 +663,7 @@ namespace
                     outBuffer.data(),
                     outLength,
                     CERT_STORE_ADD_NEW,
-                    first ? cert : 0))
+                    first ? cert : nullptr))
             {
                 if (GetLastError() != static_cast<DWORD>(CRYPT_E_EXISTS))
                 {
@@ -769,7 +780,7 @@ namespace
             return;
         }
 
-        const CRYPT_KEY_PROV_INFO* keyProvInfo = reinterpret_cast<const CRYPT_KEY_PROV_INFO*>(buf.data());
+        const auto* keyProvInfo = reinterpret_cast<const CRYPT_KEY_PROV_INFO*>(buf.data());
         HCRYPTPROV prov = 0;
         CryptAcquireContextW(
             &prov,
@@ -780,12 +791,7 @@ namespace
     }
 }
 
-Schannel::SSLEngine::SSLEngine(const IceInternal::InstancePtr& instance)
-    : Ice::SSL::SSLEngine(instance),
-      _rootStore(nullptr),
-      _chainEngine(nullptr)
-{
-}
+Schannel::SSLEngine::SSLEngine(const IceInternal::InstancePtr& instance) : Ice::SSL::SSLEngine(instance) {}
 
 Schannel::SSLEngine::~SSLEngine()
 {
@@ -861,7 +867,7 @@ Schannel::SSLEngine::initialize()
     string caFile = properties->getIceProperty("IceSSL.CAs");
     if (!caFile.empty() || properties->getIcePropertyAsInt("IceSSL.UsePlatformCAs") <= 0)
     {
-        _rootStore = CertOpenStore(CERT_STORE_PROV_MEMORY, 0, 0, 0, 0);
+        _rootStore = CertOpenStore(CERT_STORE_PROV_MEMORY, 0, 0, 0, nullptr);
         if (!_rootStore)
         {
             throw InitializationException(
@@ -985,7 +991,7 @@ Schannel::SSLEngine::initialize()
             // Check if we can find a certificate if we couldn't find a chain.
             if (!cert)
             {
-                cert = CertFindCertificateInStore(store, X509_ASN_ENCODING, 0, CERT_FIND_ANY, 0, cert);
+                cert = CertFindCertificateInStore(store, X509_ASN_ENCODING, 0, CERT_FIND_ANY, nullptr, cert);
             }
             if (!cert)
             {
@@ -1009,7 +1015,6 @@ Schannel::SSLEngine::initialize()
             }
 
             // Try to load certificate & key as PEM files.
-            err = 0;
             resolved = resolveFilePath(keyFile, defaultDir);
             if (!resolved)
             {
@@ -1029,7 +1034,7 @@ Schannel::SSLEngine::initialize()
 
             vector<BYTE> outBuffer;
             outBuffer.resize(buffer.size());
-            DWORD outLength = static_cast<DWORD>(buffer.size());
+            auto outLength = static_cast<DWORD>(buffer.size());
 
             // Convert the PEM encoded buffer to DER binary format.
             if (!CryptStringToBinary(
@@ -1038,8 +1043,8 @@ Schannel::SSLEngine::initialize()
                     CRYPT_STRING_BASE64HEADER,
                     outBuffer.data(),
                     &outLength,
-                    0,
-                    0))
+                    nullptr,
+                    nullptr))
             {
                 ostringstream os;
                 os << "SSL transport: error decoding key '" << keyFile << "':\n" << lastErrorToString();
@@ -1063,7 +1068,7 @@ Schannel::SSLEngine::initialize()
                         outBuffer.data(),
                         outLength,
                         CRYPT_DECODE_ALLOC_FLAG,
-                        0,
+                        nullptr,
                         &keyInfo,
                         &decodedLength))
                 {
@@ -1082,7 +1087,7 @@ Schannel::SSLEngine::initialize()
                             keyInfo->PrivateKey.pbData,
                             keyInfo->PrivateKey.cbData,
                             CRYPT_DECODE_ALLOC_FLAG,
-                            0,
+                            nullptr,
                             &key,
                             &outLength))
                     {
@@ -1102,7 +1107,7 @@ Schannel::SSLEngine::initialize()
                             outBuffer.data(),
                             outLength,
                             CRYPT_DECODE_ALLOC_FLAG,
-                            0,
+                            nullptr,
                             &key,
                             &outLength))
                     {
@@ -1151,7 +1156,7 @@ Schannel::SSLEngine::initialize()
                 cryptProv = 0;
 
                 // Create a new memory store to place the certificate.
-                store = CertOpenStore(CERT_STORE_PROV_MEMORY, 0, 0, 0, 0);
+                store = CertOpenStore(CERT_STORE_PROV_MEMORY, 0, 0, 0, nullptr);
                 if (!store)
                 {
                     throw InitializationException(

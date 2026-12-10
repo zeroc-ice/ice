@@ -203,7 +203,7 @@ namespace Slice::Python
 
         /// Returns the string representation of the buffered output.
         /// @return the string containing the buffered output.
-        std::string str() const { return _outBuffer.str(); }
+        [[nodiscard]] std::string str() const { return _outBuffer.str(); }
     };
 
     /// Writes the standard header comment to a generated Python source file.

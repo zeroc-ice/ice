@@ -420,6 +420,7 @@ namespace Ice
         }
 
         // Helper function for the next writeAll.
+        // NOLINTNEXTLINE(performance-unnecessary-value-param)
         template<size_t I = 0, typename... Te> std::enable_if_t<I == sizeof...(Te), void> writeAll(std::tuple<Te...>)
         {
             // Do nothing. Either tuple is empty or we are at the end.

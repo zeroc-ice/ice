@@ -41,7 +41,7 @@ namespace
         unsigned long size = 256;
         localized.resize(size);
         PDH_STATUS err;
-        while ((err = PdhLookupPerfNameByIndex(0, idx, localized.data(), &size)) == PDH_MORE_DATA)
+        while ((err = PdhLookupPerfNameByIndex(nullptr, idx, localized.data(), &size)) == PDH_MORE_DATA)
         {
             size += 256;
             localized.resize(size);
@@ -56,10 +56,10 @@ namespace
 
             throw Ice::SyscallException{__FILE__, __LINE__, "PdhLookupPerfNameByIndex failed", static_cast<DWORD>(err)};
         }
-        return string(localized.data());
+        return {localized.data()};
     }
 
-    typedef BOOL(WINAPI* LPFN_GLPI)(PSYSTEM_LOGICAL_PROCESSOR_INFORMATION, PDWORD);
+    using LPFN_GLPI = BOOL(WINAPI*)(PSYSTEM_LOGICAL_PROCESSOR_INFORMATION, PDWORD);
 
     int getSocketCount(const Ice::LoggerPtr& logger)
     {
@@ -214,7 +214,7 @@ PlatformInfo::PlatformInfo(
         wchar_t path[MAX_PATH];
         if (GetModuleFileNameW(handle, path, MAX_PATH))
         {
-            DWORD size = GetFileVersionInfoSizeW(path, 0);
+            DWORD size = GetFileVersionInfoSizeW(path, nullptr);
             if (size)
             {
                 vector<unsigned char> buffer;
@@ -466,7 +466,7 @@ PlatformInfo::runUpdateLoadInfo()
     // Open the query.
     //
     HQUERY query;
-    PDH_STATUS err = PdhOpenQuery(0, 0, &query);
+    PDH_STATUS err = PdhOpenQuery(nullptr, 0, &query);
     if (err != ERROR_SUCCESS)
     {
         Ice::Warning out(_traceLevels->logger);

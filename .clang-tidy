@@ -1,6 +1,7 @@
 Checks:
 '-*,
   bugprone-switch-missing-default-case,
+  bugprone-use-after-move,
   clang-analyzer-*,
   -clang-analyzer-optin.core.EnumCastOutOfRange,
   cert-*,
@@ -25,7 +26,7 @@ Checks:
 '
 WarningsAsErrors:  '*'
 HeaderFilterRegex: '.*'
-ExcludeHeaderFilterRegex: 'include/lmdb.h|include/python*/*|Grammar.h|dbus/*'
+ExcludeHeaderFilterRegex: 'msbuild[/\\]packages|include/lmdb.h|include/python*/*|Grammar.h|dbus/*'
 UseColor: true
 FormatStyle: 'file'
 CheckOptions:

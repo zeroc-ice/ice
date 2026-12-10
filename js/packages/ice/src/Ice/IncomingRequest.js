@@ -32,6 +32,9 @@ export class IncomingRequest {
         const start = inputStream.pos;
         const identity = new Identity();
         identity._read(inputStream);
+        if (identity.name.length === 0) {
+            throw new MarshalException("Received request with an empty identity name.");
+        }
 
         let facet = "";
         const facetPath = StringSeqHelper.read(inputStream);

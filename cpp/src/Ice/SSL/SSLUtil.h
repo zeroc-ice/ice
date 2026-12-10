@@ -64,7 +64,7 @@ namespace Ice::SSL
         ScopedCertificate(ScopedCertificate&&) = delete;
         ScopedCertificate& operator=(ScopedCertificate&&) = delete;
         ~ScopedCertificate();
-        PCCERT_CONTEXT get() const { return _certificate; }
+        [[nodiscard]] PCCERT_CONTEXT get() const { return _certificate; }
 
     private:
         PCCERT_CONTEXT _certificate;

@@ -481,22 +481,32 @@ using namespace std;
 using namespace Ice;
 using namespace IceStorm;
 
-namespace IceStorm
+namespace
 {
-    using StringTokenMap = map<string, int>;
-    StringTokenMap keywordMap;
+    const map<string_view, int> keywordMap = {
+        {"help", ICESTORM_HELP},
+        {"quit", ICESTORM_EXIT},
+        {"exit", ICESTORM_EXIT},
+        {"current", ICESTORM_CURRENT},
+        {"create", ICESTORM_CREATE},
+        {"destroy", ICESTORM_DESTROY},
+        {"link", ICESTORM_LINK},
+        {"unlink", ICESTORM_UNLINK},
+        {"links", ICESTORM_LINKS},
+        {"topics", ICESTORM_TOPICS},
+        {"replica", ICESTORM_REPLICA},
+        {"subscribers", ICESTORM_SUBSCRIBERS},
+    };
 
-    void initScanner();
     void yynoreturn fatalError(const char* msg);
 }
 
 // Override some of the functions flex auto-generates with our own implementations.
-#define YY_USER_INIT initScanner();
 #define YY_INPUT(buf, result, maxSize) parser->getInput(buf, result, maxSize)
 #define YY_FATAL_ERROR(msg) fatalError(msg);
 
-#line 499 "src/IceStorm/Scanner.cpp"
-#line 40 "src/IceStorm/Scanner.l"
+#line 509 "src/IceStorm/Scanner.cpp"
+#line 50 "src/IceStorm/Scanner.l"
   /* Instructs flex to not suppress any warnings when generating the scanner. */
   /* By default flex will 'default match' any text it encounters that doesn't match any specified rules. This
    * option disables default-matching (it throws 'scanner jammed' instead) to make grammar holes more obvious. */
@@ -508,7 +518,7 @@ namespace IceStorm
   /* Directs flex to store matched text as 'char *' instead of char arrays, for improved performance. */
   /* We always want the scanner to run in interactive mode. */
   /* Disables the generation of functions we don't use to reduce clutter, and possibly improve performance. */
-#line 512 "src/IceStorm/Scanner.cpp"
+#line 522 "src/IceStorm/Scanner.cpp"
 
 #define INITIAL 0
 
@@ -709,10 +719,10 @@ YY_DECL
 		}
 
 	{
-#line 71 "src/IceStorm/Scanner.l"
+#line 81 "src/IceStorm/Scanner.l"
 
 
-#line 716 "src/IceStorm/Scanner.cpp"
+#line 726 "src/IceStorm/Scanner.cpp"
 
 	while ( /*CONSTCOND*/1 )		/* loops until end-of-file is reached */
 		{
@@ -771,7 +781,7 @@ do_action:	/* This label is used only to access EOF actions. */
 
 case 1:
 YY_RULE_SETUP
-#line 73 "src/IceStorm/Scanner.l"
+#line 83 "src/IceStorm/Scanner.l"
 {
     // C++-style comment
     int c;
@@ -784,7 +794,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 2:
 YY_RULE_SETUP
-#line 83 "src/IceStorm/Scanner.l"
+#line 93 "src/IceStorm/Scanner.l"
 {
     // C-style comment
     while (true)
@@ -813,7 +823,7 @@ YY_RULE_SETUP
 case 3:
 /* rule 3 can match eol */
 YY_RULE_SETUP
-#line 108 "src/IceStorm/Scanner.l"
+#line 118 "src/IceStorm/Scanner.l"
 {
     size_t len = strlen(yytext);
     for (size_t i = 0; i < len; ++i)
@@ -828,14 +838,14 @@ YY_RULE_SETUP
 case 4:
 /* rule 4 can match eol */
 YY_RULE_SETUP
-#line 119 "src/IceStorm/Scanner.l"
+#line 129 "src/IceStorm/Scanner.l"
 {
     return ';';
 }
 	YY_BREAK
 case 5:
 YY_RULE_SETUP
-#line 123 "src/IceStorm/Scanner.l"
+#line 133 "src/IceStorm/Scanner.l"
 {
     // "..."-type strings
     string s;
@@ -882,7 +892,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 6:
 YY_RULE_SETUP
-#line 167 "src/IceStorm/Scanner.l"
+#line 177 "src/IceStorm/Scanner.l"
 {
     // '...'-type strings
     string s;
@@ -910,7 +920,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 7:
 YY_RULE_SETUP
-#line 192 "src/IceStorm/Scanner.l"
+#line 202 "src/IceStorm/Scanner.l"
 {
     // Simple strings
     string s;
@@ -940,10 +950,10 @@ YY_RULE_SETUP
 	YY_BREAK
 case 8:
 YY_RULE_SETUP
-#line 219 "src/IceStorm/Scanner.l"
+#line 229 "src/IceStorm/Scanner.l"
 YY_FATAL_ERROR( "flex scanner jammed" );
 	YY_BREAK
-#line 947 "src/IceStorm/Scanner.cpp"
+#line 957 "src/IceStorm/Scanner.cpp"
 case YY_STATE_EOF(INITIAL):
 	yyterminate();
 
@@ -1788,31 +1798,13 @@ void yyfree (void * ptr )
 
 #define YYTABLES_NAME "yytables"
 
-#line 219 "src/IceStorm/Scanner.l"
+#line 229 "src/IceStorm/Scanner.l"
 
 
 // NOLINTEND
 
-namespace IceStorm
+namespace
 {
-    // This function is always called once, right before scanning begins.
-    // It fills the keyword map with all keyword-token pairs.
-    void initScanner()
-    {
-        keywordMap["help"] = ICESTORM_HELP;
-        keywordMap["quit"] = ICESTORM_EXIT;
-        keywordMap["exit"] = ICESTORM_EXIT;
-        keywordMap["current"] = ICESTORM_CURRENT;
-        keywordMap["create"] = ICESTORM_CREATE;
-        keywordMap["destroy"] = ICESTORM_DESTROY;
-        keywordMap["link"] = ICESTORM_LINK;
-        keywordMap["unlink"] = ICESTORM_UNLINK;
-        keywordMap["links"] = ICESTORM_LINKS;
-        keywordMap["topics"] = ICESTORM_TOPICS;
-        keywordMap["replica"] = ICESTORM_REPLICA;
-        keywordMap["subscribers"] = ICESTORM_SUBSCRIBERS;
-    }
-
     // This function is called whenever the scanner encounters an unrecoverable error.
     void yynoreturn fatalError(const char* msg)
     {

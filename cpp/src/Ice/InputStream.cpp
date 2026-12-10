@@ -117,7 +117,7 @@ Ice::InputStream::InputStream(
 
 Ice::InputStream::InputStream(InputStream&& other) noexcept
     // only moves (and resets) the base class
-    : InputStream{other._instance, other._encoding, std::move(other), other._sliceLoader}
+    : InputStream{other._instance, other._encoding, static_cast<Buffer&&>(other), other._sliceLoader}
 {
     _closure = other._closure;
     _startSeq = other._startSeq;
@@ -137,7 +137,7 @@ Ice::InputStream::operator=(InputStream&& other) noexcept
 
     if (this != &other)
     {
-        Buffer::operator=(std::move(other)); // only moves (and resets) the base class
+        Buffer::operator=(static_cast<Buffer&&>(other)); // only moves (and resets) the base class
 
         _encoding = other._encoding;
         _closure = other._closure;
@@ -2095,6 +2095,12 @@ Ice::InputStream::EncapsDecoder11::readInstance(int32_t index, const PatchFunc& 
 
     if (index > 1)
     {
+        // An instance gets its index when it is first marshaled, before any reference to it.
+        if (index > _valueIdIndex)
+        {
+            throw MarshalException(__FILE__, __LINE__, "invalid class instance index");
+        }
+
         if (patchFunc)
         {
             addPatchEntry(index, patchFunc, patchAddr);
@@ -2170,15 +2176,6 @@ Ice::InputStream::EncapsDecoder11::readInstance(int32_t index, const PatchFunc& 
     unmarshal(index, v);
 
     --_classGraphDepth;
-
-    if (!_current && !_patchMap.empty())
-    {
-        //
-        // If any entries remain in the patch map, the sender has sent an index for an object, but
-        // failed to supply the object.
-        //
-        throw MarshalException(__FILE__, __LINE__, "index for class received, but no instance");
-    }
 
     if (patchFunc)
     {

@@ -12,6 +12,13 @@ on:
     paths:
       - .github/workflows/copilot-setup-steps.yml
 
+# A new pull request run cancels the one in progress. Push and manual runs on a branch queue and run one at a time,
+# which leaves runners for pull requests.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  queue: ${{ github.event_name == 'pull_request' && 'single' || 'max' }}
+
 permissions:
   contents: read
 

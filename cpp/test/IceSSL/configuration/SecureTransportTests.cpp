@@ -747,7 +747,7 @@ allAuthenticationOptionsTests(Test::TestHelper* helper, const string&)
 void
 allAuthenticationOptionsTests(Test::TestHelper* helper, const string& defaultDir)
 {
-    const string certificatesPath = defaultDir;
+    const string& certificatesPath = defaultDir;
 #    endif
 
     cout << "testing with SecureTransport native APIs..." << endl;

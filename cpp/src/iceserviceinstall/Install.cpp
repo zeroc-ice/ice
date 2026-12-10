@@ -45,7 +45,7 @@ wmain(int argc, wchar_t* argv[])
 
     if (pauseEnabled && (pause || debug || status != 0))
     {
-        system("pause");
+        system("pause"); // NOLINT(cert-env33-c)
     }
 
     return status;

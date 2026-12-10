@@ -488,12 +488,7 @@ Ice::ConnectionI::close(function<void()> response, function<void(std::exception_
     std::exception_ptr closeException = nullptr;
     {
         std::lock_guard lock(_mutex);
-        if (_state >= StateClosed)
-        {
-            closeException = _exception;
-            assert(closeException);
-        }
-        else
+        if (_state < StateClosed)
         {
             if (response || exception)
             {
@@ -514,10 +509,15 @@ Ice::ConnectionI::close(function<void()> response, function<void(std::exception_
                 }
             }
             // else nothing to do
+
+            return;
         }
+
+        closeException = _exception;
+        assert(closeException);
     }
 
-    if ((response || exception) && closeException) // already closed
+    if (response || exception) // already closed
     {
         bool success = false;
         try
@@ -3340,11 +3340,11 @@ Ice::ConnectionI::parseMessage(int32_t& upcallCount, function<bool(InputStream&)
                     // sent yet, we queue the reply instead of processing it right away. It
                     // will be processed once the write callback is invoked for the message.
                     //
-                    OutgoingMessage* message = _sendStreams.empty() ? 0 : &_sendStreams.front();
+                    OutgoingMessage* message = _sendStreams.empty() ? nullptr : &_sendStreams.front();
                     if (message && message->outAsync.get() == outAsync.get())
                     {
                         message->receivedReply = true;
-                        outAsync = 0;
+                        outAsync = nullptr;
                     }
 #endif
                     if (outAsync && outAsync->response())

@@ -24,6 +24,10 @@ IncomingRequest::IncomingRequest(
     // Read everything else from the input stream.
     auto start = inputStream.i;
     inputStream.read(_current.id);
+    if (_current.id.name.empty())
+    {
+        throw MarshalException{__FILE__, __LINE__, "received request with an empty identity name"};
+    }
 
     vector<string> facetPath;
     inputStream.read(facetPath);

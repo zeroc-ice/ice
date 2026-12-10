@@ -290,7 +290,7 @@ StreamSocket::getAsyncInfo(SocketOperation op)
             return &_write;
         default:
             assert(false);
-            return 0;
+            return nullptr;
     }
 }
 

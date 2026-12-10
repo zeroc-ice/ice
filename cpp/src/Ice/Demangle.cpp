@@ -2,7 +2,7 @@
 
 #include "Ice/Demangle.h"
 
-#if defined(__GNUC__) || defined(__clang__)
+#ifndef _MSC_VER
 #    include <cstdlib>
 #    include <cxxabi.h>
 #endif
@@ -12,7 +12,7 @@ using namespace std;
 string
 IceInternal::demangle(const char* name)
 {
-#if defined(__GNUC__) || defined(__clang__)
+#ifndef _MSC_VER
     int status;
     char* demangled = abi::__cxa_demangle(name, nullptr, nullptr, &status);
     if (status == 0) // success

@@ -220,8 +220,8 @@ Ice::LoggerI::write(const string& message, bool indent)
             // to Windows console. When _convert is set to false we always output
             // UTF-8 encoded messages.
             //
-            fprintf_s(stderr, "%s\n", nativeToUTF8(s, _converter).c_str());
-            fflush(stderr);
+            (void)fprintf_s(stderr, "%s\n", nativeToUTF8(s, _converter).c_str());
+            (void)fflush(stderr);
         }
         else
         {

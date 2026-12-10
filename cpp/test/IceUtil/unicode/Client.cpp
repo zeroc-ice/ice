@@ -46,7 +46,7 @@ main(int argc, char* argv[])
 #ifdef _WIN32
 
         dir = wstringToString(argv[1]);
-        dir += "\\";
+        dir += '\\';
 #else
         dir = argv[1];
         dir += '/';

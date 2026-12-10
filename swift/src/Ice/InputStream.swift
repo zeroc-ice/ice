@@ -1544,6 +1544,11 @@ private class EncapsDecoder11: EncapsDecoder {
         }
 
         if index > 1 {
+            // An instance gets its index when it is first marshaled, before any reference to it.
+            if index > valueIdIndex {
+                throw MarshalException("invalid class instance index")
+            }
+
             if let cb = cb {
                 try addPatchEntry(index: index, cb: cb)
             }
@@ -1604,14 +1609,6 @@ private class EncapsDecoder11: EncapsDecoder {
         try unmarshal(index: index, v: v!)
 
         classGraphDepth -= 1
-
-        if current == nil, !patchMap.isEmpty {
-            //
-            // If any entries remain in the patch map, the sender has sent an index for an instance, but failed
-            // to supply the instance.
-            //
-            throw MarshalException("index for class received, but no instance")
-        }
 
         try cb?(v)
 

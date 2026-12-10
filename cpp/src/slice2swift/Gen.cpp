@@ -859,8 +859,8 @@ Slice::TypesVisitor::visitDictionary(const DictionaryPtr& p)
     _out << nl << "/// - Returns: The dictionary read from the stream.";
     _out << nl << "public static func read(from istr: " << istr << ") throws -> sending " << name;
     _out << sb;
-    _out << nl << "let sz = try Swift.Int(istr.readSize())";
-    _out << nl << "var v = " << name << "()";
+    _out << nl << "let sz = try istr.readAndCheckSeqSize(minSize: " << minWireSize << ")";
+    _out << nl << "var v = " << name << "(minimumCapacity: sz)";
     if (p->valueType()->isClassType())
     {
         _out << nl << "nonisolated(unsafe) let e = " << getUnqualified("Ice.DictEntryArray", swiftModule) << "<"

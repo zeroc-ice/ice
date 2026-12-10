@@ -14,7 +14,7 @@ public:
     static const int glacier2router = 2;
     static const int serviceCount = 3;
 
-    IceServiceInstaller(int, const std::string&, const Ice::CommunicatorPtr&);
+    IceServiceInstaller(int, const std::string&, Ice::CommunicatorPtr);
 
     void install(const Ice::PropertiesPtr&);
 
@@ -34,17 +34,17 @@ private:
         SE_OBJECT_TYPE type = SE_FILE_OBJECT,
         bool inherit = false,
         DWORD desiredAccess = GENERIC_READ) const;
-    bool mkdir(const std::string&) const;
+    [[nodiscard]] bool mkdir(const std::string&) const;
 
     void addLog(const std::string&) const;
     void removeLog(const std::string&) const;
-    std::string createLog(const std::string&) const;
+    [[nodiscard]] std::string createLog(const std::string&) const;
     void addSource(const std::string&, const std::string&, const std::string&) const;
-    std::string removeSource(const std::string&) const;
-    std::string mangleSource(const std::string&) const;
-    std::string createSource(const std::string&, const std::string&) const;
+    [[nodiscard]] std::string removeSource(const std::string&) const;
+    [[nodiscard]] std::string mangleSource(const std::string&) const;
+    [[nodiscard]] std::string createSource(const std::string&, const std::string&) const;
 
-    std::string getIceDLLPath(const std::string&) const;
+    [[nodiscard]] std::string getIceDLLPath(const std::string&) const;
 
     int _serviceType;
     std::string _configFile;
@@ -57,12 +57,12 @@ private:
     std::string _nodeName;
     std::string _glacier2InstanceName;
 
-    SID* _sid;
+    SID* _sid{nullptr};
     std::vector<std::uint8_t> _sidBuffer;
 
     std::string _sidName;
 
-    bool _debug;
+    bool _debug{false};
 };
 
 #endif
