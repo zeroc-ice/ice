@@ -61,6 +61,8 @@ namespace IceStormElection
 
         // Runs the recovery logic with _mutex already held by the caller, so the condition-variable wait can release
         // it. Callers that don't already hold _mutex use the public recovery(), which acquires it and delegates here.
+        // When merge() or invitation() starts an election during that wait, recovery returns without creating a new
+        // self-coordinated group, so the node can be in any state on return.
         void recovery(std::unique_lock<std::mutex>& lock, std::int64_t generation = -1);
 
         const IceInternal::TimerPtr _timer;

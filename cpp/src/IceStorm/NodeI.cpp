@@ -208,8 +208,8 @@ NodeI::check()
                     Ice::Trace out(_traceLevels->logger, _traceLevels->electionCat);
                     out << "node " << _id << ": stopping replica";
                 }
-                // Clear _checkTask -- recovery() will reset the
-                // timer.
+                // Clear _checkTask -- recovery(), or the election that
+                // replaces it, will reset the timer.
                 assert(_checkTask);
                 _checkTask = nullptr;
                 recovery(lock);
@@ -359,6 +359,12 @@ NodeI::merge(const set<int>& coordinatorSet)
     {
         unique_lock<mutex> lock(_mutex);
 
+        // recovery() and destroy() clear _mergeTask to abandon the merge, even after the timer has started running
+        // it.
+        if (!_mergeTask)
+        {
+            return;
+        }
         _mergeTask = nullptr;
 
         // If the node is currently in an election, or reorganizing
@@ -790,8 +796,13 @@ NodeI::invitation(int j, string gn, const Ice::Current&)
     }
     catch (const Ice::Exception&)
     {
-        recovery();
-        return;
+        unique_lock<mutex> lock(_mutex);
+        // Apply the recovery only if the coordinator and group of this invitation are still the node's: the node may
+        // have moved to another group while the mutex was released.
+        if (_coord == j && _group == gn)
+        {
+            recovery(lock);
+        }
     }
 }
 
@@ -1006,6 +1017,12 @@ NodeI::recovery(unique_lock<mutex>& lock, int64_t generation)
         return;
     }
 
+    // An election that merge() or invitation() started while the mutex was released replaces this recovery.
+    if (_state != NodeState::NodeStateInactive)
+    {
+        return;
+    }
+
     ostringstream os;
     os << _id << ":" << Ice::generateUUID();
     _group = os.str();
@@ -1133,6 +1150,7 @@ NodeI::updateMaster(const char*, int)
     if (_state == NodeState::NodeStateNormal && !majority)
     {
         recovery(lock);
+        return false;
     }
 
     // If we're not replicating then we're done.
