@@ -447,6 +447,7 @@ internal sealed class Network
             }
             catch (System.Net.Sockets.SocketException)
             {
+                // Keep the default behavior on Windows versions that reject the option.
             }
         }
     }
