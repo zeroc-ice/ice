@@ -1011,6 +1011,26 @@ public class AllTests : global::Test.AllTests
         }
 
         output.WriteLine("ok");
+
+        output.Write("testing class instance index validation... ");
+        output.Flush();
+        {
+            // The 1.1 encoding gives index 2 to the first instance, so no instance has this index yet.
+            outS = new Ice.OutputStream(Ice.Util.Encoding_1_1);
+            outS.writeSize(2);
+            byte[] data = outS.finished();
+            inS = new Ice.InputStream(communicator, Ice.Util.Encoding_1_1, data);
+            try
+            {
+                inS.readValue(new TestReadValueCallback().invoke);
+                test(false);
+            }
+            catch (Ice.MarshalException)
+            {
+            }
+        }
+
+        output.WriteLine("ok");
         return 0;
     }
 }
