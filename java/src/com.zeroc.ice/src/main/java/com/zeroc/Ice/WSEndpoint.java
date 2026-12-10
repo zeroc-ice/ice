@@ -24,12 +24,22 @@ final class WSEndpoint extends EndpointI {
         if (_resource == null) {
             _resource = "/";
         }
+
+        String problem = checkResourceAndHost();
+        if (problem != null) {
+            throw new ParseException(problem);
+        }
     }
 
     public WSEndpoint(ProtocolInstance instance, EndpointI del, InputStream s) {
         _instance = instance;
         _delegate = del;
         _resource = s.readString();
+
+        String problem = checkResourceAndHost();
+        if (problem != null) {
+            throw new MarshalException(problem);
+        }
     }
 
     @Override
@@ -275,6 +285,36 @@ final class WSEndpoint extends EndpointI {
             return true;
         }
         return false;
+    }
+
+    /**
+     * Checks whether a string can be written into the HTTP upgrade request of a WebSocket connection: the request
+     * target and the Host header field of an HTTP request contain no space or control character.
+     *
+     * @param value the resource or the host of a WebSocket endpoint
+     * @return {@code true} if {@code value} contains a space or an ASCII control character, {@code false} otherwise
+     */
+    private static boolean hasSpaceOrControlCharacter(String value) {
+        return value.chars().anyMatch(c -> c <= 0x20 || c == 0x7f);
+    }
+
+    /**
+     * Checks the resource of this endpoint and the host of its underlying endpoint.
+     *
+     * @return the description of the first problem found, or {@code null} when the resource and the host are valid
+     */
+    private String checkResourceAndHost() {
+        if (hasSpaceOrControlCharacter(_resource)) {
+            return "the resource of the WebSocket endpoint contains a space or a control character";
+        }
+        for (EndpointInfo p = _delegate.getInfo(); p != null; p = p.underlying) {
+            if (p instanceof IPEndpointInfo) {
+                return hasSpaceOrControlCharacter(((IPEndpointInfo) p).host)
+                    ? "the host of the WebSocket endpoint contains a space or a control character"
+                    : null;
+            }
+        }
+        return null;
     }
 
     private final ProtocolInstance _instance;
