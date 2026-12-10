@@ -1466,7 +1466,7 @@ Schannel::SSLEngine::validationCallback(
         chainP.cbSize = sizeof(chainP);
         // CERT_CHAIN_POLICY_SSL relies on the usage requested for the chain to tell server and client certificates
         // apart.
-        LPSTR requestedUsage = const_cast<LPSTR>(incoming ? szOID_PKIX_KP_CLIENT_AUTH : szOID_PKIX_KP_SERVER_AUTH);
+        auto requestedUsage = const_cast<LPSTR>(incoming ? szOID_PKIX_KP_CLIENT_AUTH : szOID_PKIX_KP_SERVER_AUTH);
         chainP.RequestedUsage.dwType = USAGE_MATCH_TYPE_OR;
         chainP.RequestedUsage.Usage.cUsageIdentifier = 1;
         chainP.RequestedUsage.Usage.rgpszUsageIdentifier = &requestedUsage;
