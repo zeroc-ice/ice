@@ -1,0 +1,72 @@
+name: API Reference
+description: Generate API reference documentation for Ice
+inputs:
+  aws-access-key-id:
+    description: "AWS access key ID"
+    required: true
+  aws-secret-access-key:
+    description: "AWS secret access key"
+    required: true
+  aws-s3-code-bucket:
+    description: "AWS S3 bucket for storing the API reference"
+    required: true
+
+runs:
+  using: "composite"
+  steps:
+    # Use --formula to silence homebrew warning when installing doxygen from a formula.
+    - name: Install doxygen and graphviz (a dependency of Doxygen for generating diagrams)
+      run: |
+        brew install graphviz
+        brew install doxygen --formula
+      shell: bash
+
+    - name: Generate Doxygen API reference for Slice
+      working-directory: ./doxygen
+      run: doxygen config
+      shell: bash
+
+    - name: Generate Doxygen API reference for C++11
+      working-directory: ./cpp/doxygen
+      run: doxygen config-cpp11
+      shell: bash
+
+    - name: Generate Doxygen API reference for C++98
+      working-directory: ./cpp/doxygen
+      run: doxygen config-cpp98
+      shell: bash
+
+    - name: Generate API reference for Java
+      working-directory: ./java
+      run: ./gradlew :alljavadoc
+      shell: bash
+
+    # This will perform a full sync of the documentation to S3 every time the workflow is run since
+    # the timestamps will always be different. Using --size-only is not sufficient since the
+    # documentation may be updated without changing the size of the files. S3 does not offer a hash based sync.
+    - name: Sync Documentation to S3
+      run: |
+        # A newer push to 3.7 publishes its own docs, so don't overwrite them with this older commit's.
+        tip=$(git ls-remote origin refs/heads/3.7 | cut -f1)
+        if [ "${tip}" != "${GITHUB_SHA}" ]; then
+          echo "3.7 moved past ${GITHUB_SHA}; skipping the upload"
+          exit 0
+        fi
+
+        aws s3 sync ./doxygen/slice s3://${AWS_S3_CODE_BUCKET}/ice/3.7/api/slice --delete
+        aws s3 cp ./doxygen/slice.tag s3://${AWS_S3_CODE_BUCKET}/ice/3.7/api/slice.tag
+
+        aws s3 sync ./cpp/doxygen/cpp11 s3://${AWS_S3_CODE_BUCKET}/ice/3.7/api/cpp11 --delete
+        aws s3 cp ./cpp/doxygen/icecpp11.tag s3://${AWS_S3_CODE_BUCKET}/ice/3.7/api/icecpp11.tag
+
+        aws s3 sync ./cpp/doxygen/cpp98 s3://${AWS_S3_CODE_BUCKET}/ice/3.7/api/cpp98 --delete
+        aws s3 cp ./cpp/doxygen/icecpp98.tag s3://${AWS_S3_CODE_BUCKET}/ice/3.7/api/icecpp98.tag
+
+        aws s3 sync ./java/build/docs/javadoc s3://${AWS_S3_CODE_BUCKET}/ice/3.7/api/java --delete
+      env:
+        AWS_ACCESS_KEY_ID: ${{ inputs.aws-access-key-id }}
+        AWS_SECRET_ACCESS_KEY: ${{ inputs.aws-secret-access-key }}
+        AWS_S3_CODE_BUCKET: ${{ inputs.aws-s3-code-bucket }}
+        AWS_DEFAULT_REGION: us-east-1
+      shell: bash
+      if: github.ref == 'refs/heads/3.7' && github.event_name != 'pull_request' && github.repository == 'zeroc-ice/ice'
