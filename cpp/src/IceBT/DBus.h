@@ -158,14 +158,7 @@ namespace IceBT::DBus
         [[nodiscard]] std::string toString() const final
         {
             std::ostringstream out;
-            if constexpr (std::is_same_v<E, unsigned char>)
-            {
-                out << static_cast<unsigned int>(v);
-            }
-            else
-            {
-                out << v;
-            }
+            write(out);
             return out.str();
         }
 
@@ -173,7 +166,21 @@ namespace IceBT::DBus
         Type::Kind kind;
 
     protected:
-        void print(std::ostream& ostr) final { ostr << toString(); }
+        void print(std::ostream& ostr) final { write(ostr); }
+
+    private:
+        // Write bytes as numbers: operator<< writes an unsigned char as a character.
+        void write(std::ostream& ostr) const
+        {
+            if constexpr (std::is_same_v<E, unsigned char>)
+            {
+                ostr << static_cast<unsigned int>(v);
+            }
+            else
+            {
+                ostr << v;
+            }
+        }
     };
 
     using BooleanValue = PrimitiveValue<bool, Type::KindBoolean>;
