@@ -21,13 +21,10 @@ namespace Slice
     /// Converts a string to camel case. For example, "MyClass" becomes "myClass".
     std::string toCamelCase(const std::string& s);
 
-    /// Sends @p diagnostic to @p handler, or writes it to standard error when @p handler is null.
-    void emitDiagnostic(const std::function<void(const Diagnostic&)>& handler, const Diagnostic& diagnostic);
-
     /// Emits a message of mcpp's error output, such as a diagnostic or mcpp's error count. A diagnostic starts with a
     /// '<file>:<line>: <severity>: <text>' line, where severity is 'error', 'fatal error', or 'warning', and continues
-    /// with lines such as the offending source line. Diagnostics are sent as emitDiagnostic sends them, and the other
-    /// messages go to standard error.
+    /// with lines such as the offending source line. @p handler receives the diagnostics, and the other messages go to
+    /// standard error.
     void emitMcppMessage(const std::function<void(const Diagnostic&)>& handler, std::string_view message);
 
     /// Splits mcpp's error output into messages, each diagnostic with the lines that follow it, and drops mcpp's

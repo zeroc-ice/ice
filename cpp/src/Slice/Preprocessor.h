@@ -3,6 +3,8 @@
 #ifndef PREPROCESSOR_H
 #define PREPROCESSOR_H
 
+#include "Parser.h"
+
 #include <cstdio>
 #include <functional>
 #include <string>
@@ -10,17 +12,14 @@
 
 namespace Slice
 {
-    struct Diagnostic;
-
     class Preprocessor final
     {
     public:
-        /// @param diagnosticHandler Receives each error and warning of the preprocessor. nullptr, the default, writes
-        /// them to standard error.
+        /// @param diagnosticHandler Receives each error and warning of the preprocessor.
         Preprocessor(
             const std::string& fileName,
             const std::vector<std::string>& args,
-            std::function<void(const Diagnostic&)> diagnosticHandler = nullptr);
+            std::function<void(const Diagnostic&)> diagnosticHandler = writeDiagnostic);
         Preprocessor(const Preprocessor&) = delete;
         Preprocessor& operator=(const Preprocessor&) = delete;
         ~Preprocessor();

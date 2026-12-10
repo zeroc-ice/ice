@@ -390,32 +390,6 @@ Slice::toCamelCase(const string& s)
 
 namespace
 {
-    // Writes a diagnostic to standard error, as '<file>:<line>: <severity>: <message>'.
-    void writeDiagnostic(const Diagnostic& diagnostic)
-    {
-        const SourceSpan& span = diagnostic.span;
-        if (!span.filename.empty())
-        {
-            consoleErr << span.filename;
-            if (span.firstLine != 0)
-            {
-                consoleErr << ':' << span.firstLine;
-            }
-            consoleErr << ": ";
-        }
-
-        switch (diagnostic.severity)
-        {
-            case Diagnostic::Severity::Error:
-                consoleErr << "error: ";
-                break;
-            case Diagnostic::Severity::Warning:
-                consoleErr << "warning: ";
-                break;
-        }
-        consoleErr << diagnostic.message << endl;
-    }
-
     // Parses a message of mcpp's error output into a diagnostic, or returns nullopt when the message isn't one.
     optional<Diagnostic> parseMcppDiagnostic(string_view message)
     {
@@ -478,16 +452,29 @@ namespace
 }
 
 void
-Slice::emitDiagnostic(const function<void(const Diagnostic&)>& handler, const Diagnostic& diagnostic)
+Slice::writeDiagnostic(const Diagnostic& diagnostic)
 {
-    if (handler)
+    const SourceSpan& span = diagnostic.span;
+    if (!span.filename.empty())
     {
-        handler(diagnostic);
+        consoleErr << span.filename;
+        if (span.firstLine != 0)
+        {
+            consoleErr << ':' << span.firstLine;
+        }
+        consoleErr << ": ";
     }
-    else
+
+    switch (diagnostic.severity)
     {
-        writeDiagnostic(diagnostic);
+        case Diagnostic::Severity::Error:
+            consoleErr << "error: ";
+            break;
+        case Diagnostic::Severity::Warning:
+            consoleErr << "warning: ";
+            break;
     }
+    consoleErr << diagnostic.message << endl;
 }
 
 void
@@ -495,7 +482,7 @@ Slice::emitMcppMessage(const function<void(const Diagnostic&)>& handler, string_
 {
     if (auto diagnostic = parseMcppDiagnostic(message))
     {
-        emitDiagnostic(handler, *diagnostic);
+        handler(*diagnostic);
     }
     else
     {

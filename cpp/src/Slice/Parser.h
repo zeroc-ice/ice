@@ -208,6 +208,9 @@ namespace Slice
         std::string message;
     };
 
+    /// Writes @p diagnostic to standard error, as '<file>:<line>: <severity>: <message>'.
+    void writeDiagnostic(const Diagnostic& diagnostic);
+
     // ----------------------------------------------------------------------
     // Metadata
     // ----------------------------------------------------------------------
@@ -1191,8 +1194,8 @@ namespace Slice
         /// is equivalent to using the element's Slice name as its mapped name.
         std::function<std::string(const Contained&)> defaultMappedName{nullptr};
 
-        /// Receives each error and warning of the parser. nullptr, the default, writes them to standard error.
-        std::function<void(const Diagnostic&)> diagnosticHandler{nullptr};
+        /// Receives each error and warning of the parser.
+        std::function<void(const Diagnostic&)> diagnosticHandler{writeDiagnostic};
     };
 
     class Unit final : public Container

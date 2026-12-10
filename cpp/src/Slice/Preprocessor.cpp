@@ -122,8 +122,7 @@ Slice::Preprocessor::~Preprocessor()
         _cppHandle = nullptr;
         if (status != 0)
         {
-            emitDiagnostic(
-                _diagnosticHandler,
+            _diagnosticHandler(
                 {Diagnostic::Severity::Warning,
                  SourceSpan{_fileName},
                  "failed to close preprocessor file: " + IceInternal::lastErrorToString()});
