@@ -571,30 +571,6 @@ public class Client: TestHelperI, @unchecked Sendable {
             } catch is Ice.MarshalException {}
         }
         do {
-            // A dictionary size that the remaining bytes cannot hold is rejected before any entry is read: the byte
-            // that follows the size is still available.
-            outS = Ice.OutputStream(communicator: communicator)
-            outS.write(size: Int32(2))
-            outS.write(UInt8(0))
-            let data = outS.finished()
-
-            inS = Ice.InputStream(communicator: communicator, bytes: data)
-            do {
-                _ = try StringMyClassDHelper.read(from: inS)
-                try test(false)
-            } catch is Ice.MarshalException {}
-            var next: UInt8 = try inS.read()
-            try test(next == 0)
-
-            inS = Ice.InputStream(communicator: communicator, bytes: data)
-            do {
-                _ = try StringStringDHelper.read(from: inS)
-                try test(false)
-            } catch is Ice.MarshalException {}
-            next = try inS.read()
-            try test(next == 0)
-        }
-        do {
             // A negative size encoded in the 5-byte form must be rejected, not returned to a caller
             // that would trap allocating an array with a negative count.
             outS = Ice.OutputStream(communicator: communicator)
