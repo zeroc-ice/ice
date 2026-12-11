@@ -280,7 +280,7 @@ namespace IceMX
                 return p ? toString(p.value()) : "";
             }
 
-            static const std::string& toString(const std::string& s) { return s; }
+            static std::string toString(const std::string& s) { return s; }
 
             static std::string toString(const Ice::EndpointPtr& e) { return e->toString(); }
 

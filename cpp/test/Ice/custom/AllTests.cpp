@@ -68,9 +68,9 @@ allTests(TestHelper* helper)
     {
         DoubleSeq in(5);
         in[0] = 3.14;
-        in[1] = 1 / 3;
+        in[1] = 1.0 / 3;
         in[2] = 0.375;
-        in[3] = 4 / 3;
+        in[3] = 4.0 / 3;
         in[4] = -5.725;
         double inArray[5];
         for (size_t i = 0; i < 5; ++i)
@@ -556,9 +556,9 @@ allTests(TestHelper* helper)
         {
             DoubleSeq in(5);
             in[0] = 3.14;
-            in[1] = 1 / 3;
+            in[1] = 1.0 / 3;
             in[2] = 0.375;
-            in[3] = 4 / 3;
+            in[3] = 4.0 / 3;
             in[4] = -5.725;
             double inArray[5];
             for (size_t i = 0; i < 5; ++i)
@@ -936,9 +936,9 @@ allTests(TestHelper* helper)
     {
         DoubleSeq in(5);
         in[0] = 3.14;
-        in[1] = 1 / 3;
+        in[1] = 1.0 / 3;
         in[2] = 0.375;
-        in[3] = 4 / 3;
+        in[3] = 4.0 / 3;
         in[4] = -5.725;
         double inArray[5];
         for (size_t i = 0; i < 5; ++i)

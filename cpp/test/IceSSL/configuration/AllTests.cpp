@@ -825,6 +825,7 @@ testFindCert(const string& factoryRef, const string& defaultDir, const Ice::Prop
     const char* clientFindCertProperties[] = {
         "SUBJECTDN:'CN=ca1.client, C=US, S=Florida, L=Jupiter, O=ZeroC, OU=Ice test infrastructure, E=info@zeroc.com'",
         "ISSUER:ca1 SUBJECT:ca1.client SERIAL:'10 01'",
+        // NOLINTNEXTLINE(bugprone-suspicious-missing-comma)
         "ISSUERDN:'C=US, S=Florida, L=Jupiter, O=ZeroC, OU=Ice test infrastructure, CN=ca1, E=info@zeroc.com' "
         "SUBJECT:ca1.client",
         "THUMBPRINT:'C2 DF 7A 0F B4 F5 01 D0 CE B9 39 18 CE A4 98 26 87 C2 D4 E4'",
@@ -834,6 +835,7 @@ testFindCert(const string& factoryRef, const string& defaultDir, const Ice::Prop
     const char* serverFindCertProperties[] = {
         "SUBJECTDN:'CN=ca1.server, C=US, S=Florida, L=Jupiter, O=ZeroC, OU=Ice test infrastructure, E=info@zeroc.com'",
         "ISSUER:ca1 SUBJECT:ca1.server SERIAL:'10 02'",
+        // NOLINTNEXTLINE(bugprone-suspicious-missing-comma)
         "ISSUERDN:'C=US, S=Florida, L=Jupiter, O=ZeroC, OU=Ice test infrastructure, CN=ca1, E=info@zeroc.com' "
         "SUBJECT:ca1.server",
         "THUMBPRINT:'37 2D 0D 5E 79 74 0F 67 43 50 A9 DE 2B 62 FA 41 C3 D2 53 26'",
@@ -846,6 +848,7 @@ testFindCert(const string& factoryRef, const string& defaultDir, const Ice::Prop
         "LABEL:",
         "SUBJECTDN:'CN = Client, E = infox@zeroc.com, OU = Ice, O = \"ZeroC, Inc.\", S = Florida, C = US'",
         "ISSUER:'ZeroC, Inc.' SUBJECT:Client SERIAL:'02 02'",
+        // NOLINTNEXTLINE(bugprone-suspicious-missing-comma)
         "ISSUERDN:'E = info@zeroc.com, CN = \"ZeroC Test CA 1\", OU = Ice, O = \"ZeroC, Inc.\","
         " L = \"Palm Beach Gardens\", S = Florida, C = ES' SUBJECT:Client",
         "THUMBPRINT:'27 e0 18 c9 23 12 6c f0 5c da fa 36 5a 4c 63 5a e2 53 07 ff'",

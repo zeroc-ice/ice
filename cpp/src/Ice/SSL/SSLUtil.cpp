@@ -307,7 +307,7 @@ Ice::SSL::getSubjectAltNames(PCCERT_CONTEXT cert)
                 extension->Value.cbData,
                 CRYPT_DECODE_ALLOC_FLAG,
                 nullptr,
-                &altName,
+                static_cast<void*>(&altName),
                 &length))
         {
             throw CertificateEncodingException(__FILE__, __LINE__, IceInternal::lastErrorToString());
@@ -438,7 +438,7 @@ Ice::SSL::decodeCertificate(const string& data)
             derLength,
             CRYPT_DECODE_ALLOC_FLAG,
             nullptr,
-            &cert,
+            static_cast<void*>(&cert),
             &decodedLeng))
     {
         throw CertificateEncodingException(__FILE__, __LINE__, IceInternal::lastErrorToString());
