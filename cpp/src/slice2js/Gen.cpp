@@ -512,7 +512,6 @@ Slice::JsVisitor::writeConstantValue(const TypePtr& type, const SyntaxTreeBasePt
     else
     {
         BuiltinPtr bp = dynamic_pointer_cast<Builtin>(type);
-        EnumPtr ep;
         if (bp && bp->kind() == Builtin::KindString)
         {
             //
@@ -524,7 +523,7 @@ Slice::JsVisitor::writeConstantValue(const TypePtr& type, const SyntaxTreeBasePt
         {
             os << value << "n";
         }
-        else if ((ep = dynamic_pointer_cast<Enum>(type)))
+        else if (dynamic_pointer_cast<Enum>(type))
         {
             EnumeratorPtr lte = dynamic_pointer_cast<Enumerator>(valueType);
             assert(lte);

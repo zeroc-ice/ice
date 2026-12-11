@@ -83,13 +83,14 @@ public:
             PCCERT_CONTEXT newCert = nullptr;
             do
             {
-                if ((next = CertFindCertificateInStore(
-                         p12,
-                         X509_ASN_ENCODING | PKCS_7_ASN_ENCODING,
-                         0,
-                         CERT_FIND_ANY,
-                         nullptr,
-                         next)) != nullptr)
+                next = CertFindCertificateInStore(
+                    p12,
+                    X509_ASN_ENCODING | PKCS_7_ASN_ENCODING,
+                    0,
+                    CERT_FIND_ANY,
+                    nullptr,
+                    next);
+                if (next != nullptr)
                 {
                     if (CertAddCertificateContextToStore(_store, next, CERT_STORE_ADD_ALWAYS, &newCert))
                     {
@@ -172,13 +173,13 @@ public:
                     static_cast<SecIdentityRef>(const_cast<void*>(CFArrayGetValueAtIndex(certs.get(), 0)));
                 CFRetain(identity);
                 _identities.push_back(identity);
-                OSStatus err;
                 IceInternal::UniqueRef<CFMutableDictionaryRef> query;
 
                 query.reset(
                     CFDictionaryCreateMutable(0, 1, &kCFTypeDictionaryKeyCallBacks, &kCFTypeDictionaryValueCallBacks));
                 CFDictionarySetValue(query.get(), kSecValueRef, identity);
-                if ((err = SecItemAdd(query.get(), 0)))
+                OSStatus err = SecItemAdd(query.get(), 0);
+                if (err != noErr)
                 {
                     cerr << "failed to add identity " << certificates[i] << ": " << err << endl;
                 }

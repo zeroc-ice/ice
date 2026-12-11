@@ -298,13 +298,14 @@ namespace
         PCCERT_CONTEXT next = nullptr;
         do
         {
-            if ((next = CertFindCertificateInStore(
-                     source,
-                     X509_ASN_ENCODING | PKCS_7_ASN_ENCODING,
-                     0,
-                     findType,
-                     findParam,
-                     next)) != nullptr)
+            next = CertFindCertificateInStore(
+                source,
+                X509_ASN_ENCODING | PKCS_7_ASN_ENCODING,
+                0,
+                findType,
+                findParam,
+                next);
+            if (next != nullptr)
             {
                 if (!CertAddCertificateContextToStore(target, next, CERT_STORE_ADD_ALWAYS, nullptr))
                 {
@@ -528,13 +529,14 @@ namespace
                         PCCERT_CONTEXT next = nullptr;
                         do
                         {
-                            if ((next = CertFindCertificateInStore(
-                                     store,
-                                     X509_ASN_ENCODING | PKCS_7_ASN_ENCODING,
-                                     0,
-                                     CERT_FIND_ANY,
-                                     nullptr,
-                                     next)) != nullptr)
+                            next = CertFindCertificateInStore(
+                                store,
+                                X509_ASN_ENCODING | PKCS_7_ASN_ENCODING,
+                                0,
+                                CERT_FIND_ANY,
+                                nullptr,
+                                next);
+                            if (next != nullptr)
                             {
                                 if (CertCompareIntegerBlob(&serial, &next->pCertInfo->SerialNumber))
                                 {
@@ -580,13 +582,14 @@ namespace
             PCCERT_CONTEXT next = nullptr;
             do
             {
-                if ((next = CertFindCertificateInStore(
-                         store,
-                         X509_ASN_ENCODING | PKCS_7_ASN_ENCODING,
-                         0,
-                         CERT_FIND_ANY,
-                         nullptr,
-                         next)) != nullptr)
+                next = CertFindCertificateInStore(
+                    store,
+                    X509_ASN_ENCODING | PKCS_7_ASN_ENCODING,
+                    0,
+                    CERT_FIND_ANY,
+                    nullptr,
+                    next);
+                if (next != nullptr)
                 {
                     // CertFindCertificateInStore frees the context passed as pPrevCertContext on the next iteration
                     // (and frees the last one when it returns null). Duplicate the context to keep an owned reference

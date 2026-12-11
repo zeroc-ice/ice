@@ -238,13 +238,9 @@ namespace
     string certNameToString(CERT_NAME_BLOB* certName)
     {
         assert(certName);
-        DWORD length = 0;
-        if ((length = CertNameToStr(
-                 X509_ASN_ENCODING,
-                 certName,
-                 CERT_OID_NAME_STR | CERT_NAME_STR_REVERSE_FLAG,
-                 nullptr,
-                 0)) == 0)
+        DWORD length =
+            CertNameToStr(X509_ASN_ENCODING, certName, CERT_OID_NAME_STR | CERT_NAME_STR_REVERSE_FLAG, nullptr, 0);
+        if (length == 0)
         {
             throw CertificateEncodingException(__FILE__, __LINE__, IceInternal::lastErrorToString());
         }
