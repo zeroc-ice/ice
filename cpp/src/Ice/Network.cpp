@@ -1883,7 +1883,7 @@ IceInternal::doConnectAsync(SOCKET fd, const Address& addr, const Address& sourc
             SIO_GET_EXTENSION_FUNCTION_POINTER,
             &GuidConnectEx,
             sizeof(GuidConnectEx),
-            &ConnectEx,
+            static_cast<void*>(&ConnectEx),
             sizeof(ConnectEx),
             &dwBytes,
             nullptr,

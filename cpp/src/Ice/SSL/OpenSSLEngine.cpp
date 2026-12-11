@@ -420,7 +420,7 @@ OpenSSL::SSLEngine::initialize()
         SSL_CTX_set_session_id_context(
             _ctx,
             reinterpret_cast<unsigned char*>(this),
-            static_cast<unsigned int>(sizeof(this)));
+            static_cast<unsigned int>(sizeof(void*)));
 
         // Scrub the password from memory now that initialization is complete.
         OPENSSL_cleanse(_password.data(), _password.size());

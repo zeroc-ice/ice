@@ -387,7 +387,7 @@ namespace
                     auto v = dynamic_pointer_cast<StringValue>(p);
                     assert(v);
                     const char* s = v->v.c_str();
-                    ::dbus_message_iter_append_basic(iter, DBUS_TYPE_STRING, &s);
+                    ::dbus_message_iter_append_basic(iter, DBUS_TYPE_STRING, static_cast<const void*>(&s));
                     break;
                 }
                 case Type::KindObjectPath:
@@ -395,7 +395,7 @@ namespace
                     auto v = dynamic_pointer_cast<ObjectPathValue>(p);
                     assert(v);
                     const char* s = v->v.c_str();
-                    ::dbus_message_iter_append_basic(iter, DBUS_TYPE_OBJECT_PATH, &s);
+                    ::dbus_message_iter_append_basic(iter, DBUS_TYPE_OBJECT_PATH, static_cast<const void*>(&s));
                     break;
                 }
                 case Type::KindSignature:
@@ -403,7 +403,7 @@ namespace
                     auto v = dynamic_pointer_cast<SignatureValue>(p);
                     assert(v);
                     const char* s = v->v.c_str();
-                    ::dbus_message_iter_append_basic(iter, DBUS_TYPE_SIGNATURE, &s);
+                    ::dbus_message_iter_append_basic(iter, DBUS_TYPE_SIGNATURE, static_cast<const void*>(&s));
                     break;
                 }
                 case Type::KindUnixFD:
@@ -619,19 +619,19 @@ namespace
                 case Type::KindString:
                 {
                     char* str;
-                    ::dbus_message_iter_get_basic(_iter, &str);
+                    ::dbus_message_iter_get_basic(_iter, static_cast<void*>(&str));
                     return make_shared<StringValue>(str);
                 }
                 case Type::KindObjectPath:
                 {
                     char* str;
-                    ::dbus_message_iter_get_basic(_iter, &str);
+                    ::dbus_message_iter_get_basic(_iter, static_cast<void*>(&str));
                     return make_shared<ObjectPathValue>(str);
                 }
                 case Type::KindSignature:
                 {
                     char* str;
-                    ::dbus_message_iter_get_basic(_iter, &str);
+                    ::dbus_message_iter_get_basic(_iter, static_cast<void*>(&str));
                     return make_shared<SignatureValue>(str);
                 }
                 case Type::KindUnixFD:
