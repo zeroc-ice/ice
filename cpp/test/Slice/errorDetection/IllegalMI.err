@@ -1,26 +1,26 @@
-IllegalMI.ice:49: ambiguous multiple inheritance: 'A3' inherits operation 'op' from two or more unrelated base interfaces
-IllegalMI.ice:78: operation 'op' is already defined as an operation in a base interface
-IllegalMI.ice:105: operation 'op' is already defined as an operation in a base interface
-IllegalMI.ice:132: operation 'op' is already defined as an operation in a base interface
-IllegalMI.ice:180: ambiguous multiple inheritance: 'A2' inherits operation 'op' from two or more unrelated base interfaces
-IllegalMI.ice:207: ambiguous multiple inheritance: 'A2' inherits operation 'op' from two or more unrelated base interfaces
-IllegalMI.ice:234: ambiguous multiple inheritance: 'A2' inherits operation 'op' from two or more unrelated base interfaces
-IllegalMI.ice:262: ambiguous multiple inheritance: 'A2' inherits operation 'op' from two or more unrelated base interfaces
-IllegalMI.ice:322: ambiguous multiple inheritance: 'A2' inherits operation 'op' from two or more unrelated base interfaces
-IllegalMI.ice:354: ambiguous multiple inheritance: 'A2' inherits operation 'op' from two or more unrelated base interfaces
-IllegalMI.ice:386: ambiguous multiple inheritance: 'A2' inherits operation 'op' from two or more unrelated base interfaces
-IllegalMI.ice:418: ambiguous multiple inheritance: 'A2' inherits operation 'op' from two or more unrelated base interfaces
-IllegalMI.ice:450: ambiguous multiple inheritance: 'A2' inherits operation 'op' from two or more unrelated base interfaces
-IllegalMI.ice:482: ambiguous multiple inheritance: 'A2' inherits operation 'op' from two or more unrelated base interfaces
-IllegalMI.ice:515: ambiguous multiple inheritance: 'A2' inherits operation 'op' from two or more unrelated base interfaces
-IllegalMI.ice:548: ambiguous multiple inheritance: 'A2' inherits operation 'op' from two or more unrelated base interfaces
-IllegalMI.ice:581: ambiguous multiple inheritance: 'A2' inherits operation 'op' from two or more unrelated base interfaces
-IllegalMI.ice:614: ambiguous multiple inheritance: 'A2' inherits operation 'op' from two or more unrelated base interfaces
-IllegalMI.ice:648: ambiguous multiple inheritance: 'A2' inherits operation 'op' from two or more unrelated base interfaces
-IllegalMI.ice:732: operation 'op' is already defined as an operation in a base interface
-IllegalMI.ice:774: operation 'op' is already defined as an operation in a base interface
-IllegalMI.ice:915: ambiguous multiple inheritance: 'A4' inherits operation 'op' from two or more unrelated base interfaces
-IllegalMI.ice:987: ambiguous multiple inheritance: 'A4' inherits operation 'op' from two or more unrelated base interfaces
-IllegalMI.ice:1059: ambiguous multiple inheritance: 'A4' inherits operation 'op' from two or more unrelated base interfaces
-IllegalMI.ice:1129: ambiguous multiple inheritance: 'A4' inherits operation 'op' from two or more unrelated base interfaces
-IllegalMI.ice:1199: ambiguous multiple inheritance: 'A4' inherits operation 'op' from two or more unrelated base interfaces
+IllegalMI.ice:49: error: ambiguous multiple inheritance: 'A3' inherits operation 'op' from two or more unrelated base interfaces
+IllegalMI.ice:78: error: operation 'op' is already defined as an operation in a base interface
+IllegalMI.ice:105: error: operation 'op' is already defined as an operation in a base interface
+IllegalMI.ice:132: error: operation 'op' is already defined as an operation in a base interface
+IllegalMI.ice:180: error: ambiguous multiple inheritance: 'A2' inherits operation 'op' from two or more unrelated base interfaces
+IllegalMI.ice:207: error: ambiguous multiple inheritance: 'A2' inherits operation 'op' from two or more unrelated base interfaces
+IllegalMI.ice:234: error: ambiguous multiple inheritance: 'A2' inherits operation 'op' from two or more unrelated base interfaces
+IllegalMI.ice:262: error: ambiguous multiple inheritance: 'A2' inherits operation 'op' from two or more unrelated base interfaces
+IllegalMI.ice:322: error: ambiguous multiple inheritance: 'A2' inherits operation 'op' from two or more unrelated base interfaces
+IllegalMI.ice:354: error: ambiguous multiple inheritance: 'A2' inherits operation 'op' from two or more unrelated base interfaces
+IllegalMI.ice:386: error: ambiguous multiple inheritance: 'A2' inherits operation 'op' from two or more unrelated base interfaces
+IllegalMI.ice:418: error: ambiguous multiple inheritance: 'A2' inherits operation 'op' from two or more unrelated base interfaces
+IllegalMI.ice:450: error: ambiguous multiple inheritance: 'A2' inherits operation 'op' from two or more unrelated base interfaces
+IllegalMI.ice:482: error: ambiguous multiple inheritance: 'A2' inherits operation 'op' from two or more unrelated base interfaces
+IllegalMI.ice:515: error: ambiguous multiple inheritance: 'A2' inherits operation 'op' from two or more unrelated base interfaces
+IllegalMI.ice:548: error: ambiguous multiple inheritance: 'A2' inherits operation 'op' from two or more unrelated base interfaces
+IllegalMI.ice:581: error: ambiguous multiple inheritance: 'A2' inherits operation 'op' from two or more unrelated base interfaces
+IllegalMI.ice:614: error: ambiguous multiple inheritance: 'A2' inherits operation 'op' from two or more unrelated base interfaces
+IllegalMI.ice:648: error: ambiguous multiple inheritance: 'A2' inherits operation 'op' from two or more unrelated base interfaces
+IllegalMI.ice:732: error: operation 'op' is already defined as an operation in a base interface
+IllegalMI.ice:774: error: operation 'op' is already defined as an operation in a base interface
+IllegalMI.ice:915: error: ambiguous multiple inheritance: 'A4' inherits operation 'op' from two or more unrelated base interfaces
+IllegalMI.ice:987: error: ambiguous multiple inheritance: 'A4' inherits operation 'op' from two or more unrelated base interfaces
+IllegalMI.ice:1059: error: ambiguous multiple inheritance: 'A4' inherits operation 'op' from two or more unrelated base interfaces
+IllegalMI.ice:1129: error: ambiguous multiple inheritance: 'A4' inherits operation 'op' from two or more unrelated base interfaces
+IllegalMI.ice:1199: error: ambiguous multiple inheritance: 'A4' inherits operation 'op' from two or more unrelated base interfaces

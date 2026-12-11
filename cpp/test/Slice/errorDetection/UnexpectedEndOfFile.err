@@ -1,1 +1,1 @@
-UnexpectedEndOfFile.ice:7: syntax error, unexpected end of file
+UnexpectedEndOfFile.ice:7: error: syntax error, unexpected end of file

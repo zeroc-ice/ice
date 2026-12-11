@@ -1,6 +1,6 @@
-InterfaceMismatch.ice:8: class 'Foo1' was previously defined as an interface
-InterfaceMismatch.ice:9: class 'Foo1' was previously defined as an interface
-InterfaceMismatch.ice:12: class 'Foo2' was previously defined as an interface
-InterfaceMismatch.ice:15: interface 'Foo3' was previously defined as a class
-InterfaceMismatch.ice:16: interface 'Foo3' was previously defined as a class
-InterfaceMismatch.ice:19: interface 'Foo4' was previously defined as a class
+InterfaceMismatch.ice:8: error: class 'Foo1' was previously defined as an interface
+InterfaceMismatch.ice:9: error: class 'Foo1' was previously defined as an interface
+InterfaceMismatch.ice:12: error: class 'Foo2' was previously defined as an interface
+InterfaceMismatch.ice:15: error: interface 'Foo3' was previously defined as a class
+InterfaceMismatch.ice:16: error: interface 'Foo3' was previously defined as a class
+InterfaceMismatch.ice:19: error: interface 'Foo4' was previously defined as a class

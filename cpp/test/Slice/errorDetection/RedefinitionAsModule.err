@@ -1,1 +1,1 @@
-RedefinitionAsModule.ice:8: redefinition of sequence 'Seq' as module
+RedefinitionAsModule.ice:8: error: redefinition of sequence 'Seq' as module

@@ -3,6 +3,8 @@
 #ifndef PREPROCESSOR_H
 #define PREPROCESSOR_H
 
+#include "Parser.h"
+
 #include <cstdio>
 #include <string>
 #include <vector>
@@ -12,7 +14,10 @@ namespace Slice
     class Preprocessor final
     {
     public:
-        Preprocessor(const std::string& fileName, const std::vector<std::string>& args);
+        Preprocessor(
+            const std::string& fileName,
+            const std::vector<std::string>& args,
+            DiagnosticHandler diagnosticHandler = writeDiagnostic);
         Preprocessor(const Preprocessor&) = delete;
         Preprocessor& operator=(const Preprocessor&) = delete;
         ~Preprocessor();
@@ -28,6 +33,7 @@ namespace Slice
 
         const std::string _fileName;
         const std::vector<std::string> _args;
+        const DiagnosticHandler _diagnosticHandler;
         FILE* _cppHandle{nullptr};
     };
 }
