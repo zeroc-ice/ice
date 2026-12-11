@@ -3,11 +3,10 @@
 Generates a code coverage report for the C++ modules and executables with Microsoft.CodeCoverage.Console.
 
 .DESCRIPTION
-Builds the C++ source tree in the current working directory with coverage instrumentation, runs the tests, writes
-the coverage data in Cobertura format to coverage\coverage.cobertura.xml and in lcov format to coverage\lcov.info, and
-cleans the build. Of the Slice compilers, the report includes only slice2cpp: the others are exercised by the builds and
-tests of their own language mappings, which the script doesn't run. The report also counts the header code that only
-the tests use, but not the test code itself.
+Builds the C++ source tree in the current working directory with coverage instrumentation, runs every Slice compiler
+on every Slice file in each of its modes, runs the tests, writes the coverage data in Cobertura format to
+coverage\coverage.cobertura.xml and in lcov format to coverage\lcov.info, and cleans the build. The report also counts
+the header code that only the tests use, but not the test code itself.
 
 The Cobertura file reports the code of each module apart, and of each template instantiation in it. The lcov file
 merges these copies, so each source line counts once, and is covered when any copy of it runs.
@@ -51,10 +50,8 @@ try {
     Write-Host "Instrumenting..."
     # The instrumented modules load static_covrun64.dll from the PATH.
     $env:PATH = "$coverageConsole;$env:PATH"
-    # bzip2 and libexpat are third-party DLLs, and the other Slice compilers are exercised by the builds and tests of
-    # their own language mappings.
-    $modules = @(Get-ChildItem bin\x64\Debug\* -Include *.dll, *.exe -Exclude bzip2*.dll, libexpat*.dll |
-        Where-Object { $_.Name -notlike "slice2*" -or $_.Name -eq "slice2cpp.exe" })
+    # bzip2 and libexpat are third-party DLLs.
+    $modules = @(Get-ChildItem bin\x64\Debug\* -Include *.dll, *.exe -Exclude bzip2*.dll, libexpat*.dll)
     # The test executables and plugins instantiate header templates and inline functions that the Ice modules don't.
     # The runsettings leave out the test code itself.
     $modules += Get-ChildItem test -Recurse -Include *.dll, *.exe -Exclude bzip2*.dll, libexpat*.dll |
@@ -69,14 +66,17 @@ try {
     Microsoft.CodeCoverage.Console collect --session-id $session --server-mode --background --settings $settings `
         --output coverage\coverage.cobertura.xml --output-format cobertura --nologo
     if ($LASTEXITCODE -ne 0) { throw "starting the coverage collector failed" }
+    python ..\scripts\run-slice-compilers.py bin\x64\Debug
+    $compilersExitCode = $LASTEXITCODE
     python allTests.py --all --workers=$env:NUMBER_OF_PROCESSORS --platform=x64 --config=Debug
     $testsExitCode = $LASTEXITCODE
-    # Stop the collector before reporting a test failure, so it doesn't outlive the script.
+    # Stop the collector before reporting a failure, so it doesn't outlive the script.
     Microsoft.CodeCoverage.Console shutdown $session --nologo
     if ($LASTEXITCODE -ne 0) { throw "stopping the coverage collector failed" }
     # The instrumented modules don't load without the coverage runtime, and MSBuild sees them as up to date.
     msbuild /m /p:Platform=x64 /p:Configuration=Debug /t:Clean msbuild\ice.proj
     if ($LASTEXITCODE -ne 0) { throw "msbuild clean failed" }
+    if ($compilersExitCode -ne 0) { throw "running the Slice compilers failed" }
     if ($testsExitCode -ne 0) { throw "tests failed" }
 }
 finally {
