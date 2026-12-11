@@ -73,7 +73,7 @@ runs:
       with:
         create-symlink: false
         append-timestamp: false
-        # The prune-ccache job in ci.yml relies on the commit SHA ending the key.
+        # The Prune ccache workflow relies on the commit SHA ending the key.
         key: ${{ inputs.prefix }}-${{ runner.os }}-${{ steps.os-version.outputs.version }}-${{ runner.arch }}-${{ github.sha }}
         restore-keys: |
           ${{ inputs.prefix }}-${{ runner.os }}-${{ steps.os-version.outputs.version }}-${{ runner.arch }}
