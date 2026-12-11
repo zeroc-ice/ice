@@ -94,8 +94,7 @@ COMMAND_LINE_RUNS = [
     [],
     ["--help"],
     ["--version"],
-    ["--validate"],
-    ["--validate", "--unknown-option"],
+    ["--unknown-option"],
 ]
 
 
