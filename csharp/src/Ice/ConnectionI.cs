@@ -3138,6 +3138,7 @@ namespace Ice
             {
                 Debug.Assert(outAsync != null); // Only requests can timeout.
                 outAsync = null;
+                receivedReply = false;
             }
 
             internal void adopt()
