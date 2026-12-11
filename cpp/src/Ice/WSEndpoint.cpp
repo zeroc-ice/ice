@@ -43,6 +43,44 @@ getIPEndpointInfo(const EndpointInfoPtr& info)
     return ICE_NULLPTR;
 }
 
+//
+// Checks whether a string can be written into the HTTP upgrade request of a WebSocket connection: the request
+// target and the Host header field of an HTTP request contain no space or control character. Returns true if
+// value, the resource or the host of a WebSocket endpoint, contains a space or an ASCII control character.
+//
+bool
+hasSpaceOrControlCharacter(const string& value)
+{
+    for(string::const_iterator p = value.begin(); p != value.end(); ++p)
+    {
+        const unsigned char c = static_cast<unsigned char>(*p);
+        if(c <= 0x20 || c == 0x7f)
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
+//
+// Checks the resource of a WebSocket endpoint and the host of its underlying endpoint. Returns the description
+// of the first problem found, or null when the resource and the host are valid.
+//
+const char*
+checkResourceAndHost(const string& resource, const EndpointIPtr& delegate)
+{
+    if(hasSpaceOrControlCharacter(resource))
+    {
+        return "the resource of the WebSocket endpoint contains a space or a control character";
+    }
+    IPEndpointInfoPtr info = getIPEndpointInfo(delegate->getInfo());
+    if(info && hasSpaceOrControlCharacter(info->host))
+    {
+        return "the host of the WebSocket endpoint contains a space or a control character";
+    }
+    return ICE_NULLPTR;
+}
+
 }
 
 extern "C"
@@ -113,12 +151,24 @@ IceInternal::WSEndpoint::WSEndpoint(const ProtocolInstancePtr& inst, const Endpo
     {
         const_cast<string&>(_resource) = "/";
     }
+
+    const char* problem = checkResourceAndHost(_resource, _delegate);
+    if(problem)
+    {
+        throw EndpointParseException(__FILE__, __LINE__, problem);
+    }
 }
 
 IceInternal::WSEndpoint::WSEndpoint(const ProtocolInstancePtr& instance, const EndpointIPtr& del, InputStream* s) :
     _instance(instance), _delegate(del)
 {
     s->read(const_cast<string&>(_resource), false);
+
+    const char* problem = checkResourceAndHost(_resource, _delegate);
+    if(problem)
+    {
+        throw MarshalException(__FILE__, __LINE__, problem);
+    }
 }
 
 EndpointInfoPtr

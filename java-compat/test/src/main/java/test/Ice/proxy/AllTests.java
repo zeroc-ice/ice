@@ -831,6 +831,59 @@ public class AllTests
         test(c.equals(c2));
         out.println("ok");
 
+        out.print("testing WebSocket endpoints with a space or a control character... ");
+        out.flush();
+        {
+            // wss endpoints can only be parsed when the IceSSL plug-in is loaded.
+            String defaultProtocol = communicator.getProperties().getProperty("Ice.Default.Protocol");
+            String wsProtocol = "ssl".equals(defaultProtocol) || "wss".equals(defaultProtocol) ? "wss" : "ws";
+
+            // The placeholder character is valid in a resource and in a host.
+            String[] endpoints =
+            {
+                wsProtocol + " -h localhost -p 4061 -r \"/a_b\"",
+                wsProtocol + " -h \"local_host\" -p 4061 -r /ab"
+            };
+
+            for(String endpoint : endpoints)
+            {
+                Ice.ObjectPrx validProxy = communicator.stringToProxy("test:" + endpoint);
+
+                for(char invalidChar : new char[]{' ', '\t', '\r', '\n', '\u007f'})
+                {
+                    try
+                    {
+                        communicator.stringToProxy("test:" + endpoint.replace('_', invalidChar));
+                        test(false);
+                    }
+                    catch(Ice.EndpointParseException ex)
+                    {
+                    }
+
+                    // Marshal the valid proxy, replace the placeholder in the stream, and unmarshal the result.
+                    Ice.OutputStream os = new Ice.OutputStream(communicator);
+                    os.writeProxy(validProxy);
+                    byte[] bytes = os.finished();
+                    for(int i = 0; i < bytes.length; i++)
+                    {
+                        if(bytes[i] == '_')
+                        {
+                            bytes[i] = (byte)invalidChar;
+                        }
+                    }
+                    try
+                    {
+                        new Ice.InputStream(communicator, bytes).readProxy();
+                        test(false);
+                    }
+                    catch(Ice.MarshalException ex)
+                    {
+                    }
+                }
+            }
+        }
+        out.println("ok");
+
         out.print("testing encoding versioning... ");
         out.flush();
         String ref20 = "test -e 2.0:" + helper.getTestEndpoint(0);

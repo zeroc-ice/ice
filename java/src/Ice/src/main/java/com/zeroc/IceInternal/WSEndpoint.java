@@ -26,6 +26,12 @@ final class WSEndpoint extends EndpointI
         {
             _resource = "/";
         }
+
+        String problem = checkResourceAndHost();
+        if(problem != null)
+        {
+            throw new com.zeroc.Ice.EndpointParseException(problem);
+        }
     }
 
     public WSEndpoint(ProtocolInstance instance, EndpointI del, com.zeroc.Ice.InputStream s)
@@ -33,6 +39,12 @@ final class WSEndpoint extends EndpointI
         _instance = instance;
         _delegate = del;
         _resource = s.readString();
+
+        String problem = checkResourceAndHost();
+        if(problem != null)
+        {
+            throw new com.zeroc.Ice.MarshalException(problem);
+        }
     }
 
     @Override
@@ -338,6 +350,48 @@ final class WSEndpoint extends EndpointI
             return false;
         }
         }
+    }
+
+    /**
+     * Checks whether a string can be written into the HTTP upgrade request of a WebSocket connection: the request
+     * target and the Host header field of an HTTP request contain no space or control character.
+     *
+     * @param value The resource or the host of a WebSocket endpoint.
+     * @return True if value contains a space or an ASCII control character, false otherwise.
+     **/
+    private static boolean hasSpaceOrControlCharacter(String value)
+    {
+        for(int i = 0; i < value.length(); ++i)
+        {
+            char c = value.charAt(i);
+            if(c <= 0x20 || c == 0x7f)
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Checks the resource of this endpoint and the host of its underlying endpoint.
+     *
+     * @return The description of the first problem found, or null when the resource and the host are valid.
+     **/
+    private String checkResourceAndHost()
+    {
+        if(hasSpaceOrControlCharacter(_resource))
+        {
+            return "the resource of the WebSocket endpoint contains a space or a control character";
+        }
+        for(com.zeroc.Ice.EndpointInfo p = _delegate.getInfo(); p != null; p = p.underlying)
+        {
+            if(p instanceof com.zeroc.Ice.IPEndpointInfo)
+            {
+                return hasSpaceOrControlCharacter(((com.zeroc.Ice.IPEndpointInfo)p).host) ?
+                    "the host of the WebSocket endpoint contains a space or a control character" : null;
+            }
+        }
+        return null;
     }
 
     private ProtocolInstance _instance;

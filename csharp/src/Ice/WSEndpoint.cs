@@ -28,6 +28,14 @@ namespace IceInternal
             {
                 _resource = "/";
             }
+
+            string problem = checkResourceAndHost();
+            if(problem != null)
+            {
+                Ice.EndpointParseException e = new Ice.EndpointParseException();
+                e.str = problem;
+                throw e;
+            }
         }
 
         internal WSEndpoint(ProtocolInstance instance, EndpointI del, Ice.InputStream s)
@@ -36,6 +44,12 @@ namespace IceInternal
             _delegate = del;
 
             _resource = s.readString();
+
+            string problem = checkResourceAndHost();
+            if(problem != null)
+            {
+                throw new Ice.MarshalException(problem);
+            }
         }
 
         private sealed class InfoI : Ice.WSEndpointInfo
@@ -331,6 +345,44 @@ namespace IceInternal
                 return false;
             }
             }
+        }
+
+        /// <summary>Checks whether a string can be written into the HTTP upgrade request of a WebSocket connection:
+        /// the request target and the Host header field of an HTTP request contain no space or control
+        /// character.</summary>
+        /// <param name="value">The resource or the host of a WebSocket endpoint.</param>
+        /// <returns>True if value contains a space or an ASCII control character; otherwise, false.</returns>
+        private static bool hasSpaceOrControlCharacter(string value)
+        {
+            foreach(char c in value)
+            {
+                if(c <= 0x20 || c == 0x7f)
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        /// <summary>Checks the resource of this endpoint and the host of its underlying endpoint.</summary>
+        /// <returns>The description of the first problem found, or null when the resource and the host are
+        /// valid.</returns>
+        private string checkResourceAndHost()
+        {
+            if(hasSpaceOrControlCharacter(_resource))
+            {
+                return "the resource of the WebSocket endpoint contains a space or a control character";
+            }
+            for(Ice.EndpointInfo p = _delegate.getInfo(); p != null; p = p.underlying)
+            {
+                Ice.IPEndpointInfo ipInfo = p as Ice.IPEndpointInfo;
+                if(ipInfo != null)
+                {
+                    return hasSpaceOrControlCharacter(ipInfo.host) ?
+                        "the host of the WebSocket endpoint contains a space or a control character" : null;
+                }
+            }
+            return null;
         }
 
         private ProtocolInstance _instance;

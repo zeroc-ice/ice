@@ -865,6 +865,54 @@ namespace Ice
                 }
                 output.WriteLine("ok");
 
+                output.Write("testing WebSocket endpoints with a space or a control character... ");
+                output.Flush();
+                {
+                    // wss endpoints can only be parsed when the IceSSL plug-in is loaded.
+                    string defaultProtocol = communicator.getProperties().getProperty("Ice.Default.Protocol");
+                    string wsProtocol = defaultProtocol == "ssl" || defaultProtocol == "wss" ? "wss" : "ws";
+
+                    // The placeholder character is valid in a resource and in a host.
+                    string[] endpoints =
+                    {
+                        wsProtocol + " -h localhost -p 4061 -r \"/a_b\"",
+                        wsProtocol + " -h \"local_host\" -p 4061 -r /ab"
+                    };
+
+                    foreach(string endpoint in endpoints)
+                    {
+                        Ice.ObjectPrx validProxy = communicator.stringToProxy("test:" + endpoint);
+
+                        foreach(char invalidChar in new char[] { ' ', '\t', '\r', '\n', '\x7f' })
+                        {
+                            try
+                            {
+                                communicator.stringToProxy("test:" + endpoint.Replace('_', invalidChar));
+                                test(false);
+                            }
+                            catch(Ice.EndpointParseException)
+                            {
+                            }
+
+                            // Marshal the valid proxy, replace the placeholder in the stream, and unmarshal the
+                            // result.
+                            Ice.OutputStream os = new Ice.OutputStream(communicator);
+                            os.writeProxy(validProxy);
+                            byte[] bytes = os.finished();
+                            bytes[Array.IndexOf(bytes, (byte)'_')] = (byte)invalidChar;
+                            try
+                            {
+                                new Ice.InputStream(communicator, bytes).readProxy();
+                                test(false);
+                            }
+                            catch(Ice.MarshalException)
+                            {
+                            }
+                        }
+                    }
+                }
+                output.WriteLine("ok");
+
                 output.Write("testing encoding versioning... ");
                 output.Flush();
                 string ref20 = "test -e 2.0:" + helper.getTestEndpoint(0);
