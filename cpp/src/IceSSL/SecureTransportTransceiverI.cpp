@@ -152,7 +152,8 @@ TrustError
 checkTrustResult(SecTrustRef trust,
                  const IceSSL::SecureTransport::SSLEnginePtr& engine,
                  const IceSSL::InstancePtr& instance,
-                 const string& host)
+                 const string& host,
+                 bool incoming)
 {
     OSStatus err = noErr;
     UniqueRef<CFErrorRef> trustErr;
@@ -165,8 +166,14 @@ checkTrustResult(SecTrustRef trust,
         }
 
         UniqueRef<CFMutableArrayRef> policies(CFArrayCreateMutable(kCFAllocatorDefault, 0,  &kCFTypeArrayCallBacks));
-        // Add SSL trust policy if we need to check the certificate name, otherwise use basic x509 policy.
-        if(engine->getCheckCertName() && !host.empty())
+        // Use the SSL client policy for a client's certificate. For a server's certificate, use the SSL server policy
+        // if we need to check the certificate name, otherwise use the basic x509 policy.
+        if(incoming)
+        {
+            UniqueRef<SecPolicyRef> policy(SecPolicyCreateSSL(false, 0));
+            CFArrayAppendValue(policies.get(), policy.get());
+        }
+        else if(engine->getCheckCertName() && !host.empty())
         {
             UniqueRef<CFStringRef> hostref(toCFString(host));
             UniqueRef<SecPolicyRef> policy(SecPolicyCreateSSL(true, hostref.get()));
@@ -350,7 +357,7 @@ IceSSL::SecureTransport::TransceiverI::initialize(IceInternal::Buffer& readBuffe
             }
             if(err == noErr)
             {
-                _trustError = checkTrustResult(_trust.get(), _engine, _instance, _host);
+                _trustError = checkTrustResult(_trust.get(), _engine, _instance, _host, _incoming);
                 _verified = _trustError == IceSSL::ICE_ENUM(TrustError, NoError);
                 continue; // Call SSLHandshake to resume the handsake.
             }
