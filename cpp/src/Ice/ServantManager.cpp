@@ -80,14 +80,19 @@ IceInternal::ServantManager::removeServant(const Identity& ident, const string_v
     assert(_instance); // Must not be called after destruction.
 
     auto p = _servantMapMapHint;
-    FacetMap::iterator q;
 
     if (p == _servantMapMap.end() || p->first != ident)
     {
         p = _servantMapMap.find(ident);
     }
 
-    if (p == _servantMapMap.end() || (q = p->second.find(facet)) == p->second.end())
+    FacetMap::iterator q;
+    if (p != _servantMapMap.end())
+    {
+        q = p->second.find(facet);
+    }
+
+    if (p == _servantMapMap.end() || q == p->second.end())
     {
         ToStringMode toStringMode = _instance->toStringMode();
         ostringstream os;
@@ -192,7 +197,6 @@ IceInternal::ServantManager::findServant(const Identity& ident, const string_vie
     // assert(_instance); // Must not be called after destruction.
 
     auto p = _servantMapMapHint;
-    FacetMap::iterator q;
 
     auto& servantMapMap = const_cast<ServantMapMap&>(_servantMapMap);
 
@@ -201,20 +205,23 @@ IceInternal::ServantManager::findServant(const Identity& ident, const string_vie
         p = servantMapMap.find(ident);
     }
 
-    if (p == servantMapMap.end() || (q = p->second.find(facet)) == p->second.end())
+    if (p != servantMapMap.end())
     {
-        auto d = _defaultServantMap.find(ident.category);
+        auto q = p->second.find(facet);
+        if (q != p->second.end())
+        {
+            _servantMapMapHint = p;
+            return q->second;
+        }
+    }
+
+    auto d = _defaultServantMap.find(ident.category);
+    if (d == _defaultServantMap.end())
+    {
+        d = _defaultServantMap.find("");
         if (d == _defaultServantMap.end())
         {
-            d = _defaultServantMap.find("");
-            if (d == _defaultServantMap.end())
-            {
-                return nullptr;
-            }
-            else
-            {
-                return d->second;
-            }
+            return nullptr;
         }
         else
         {
@@ -223,8 +230,7 @@ IceInternal::ServantManager::findServant(const Identity& ident, const string_vie
     }
     else
     {
-        _servantMapMapHint = p;
-        return q->second;
+        return d->second;
     }
 }
 

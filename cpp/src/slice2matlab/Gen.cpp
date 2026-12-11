@@ -119,8 +119,7 @@ namespace
         }
         else
         {
-            BuiltinPtr bp;
-            if ((bp = dynamic_pointer_cast<Builtin>(type)))
+            if (auto bp = dynamic_pointer_cast<Builtin>(type))
             {
                 switch (bp->kind())
                 {

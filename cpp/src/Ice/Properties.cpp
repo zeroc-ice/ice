@@ -455,8 +455,8 @@ Ice::Properties::load(string_view file)
         HKEY key = file.find("HKCU\\") == 0 ? HKEY_CURRENT_USER : HKEY_LOCAL_MACHINE;
         HKEY iceKey;
         const wstring keyName = stringToWstring(string{file}, stringConverter).substr(file.find('\\') + 1).c_str();
-        LONG err;
-        if ((err = RegOpenKeyExW(key, keyName.c_str(), 0, KEY_QUERY_VALUE, &iceKey)) != ERROR_SUCCESS)
+        LONG err = RegOpenKeyExW(key, keyName.c_str(), 0, KEY_QUERY_VALUE, &iceKey);
+        if (err != ERROR_SUCCESS)
         {
             throw InitializationException(
                 __FILE__,

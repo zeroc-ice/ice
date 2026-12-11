@@ -127,7 +127,8 @@ Ice::SSL::SecureTransport::TransceiverI::initialize(IceInternal::Buffer& readBuf
             }
         }
 
-        if ((err = SSLSetIOFuncs(_ssl.get(), socketRead, socketWrite)))
+        err = SSLSetIOFuncs(_ssl.get(), socketRead, socketWrite);
+        if (err != noErr)
         {
             throw SecurityException(
                 __FILE__,
@@ -135,7 +136,8 @@ Ice::SSL::SecureTransport::TransceiverI::initialize(IceInternal::Buffer& readBuf
                 "SSL transport: setting IO functions failed\n" + sslErrorToString(err));
         }
 
-        if ((err = SSLSetConnection(_ssl.get(), reinterpret_cast<SSLConnectionRef>(this))))
+        err = SSLSetConnection(_ssl.get(), reinterpret_cast<SSLConnectionRef>(this));
+        if (err != noErr)
         {
             throw SecurityException(
                 __FILE__,
@@ -188,7 +190,8 @@ Ice::SSL::SecureTransport::TransceiverI::initialize(IceInternal::Buffer& readBuf
 
                     if (_trustedRootCertificates)
                     {
-                        if ((err = SecTrustSetAnchorCertificates(_trust.get(), _trustedRootCertificates)))
+                        err = SecTrustSetAnchorCertificates(_trust.get(), _trustedRootCertificates);
+                        if (err != noErr)
                         {
                             throw SecurityException(
                                 __FILE__,
@@ -196,7 +199,8 @@ Ice::SSL::SecureTransport::TransceiverI::initialize(IceInternal::Buffer& readBuf
                                 "SSL transport: handshake failure:\n" + sslErrorToString(err));
                         }
 
-                        if ((err = SecTrustSetAnchorCertificatesOnly(_trust.get(), true)))
+                        err = SecTrustSetAnchorCertificatesOnly(_trust.get(), true);
+                        if (err != noErr)
                         {
                             throw SecurityException(
                                 __FILE__,

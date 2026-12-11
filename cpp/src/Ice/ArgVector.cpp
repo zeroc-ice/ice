@@ -46,10 +46,7 @@ void
 IceInternal::ArgVector::setupArgcArgv()
 {
     argc = static_cast<int>(_args.size());
-    if ((argv = new char*[static_cast<size_t>(argc + 1)]) == nullptr)
-    {
-        throw std::bad_alloc();
-    }
+    argv = new char*[static_cast<size_t>(argc + 1)];
     for (size_t i = 0; i < static_cast<size_t>(argc); i++)
     {
         argv[i] = const_cast<char*>(_args[i].c_str());

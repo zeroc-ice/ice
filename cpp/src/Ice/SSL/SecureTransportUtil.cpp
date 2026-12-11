@@ -302,7 +302,8 @@ namespace
         OSStatus err = 0;
         if (keychainPath.empty())
         {
-            if ((err = SecKeychainCopyDefault(&keychain.get())))
+            err = SecKeychainCopyDefault(&keychain.get());
+            if (err != noErr)
             {
                 throw InitializationException(
                     __FILE__,
@@ -324,7 +325,8 @@ namespace
                 }
             }
 
-            if ((err = SecKeychainOpen(keychainPath.c_str(), &keychain.get())))
+            err = SecKeychainOpen(keychainPath.c_str(), &keychain.get());
+            if (err != noErr)
             {
                 throw InitializationException(
                     __FILE__,
@@ -338,11 +340,9 @@ namespace
         if (err == noErr)
         {
             const char* pass = keychainPassword.empty() ? nullptr : keychainPassword.c_str();
-            if ((err = SecKeychainUnlock(
-                     keychain.get(),
-                     static_cast<UInt32>(keychainPassword.size()),
-                     pass,
-                     pass != nullptr)))
+            err =
+                SecKeychainUnlock(keychain.get(), static_cast<UInt32>(keychainPassword.size()), pass, pass != nullptr);
+            if (err != noErr)
             {
                 throw InitializationException(
                     __FILE__,
@@ -354,13 +354,14 @@ namespace
         {
             const char* pass = keychainPassword.empty() ? nullptr : keychainPassword.c_str();
             keychain.reset(0);
-            if ((err = SecKeychainCreate(
-                     keychainPath.c_str(),
-                     static_cast<UInt32>(keychainPassword.size()),
-                     pass,
-                     pass == nullptr,
-                     nullptr,
-                     &keychain.get())))
+            err = SecKeychainCreate(
+                keychainPath.c_str(),
+                static_cast<UInt32>(keychainPassword.size()),
+                pass,
+                pass == nullptr,
+                nullptr,
+                &keychain.get());
+            if (err != noErr)
             {
                 throw InitializationException(
                     __FILE__,
@@ -384,7 +385,8 @@ namespace
         settings.lockOnSleep = FALSE;
         settings.useLockInterval = FALSE;
         settings.lockInterval = INT_MAX;
-        if ((err = SecKeychainSetSettings(keychain.get(), &settings)))
+        err = SecKeychainSetSettings(keychain.get(), &settings);
+        if (err != noErr)
         {
             throw InitializationException(
                 __FILE__,
@@ -906,7 +908,8 @@ Ice::SSL::SecureTransport::findCertificateChain(
     }
 
     SecTrustResultType trustResult;
-    if ((err = SecTrustEvaluate(trust.get(), &trustResult)))
+    err = SecTrustEvaluate(trust.get(), &trustResult);
+    if (err != noErr)
     {
         throw InitializationException(
             __FILE__,
@@ -969,7 +972,8 @@ Ice::SSL::SecureTransport::findCertificateChain(
     if (err == noErr)
     {
         UniqueRef<SecCertificateRef> cert2;
-        if ((err = SecIdentityCopyCertificate(identity.get(), &cert2.get())) == noErr)
+        err = SecIdentityCopyCertificate(identity.get(), &cert2.get());
+        if (err == noErr)
         {
             err = CFEqual(cert2.get(), cert.get()) ? static_cast<OSStatus>(noErr) : errSecItemNotFound;
         }

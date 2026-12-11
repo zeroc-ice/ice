@@ -1725,7 +1725,8 @@ IceInternal::doAccept(SOCKET fd)
 #endif
 
 repeatAccept:
-    if ((ret = ::accept(fd, nullptr, nullptr)) == INVALID_SOCKET)
+    ret = ::accept(fd, nullptr, nullptr);
+    if (ret == INVALID_SOCKET)
     {
         if (acceptInterrupted())
         {
