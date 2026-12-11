@@ -202,7 +202,7 @@ namespace Slice
         /// lines are 0 when it isn't about a line.
         SourceSpan span;
 
-        /// The diagnostic's message, which can span several lines.
+        /// The diagnostic's message, which can be several lines.
         std::string message;
     };
 

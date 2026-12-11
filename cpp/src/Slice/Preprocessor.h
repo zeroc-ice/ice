@@ -14,7 +14,6 @@ namespace Slice
     class Preprocessor final
     {
     public:
-        /// @param diagnosticHandler Receives each error and warning of the preprocessor.
         Preprocessor(
             const std::string& fileName,
             const std::vector<std::string>& args,
