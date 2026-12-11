@@ -154,7 +154,7 @@ jobs:
           username: zeroc-ice
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      # The prune-ccache job in ci.yml relies on the commit SHA ending the key.
+      # The Prune ccache workflow relies on the commit SHA ending the key.
       - name: Restore ccache
         if: matrix.ccache
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
