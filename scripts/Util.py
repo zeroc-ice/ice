@@ -3401,12 +3401,11 @@ class iOSSimulatorDevice:
         return device is not None
 
     def isBooted(self) -> bool:
-        return self.state() == "Booted"
-
-    def state(self) -> str | None:
-        """Returns the device's state, such as "Shutdown", "Booting", or "Booted", or None if it doesn't exist."""
         device = self.get()
-        return device["state"] if device else None
+
+        if device:
+            return device["state"] == "Booted"
+        return False
 
     def get(self) -> dict[str, str] | None:
         output = run("xcrun simctl list devices --json")
@@ -3424,11 +3423,7 @@ class iOSSimulatorProcessController(RemoteProcessController):
     def __init__(self, current: Driver.Current):
         RemoteProcessController.__init__(self, current, None)
         self.simulatorID: str | None = None
-        self.runtimeID, self.deviceTypeID = self.findDeviceType()
 
-    @staticmethod
-    def findDeviceType() -> tuple[str, str]:
-        """Returns the identifiers of the iOS simulator runtime and device type the tests run on."""
         # Pick the newest iOS simulator runtime (the list is assumed to be sorted oldest first) that supports a
         # standard iPhone model, named "iPhone <number>", and the newest such model. A runtime can support only a
         # new form factor, and each supports only some of the device types Xcode knows about.
@@ -3447,45 +3442,10 @@ class iOSSimulatorProcessController(RemoteProcessController):
                 break
         else:
             raise RuntimeError("couldn't find an iOS simulator runtime with a standard iPhone, please install one")
+        self.runtimeID: str = runtime["identifier"]
         iphone = iphones[max(iphones)]
-        print(f"{runtime['identifier']} ({iphone['name']})")
-        return runtime["identifier"], iphone["identifier"]
-
-    @classmethod
-    def startSimulator(cls, runtimeID: str, deviceTypeID: str) -> str | None:
-        """
-        Creates the simulator device the tests run on if it doesn't exist, and starts booting it unless it's booted
-        or booting. The boot finishes after this returns. Returns the UDID of the device it created, or None.
-        """
-        sys.stdout.write(f"checking for iOS simulator device {cls.device}... ")
-        sys.stdout.flush()
-        simulator = iOSSimulatorDevice(cls.device)
-        simulatorID = None
-        if simulator.exists():
-            print("ok")
-        else:
-            print("not found")
-            sys.stdout.write(f"creating iOS simulator device {cls.device}... ")
-            sys.stdout.flush()
-            simulatorID = run('xcrun simctl create "{0}" {1} {2}'.format(cls.device, deviceTypeID, runtimeID))
-            print(simulatorID)
-
-        # A device that is already booting, such as one Controller.py --boot-ios-simulator started, only needs
-        # the caller's wait.
-        if simulator.state() not in ("Booting", "Booted"):
-            sys.stdout.write("launching simulator... ")
-            sys.stdout.flush()
-            # Booting right after a shutdown, as restartControllerApp does, can fail for a few seconds.
-            for attempt in range(20):
-                try:
-                    run('xcrun simctl boot "{0}"'.format(cls.device))
-                    break
-                except RuntimeError:
-                    if attempt == 19:
-                        raise
-                    time.sleep(1.0)
-            print("ok")
-        return simulatorID
+        self.deviceTypeID: str = iphone["identifier"]
+        print(f"{self.runtimeID} ({iphone['name']})")
 
     def __str__(self) -> str:
         return "iOS Simulator ({})".format(self.runtimeID.replace("com.apple.CoreSimulator.SimRuntime.", ""))
@@ -3507,13 +3467,38 @@ class iOSSimulatorProcessController(RemoteProcessController):
 
         print(f"{appFullPath}")
 
-        simulatorID = self.startSimulator(self.runtimeID, self.deviceTypeID)
-        if simulatorID:
-            # Simulators created by us are deleted in destroy().
-            self.simulatorID = simulatorID
+        sys.stdout.write(f"checking for iOS simulator device {self.device}... ")
+        sys.stdout.flush()
 
         simulator = iOSSimulatorDevice(self.device)
+
+        if simulator.exists():
+            print("ok")
+        else:
+            print("not found")
+
+            sys.stdout.write(f"creating iOS simulator device {self.device}... ")
+            sys.stdout.flush()
+            # Simulators created by us are deleted in destroy().
+            self.simulatorID = run(
+                'xcrun simctl create "{0}" {1} {2}'.format(self.device, self.deviceTypeID, self.runtimeID)
+            )
+            print(f"{self.simulatorID}")
+
         if not simulator.isBooted():
+            sys.stdout.write("launching simulator... ")
+            sys.stdout.flush()
+            # Booting right after a shutdown, as restartControllerApp does, can fail for a few seconds.
+            for attempt in range(20):
+                try:
+                    run('xcrun simctl boot "{0}"'.format(self.device))
+                    break
+                except RuntimeError:
+                    if attempt == 19:
+                        raise
+                    time.sleep(1.0)
+            print("ok")
+
             sys.stdout.write("waiting for simulator to boot... ")
             sys.stdout.flush()
             t = time.time()
