@@ -1,16 +1,13 @@
 name: Prune ccache
 
-# Runs after each workflow that saves ccache entries, so it prunes once that run's entries are saved.
+# The workflows that save ccache entries skip some pushes, so this one has no path filter.
 on:
-  # zizmor: ignore[dangerous-triggers] This workflow checks out no code and acts only on runs that pushes started.
-  workflow_run:
-    workflows: ["CI", "CI Linux", "C++", "Python"]
-    types: [completed]
+  push:
     branches: ["main"]
 
-# Runs queue and run one at a time, so two runs never delete the same entry.
+# Runs on a branch queue and run one at a time, so two runs never delete the same entry.
 concurrency:
-  group: ${{ github.workflow }}
+  group: ${{ github.workflow }}-${{ github.ref }}
   queue: max
 
 permissions:
@@ -21,20 +18,20 @@ jobs:
   # superseded entries fill the cache store, and GitHub evicts entries that are still in use to make room.
   prune-ccache:
     name: Prune ccache entries
-    if: github.repository == 'zeroc-ice/ice' && github.event.workflow_run.event == 'push'
+    if: github.repository == 'zeroc-ice/ice'
     runs-on: ubuntu-24.04
     permissions:
       actions: write
     steps:
-      # A key such as ccache-ci-release-Linux-24.04-X64-<commit SHA>- names its job once the SHA is removed. The
-      # trailing dash is ccache-action's.
+      # The CI, CI Linux, C++, and Python workflows save ccache entries on the same branch. A key such as
+      # ccache-ci-release-Linux-24.04-X64-<commit SHA>- names its job once the SHA is removed. The trailing dash is
+      # ccache-action's.
       - name: Delete all but the newest entry of each job
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          BRANCH: ${{ github.event.workflow_run.head_branch }}
         run: |
-          gh cache list --ref "refs/heads/$BRANCH" --key ccache- --limit 1000 --json id,key,createdAt \
+          gh cache list --ref "$GITHUB_REF" --key ccache- --limit 1000 --json id,key,createdAt \
             --jq 'group_by(.key | sub("-[0-9a-f]{40}-?$"; "")) | .[] | sort_by(.createdAt) | .[:-1][] | "\(.id) \(.key)"' |
           while read -r id key; do
             echo "Deleting $key"
