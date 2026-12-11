@@ -1206,6 +1206,84 @@ allTests(Test::TestHelper* helper, const string& /*testDir*/, bool p12)
             fact->destroyServer(server);
             comm->destroy();
         }
+
+#ifdef ICE_USE_SCHANNEL
+        // The server presents c_rsa_ca1, a certificate that only allows client authentication.
+        initData.properties = createClientProps(defaultProps, p12, "", "cacert1");
+        comm = initialize(initData);
+        fact = ICE_CHECKED_CAST(Test::ServerFactoryPrx, comm->stringToProxy(factoryRef));
+        test(fact);
+        d = createServerProps(defaultProps, p12, "c_rsa_ca1", "");
+        d["IceSSL.VerifyPeer"] = "0";
+        server = fact->createServer(d);
+        try
+        {
+            server->ice_ping();
+            test(false);
+        }
+        catch(const SecurityException&)
+        {
+            // Expected.
+        }
+        catch(const LocalException& ex)
+        {
+            cerr << ex << endl;
+            test(false);
+        }
+        fact->destroyServer(server);
+        comm->destroy();
+
+        // The client presents s_rsa_ca1, a certificate that only allows server authentication.
+        initData.properties = createClientProps(defaultProps, p12, "s_rsa_ca1", "cacert1");
+        comm = initialize(initData);
+        fact = ICE_CHECKED_CAST(Test::ServerFactoryPrx, comm->stringToProxy(factoryRef));
+        test(fact);
+        d = createServerProps(defaultProps, p12, "s_rsa_ca1", "cacert1");
+        d["IceSSL.VerifyPeer"] = "2";
+        server = fact->createServer(d);
+        try
+        {
+            server->ice_ping();
+            test(false);
+        }
+        catch(const ConnectionLostException&)
+        {
+            // Expected.
+        }
+        catch(const LocalException& ex)
+        {
+            cerr << ex << endl;
+            test(false);
+        }
+        fact->destroyServer(server);
+        comm->destroy();
+
+        // The client presents c_rsa_ca2. This certificate allows client authentication, but its root certificate
+        // only allows server authentication.
+        initData.properties = createClientProps(defaultProps, p12, "c_rsa_ca2", "cacert2");
+        comm = initialize(initData);
+        fact = ICE_CHECKED_CAST(Test::ServerFactoryPrx, comm->stringToProxy(factoryRef));
+        test(fact);
+        d = createServerProps(defaultProps, p12, "s_rsa_ca2", "cacert2");
+        d["IceSSL.VerifyPeer"] = "2";
+        server = fact->createServer(d);
+        try
+        {
+            server->ice_ping();
+            test(false);
+        }
+        catch(const ConnectionLostException&)
+        {
+            // Expected.
+        }
+        catch(const LocalException& ex)
+        {
+            cerr << ex << endl;
+            test(false);
+        }
+        fact->destroyServer(server);
+        comm->destroy();
+#endif
     }
     cout << "ok" << endl;
 
