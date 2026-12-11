@@ -908,8 +908,8 @@ Gen::TypesVisitor::visitDictionary(const DictionaryPtr& p)
     out << nl << "/// - returns: `" << fixIdent(name) << "` - The dictionary read from the stream.";
     out << nl << "public static func read(from istr: " << istr << ") throws -> " << fixIdent(name);
     out << sb;
-    out << nl << "let sz = try Swift.Int(istr.readSize())";
-    out << nl << "var v = " << fixIdent(name) << "()";
+    out << nl << "let sz = try istr.readAndCheckSeqSize(minSize: " << minWireSize << ")";
+    out << nl << "var v = " << fixIdent(name) << "(minimumCapacity: sz)";
     if(isClassType(p->valueType()))
     {
         out << nl << "let e = " << getUnqualified("Ice.DictEntryArray", swiftModule) << "<" << keyType << ", "
