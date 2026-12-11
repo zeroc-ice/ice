@@ -79,7 +79,6 @@ class ControllerDriver(Driver):
                 "bt-client=",
                 "bt-server=",
                 "bt-image=",
-                "boot-ios-simulator",
             ],
         )
 
@@ -99,9 +98,6 @@ class ControllerDriver(Driver):
         print("--bt-client=<serial>  Emulator running the IceBT client (e.g. emulator-5554).")
         print("--bt-server=<serial>  Emulator running the IceBT server (e.g. emulator-5556).")
         print("--bt-image=<sdk>      System image used to create the AVDs for --bt-emulators.")
-        print("")
-        print("iOS harness options (exit without starting a controller):")
-        print("--boot-ios-simulator  Start booting the simulator the iOS tests run on, creating it if needed.")
 
     def __init__(self, options: list[Option], *args: Any, **kargs: Any):
         Driver.__init__(self, options, *args, **kargs)
@@ -114,7 +110,6 @@ class ControllerDriver(Driver):
         self.btClient = ""  # emulator serial running the IceBT client
         self.btServer = ""  # emulator serial running the IceBT server
         self.btImage = ""  # system image used to create the AVDs
-        self.bootIOSSimulator = False  # when set, start booting the iOS simulator and exit
         # NB: don't add a self.device here -- parseOptions consumes the options it recognizes, so a
         # self.device would swallow --device before the per-mapping Config can read it. The per-device
         # Bluetooth modes read the emulator serial from the config instead (see runBluetoothDevice).
@@ -129,7 +124,6 @@ class ControllerDriver(Driver):
                 "bt-client": "btClient",
                 "bt-server": "btServer",
                 "bt-image": "btImage",
-                "boot-ios-simulator": "bootIOSSimulator",
             },
         )
 
@@ -143,8 +137,6 @@ class ControllerDriver(Driver):
             return self.runBluetoothPrepare()
         if self.btSetup or self.btDiagnostics:
             return self.runBluetoothDevice()
-        if self.bootIOSSimulator:
-            return self.runBootIOSSimulator()
 
         self.initCommunicator()
         import Ice
@@ -354,15 +346,6 @@ class ControllerDriver(Driver):
         if self.btDiagnostics:
             controller.diagnostics()
 
-        return 0
-
-    def runBootIOSSimulator(self) -> int:
-        # Booting a new simulator takes minutes, so CI starts it before building the tests. The tests then use this
-        # simulator, waiting for the boot to finish if it hasn't.
-        from Util import iOSSimulatorProcessController
-
-        runtimeID, deviceTypeID = iOSSimulatorProcessController.findDeviceType()
-        iOSSimulatorProcessController.startSimulator(runtimeID, deviceTypeID)
         return 0
 
     def getCurrent(

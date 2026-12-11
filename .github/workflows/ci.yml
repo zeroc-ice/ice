@@ -382,12 +382,6 @@ jobs:
         shell: bash
         if: (runner.os == 'macOS') && (matrix.config == 'ios')
 
-      # Booting a new simulator takes minutes, so it boots while the tests build.
-      - name: Start booting the iOS simulator
-        run: python3 scripts/Controller.py --boot-ios-simulator
-        shell: bash
-        if: matrix.config == 'ios'
-
       - name: Setup Cache
         uses: ./.github/actions/setup-cache
         with:
