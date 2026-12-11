@@ -6,7 +6,6 @@
 #include "Parser.h"
 
 #include <cstdio>
-#include <functional>
 #include <string>
 #include <vector>
 
@@ -19,7 +18,7 @@ namespace Slice
         Preprocessor(
             const std::string& fileName,
             const std::vector<std::string>& args,
-            std::function<void(const Diagnostic&)> diagnosticHandler = writeDiagnostic);
+            DiagnosticHandler diagnosticHandler = writeDiagnostic);
         Preprocessor(const Preprocessor&) = delete;
         Preprocessor& operator=(const Preprocessor&) = delete;
         ~Preprocessor();
@@ -35,7 +34,7 @@ namespace Slice
 
         const std::string _fileName;
         const std::vector<std::string> _args;
-        const std::function<void(const Diagnostic&)> _diagnosticHandler;
+        const DiagnosticHandler _diagnosticHandler;
         FILE* _cppHandle{nullptr};
     };
 }

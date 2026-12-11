@@ -199,14 +199,15 @@ namespace Slice
         Severity severity;
 
         /// The text the diagnostic is about. Its filename is empty when the diagnostic isn't about a file, and its
-        /// lines are 0 when it isn't about a line. A preprocessor diagnostic has a line but no columns: its span is
-        /// empty, at the start of that line.
+        /// lines are 0 when it isn't about a line.
         SourceSpan span;
 
-        /// The message of a preprocessor diagnostic continues with the lines the preprocessor writes after it, such as
-        /// the offending source line and the include chain.
+        /// The diagnostic's message, which can span several lines.
         std::string message;
     };
+
+    /// Receives the errors and warnings of the Slice preprocessor or parser.
+    using DiagnosticHandler = std::function<void(const Diagnostic&)>;
 
     /// Writes @p diagnostic to standard error, as '<file>:<line>: <severity>: <message>'.
     void writeDiagnostic(const Diagnostic& diagnostic);
@@ -1195,7 +1196,7 @@ namespace Slice
         std::function<std::string(const Contained&)> defaultMappedName{nullptr};
 
         /// Receives each error and warning of the parser.
-        std::function<void(const Diagnostic&)> diagnosticHandler{writeDiagnostic};
+        DiagnosticHandler diagnosticHandler{writeDiagnostic};
     };
 
     class Unit final : public Container
@@ -1288,7 +1289,7 @@ namespace Slice
         const std::string _languageName;
         bool _all;
         std::function<std::string(const Contained&)> _defaultMappedName;
-        std::function<void(const Diagnostic&)> _diagnosticHandler;
+        DiagnosticHandler _diagnosticHandler;
         int _errors{0};
         std::string _currentDocComment;
         int _currentIncludeLevel{0};

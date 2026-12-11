@@ -21,15 +21,6 @@ namespace Slice
     /// Converts a string to camel case. For example, "MyClass" becomes "myClass".
     std::string toCamelCase(const std::string& s);
 
-    /// Emits a message of mcpp's error output, such as a diagnostic or mcpp's error count. A diagnostic starts with a
-    /// '<file>:<line>: <severity>: <text>' line, where severity is 'error', 'fatal error', or 'warning', and continues
-    /// with lines such as the offending source line. @p handler receives the diagnostics, and the other messages go to
-    /// standard error.
-    void emitMcppMessage(const std::function<void(const Diagnostic&)>& handler, std::string_view message);
-
-    /// Splits mcpp's error output into messages, each diagnostic with the lines that follow it, and drops mcpp's
-    /// warnings about CR+LF line endings and a missing final newline.
-    std::vector<std::string> splitMcppMessages(const std::string& message);
     void printGeneratedHeader(IceInternal::Output& out, std::string_view path, std::string_view commentStyle = "//");
 #ifdef _WIN32
     std::vector<std::string> argvToArgs(int argc, wchar_t* argv[]);
