@@ -133,7 +133,7 @@ def main() -> None:
             for options in runs:
                 commands.append([executable] + options + includes + [path])
 
-    print(f"Running the Slice compilers {len(commands)} times on {len(slice_files)} Slice files...")
+    print(f"Running the Slice compilers {len(commands)} times on {len(slice_files)} Slice files...", flush=True)
     with ThreadPoolExecutor(max_workers=os.cpu_count()) as executor:
         # Iterating the results re-raises the exception of a run that couldn't start, such as a missing compiler.
         exit_statuses = list(executor.map(run, commands))
