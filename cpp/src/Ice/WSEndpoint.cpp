@@ -78,7 +78,7 @@ checkResourceAndHost(const string& resource, const EndpointIPtr& delegate)
     {
         return "the host of the WebSocket endpoint contains a space or a control character";
     }
-    return 0;
+    return ICE_NULLPTR;
 }
 
 }
