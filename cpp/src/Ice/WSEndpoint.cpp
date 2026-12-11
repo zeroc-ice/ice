@@ -64,7 +64,7 @@ hasSpaceOrControlCharacter(const string& value)
 
 //
 // Checks the resource of a WebSocket endpoint and the host of its underlying endpoint. Returns the description
-// of the first problem found, or 0 when the resource and the host are valid.
+// of the first problem found, or null when the resource and the host are valid.
 //
 const char*
 checkResourceAndHost(const string& resource, const EndpointIPtr& delegate)
