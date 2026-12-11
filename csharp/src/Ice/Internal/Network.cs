@@ -431,11 +431,15 @@ internal sealed class Network
     private const ushort TcpInitialRtoUnspecifiedRtt = 0xFFFF;
     private const byte TcpInitialRtoNoSynRetransmissions = 0xFE;
 
-    // Windows resends the SYN of a refused connect for about 2 seconds. A refused connect to a loopback address fails at
-    // once with this option. Windows versions older than 10.0.16299 reject it, which leaves the default behavior.
+    // Windows resends the SYN of a refused connect for about 2 seconds. With this option, a refused connect to a loopback
+    // address fails at once. Windows 10.0.16299 is the first version that supports
+    // TCP_INITIAL_RTO_NO_SYN_RETRANSMISSIONS. Earlier versions read it as a large retransmission count, so a refused
+    // connect takes about 2 minutes to fail.
     internal static void disableLoopbackSynRetransmissions(Socket socket, EndPoint addr)
     {
-        if (AssemblyUtil.isWindows && addr is IPEndPoint ipEndPoint && IPAddress.IsLoopback(ipEndPoint.Address))
+        if (OperatingSystem.IsWindowsVersionAtLeast(10, 0, 16299) &&
+            addr is IPEndPoint ipEndPoint &&
+            IPAddress.IsLoopback(ipEndPoint.Address))
         {
             // TCP_INITIAL_RTO_PARAMETERS is a USHORT Rtt and a UCHAR MaxSynRetransmissions, padded to 4 bytes.
             byte[] parameters = new byte[4];
@@ -447,7 +451,7 @@ internal sealed class Network
             }
             catch (System.Net.Sockets.SocketException)
             {
-                // Keep the default behavior on Windows versions that reject the option.
+                // The option only makes a refused connect fail sooner, so the connect goes ahead without it.
             }
         }
     }

@@ -463,14 +463,31 @@ namespace
     }
 
 #if defined(_WIN32)
-    // Windows resends the SYN of a refused connect for about 2 seconds. A refused connect to a loopback address fails
-    // at once with this option. Windows versions older than 10.0.16299 reject it, which leaves the default behavior.
+    // Windows 10.0.16299 is the first version that supports TCP_INITIAL_RTO_NO_SYN_RETRANSMISSIONS. Earlier versions
+    // read it as a large retransmission count, so a refused connect takes about 2 minutes to fail.
+    bool supportsNoSynRetransmissions()
+    {
+        // Unlike GetVersionEx and VerifyVersionInfo, RtlGetVersion reports the actual version whatever the
+        // application's manifest says.
+        static const bool supported = []
+        {
+            using RtlGetVersionFunction = LONG(WINAPI*)(PRTL_OSVERSIONINFOW);
+            auto rtlGetVersion = reinterpret_cast<RtlGetVersionFunction>(
+                GetProcAddress(GetModuleHandleW(L"ntdll.dll"), "RtlGetVersion"));
+            RTL_OSVERSIONINFOW version{sizeof(version)};
+            return rtlGetVersion && rtlGetVersion(&version) == 0 && version.dwBuildNumber >= 16299;
+        }();
+        return supported;
+    }
+
+    // Windows resends the SYN of a refused connect for about 2 seconds. With this option, a refused connect to a
+    // loopback address fails at once.
     void disableLoopbackSynRetransmissions(SOCKET fd, const Address& addr)
     {
         bool loopback =
             (addr.saStorage.ss_family == AF_INET && (ntohl(addr.saIn.sin_addr.s_addr) & 0xFF000000u) == 0x7F000000u) ||
             (addr.saStorage.ss_family == AF_INET6 && IN6_IS_ADDR_LOOPBACK(&addr.saIn6.sin6_addr));
-        if (loopback)
+        if (loopback && supportsNoSynRetransmissions())
         {
             TCP_INITIAL_RTO_PARAMETERS parameters{
                 TCP_INITIAL_RTO_UNSPECIFIED_RTT,
