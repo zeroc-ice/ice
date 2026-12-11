@@ -856,8 +856,14 @@ SecureTransport::SSLEngine::validationCallback(SecTrustRef trust, const Connecti
     }
 
     UniqueRef<CFMutableArrayRef> policies(CFArrayCreateMutable(kCFAllocatorDefault, 0, &kCFTypeArrayCallBacks));
-    // Add SSL trust policy if we need to check the certificate name, otherwise use basic x509 policy.
-    if (getCheckCertName() && !host.empty())
+    // Use the SSL client policy for a client's certificate. For a server's certificate, use the SSL server policy if we
+    // need to check the certificate name, otherwise use the basic x509 policy.
+    if (info->incoming)
+    {
+        UniqueRef<SecPolicyRef> policy(SecPolicyCreateSSL(false, nullptr));
+        CFArrayAppendValue(policies.get(), policy.get());
+    }
+    else if (getCheckCertName() && !host.empty())
     {
         UniqueRef<CFStringRef> hostref(toCFString(string(host)));
         UniqueRef<SecPolicyRef> policy(SecPolicyCreateSSL(true, hostref.get()));
