@@ -3727,7 +3727,7 @@ Slice::Struct::usesClasses() const
         DataMemberPtr q = dynamic_pointer_cast<DataMember>(p);
         if (q)
         {
-            if (q->type()->usesClasses())
+            if (q->type() && q->type()->usesClasses())
             {
                 return true;
             }
@@ -3814,7 +3814,7 @@ Slice::Sequence::setTypeMetadata(MetadataList metadata)
 bool
 Slice::Sequence::usesClasses() const
 {
-    return _type->usesClasses();
+    return _type && _type->usesClasses();
 }
 
 size_t
@@ -3902,7 +3902,7 @@ Slice::Dictionary::setValueMetadata(MetadataList metadata)
 bool
 Slice::Dictionary::usesClasses() const
 {
-    return _valueType->usesClasses();
+    return _valueType && _valueType->usesClasses();
 }
 
 size_t
