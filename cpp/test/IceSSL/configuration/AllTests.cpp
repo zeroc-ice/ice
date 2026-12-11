@@ -765,7 +765,9 @@ testCertificateVerification(
     }
     fact->destroyServer(server);
     comm->destroy();
+#endif
 
+#if defined(ICE_USE_SCHANNEL) || defined(ICE_USE_SECURE_TRANSPORT)
     // The client presents ca1/server, a certificate that only allows server authentication.
     initData.properties = createClientProps(defaultProps, p12, "ca1/server", "ca1/ca1");
     comm = initialize(initData);
@@ -789,7 +791,9 @@ testCertificateVerification(
     }
     fact->destroyServer(server);
     comm->destroy();
+#endif
 
+#ifdef ICE_USE_SCHANNEL
     // The client presents ca2/client. This certificate allows client authentication, but its root certificate only
     // allows server authentication.
     initData.properties = createClientProps(defaultProps, p12, "ca2/client", "ca2/ca2");
