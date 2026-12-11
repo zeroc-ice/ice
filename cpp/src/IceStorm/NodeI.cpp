@@ -367,12 +367,9 @@ NodeI::merge(const set<int>& coordinatorSet)
         }
         _mergeTask = nullptr;
 
-        // If the node is currently in an election, or reorganizing
-        // then we're done.
-        if (_state == NodeState::NodeStateElection || _state == NodeState::NodeStateReorganization)
-        {
-            return;
-        }
+        // check() schedules the merge only when inactive or normal, and invitation() clears _mergeTask before starting
+        // an election.
+        assert(_state != NodeState::NodeStateElection && _state != NodeState::NodeStateReorganization);
 
         // This state change prevents this node from accepting
         // invitations while the merge is executing.
