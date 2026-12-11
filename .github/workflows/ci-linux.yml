@@ -4,8 +4,41 @@ on:
   workflow_dispatch:
   push:
     branches: ["main"]
+    # CI Linux builds and tests only C++, Python, and PHP, so skip changes that touch only other files.
+    paths:
+      - "**"
+      - "!changelog.d/**"
+      - "!packaging/**"
+      - "!*.md"
+      - "!.github/**"
+      - ".github/workflows/ci-linux.yml"
+      - "!csharp/**"
+      - "!doxygen/**"
+      - "!java/**"
+      - "!js/**"
+      - "!matlab/**"
+      - "!ruby/**"
+      - "!swift/**"
+      - "!Package.swift"
+      - "!Package.resolved"
   pull_request:
     branches: ["main"]
+    paths:
+      - "**"
+      - "!changelog.d/**"
+      - "!packaging/**"
+      - "!*.md"
+      - "!.github/**"
+      - ".github/workflows/ci-linux.yml"
+      - "!csharp/**"
+      - "!doxygen/**"
+      - "!java/**"
+      - "!js/**"
+      - "!matlab/**"
+      - "!ruby/**"
+      - "!swift/**"
+      - "!Package.swift"
+      - "!Package.resolved"
 
 # A new pull request run cancels the one in progress. Push and manual runs on a branch queue and run one at a time,
 # which leaves runners for pull requests.

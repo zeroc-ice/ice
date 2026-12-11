@@ -4,9 +4,26 @@ on:
   workflow_dispatch:
   push:
     branches: ["main"]
+    # Skip changes that touch only files CI doesn't build or test.
+    paths:
+      - "**"
+      - "!changelog.d/**"
+      - "!packaging/**"
+      - "!*.md"
+      - "!.github/**"
+      - ".github/workflows/ci.yml"
+      - ".github/actions/**"
   pull_request:
     # The branches below must be a subset of the branches above
     branches: ["main"]
+    paths:
+      - "**"
+      - "!changelog.d/**"
+      - "!packaging/**"
+      - "!*.md"
+      - "!.github/**"
+      - ".github/workflows/ci.yml"
+      - ".github/actions/**"
 
 # A new pull request run cancels the one in progress. Push and manual runs on a branch queue and run one at a time, so
 # each run starts after the one before it has saved its ccache entries.
