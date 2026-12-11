@@ -221,6 +221,7 @@ internal sealed class StreamSocket
                 {
                     Network.doBind(_fd, _sourceAddr);
                 }
+                Network.disableLoopbackSynRetransmissions(_fd, addr);
                 _writeEventArgs.RemoteEndPoint = addr;
                 _writeEventArgs.UserToken = state;
                 return !_fd.ConnectAsync(_writeEventArgs);

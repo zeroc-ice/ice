@@ -1,5 +1,6 @@
 // Copyright (c) ZeroC, Inc.
 
+using System.Buffers.Binary;
 using System.Globalization;
 using System.Net;
 using System.Net.NetworkInformation;
@@ -421,6 +422,37 @@ internal sealed class Network
         {
             closeSocketNoThrow(socket);
             throw new Ice.SocketException(ex);
+        }
+    }
+
+    // SIO_TCP_INITIAL_RTO and the TCP_INITIAL_RTO_PARAMETERS values it takes, from mstcpip.h. See
+    // https://learn.microsoft.com/windows/win32/api/mstcpip/ns-mstcpip-tcp_initial_rto_parameters.
+    private const IOControlCode SioTcpInitialRto = (IOControlCode)0x98000011;
+    private const ushort TcpInitialRtoUnspecifiedRtt = 0xFFFF;
+    private const byte TcpInitialRtoNoSynRetransmissions = 0xFE;
+
+    // Windows resends the SYN of a refused connect for about 2 seconds. With this option, a refused connect to a loopback
+    // address fails at once. Windows 10.0.16299 is the first version that supports
+    // TCP_INITIAL_RTO_NO_SYN_RETRANSMISSIONS. Earlier versions read it as a large retransmission count, so a refused
+    // connect takes about 2 minutes to fail.
+    internal static void disableLoopbackSynRetransmissions(Socket socket, EndPoint addr)
+    {
+        if (OperatingSystem.IsWindowsVersionAtLeast(10, 0, 16299) &&
+            addr is IPEndPoint ipEndPoint &&
+            IPAddress.IsLoopback(ipEndPoint.Address))
+        {
+            // TCP_INITIAL_RTO_PARAMETERS is a USHORT Rtt and a UCHAR MaxSynRetransmissions, padded to 4 bytes.
+            byte[] parameters = new byte[4];
+            BinaryPrimitives.WriteUInt16LittleEndian(parameters, TcpInitialRtoUnspecifiedRtt);
+            parameters[2] = TcpInitialRtoNoSynRetransmissions;
+            try
+            {
+                socket.IOControl(SioTcpInitialRto, parameters, null);
+            }
+            catch (System.Net.Sockets.SocketException)
+            {
+                // The option only makes a refused connect fail sooner, so the connect goes ahead without it.
+            }
         }
     }
 

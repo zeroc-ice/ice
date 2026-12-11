@@ -461,6 +461,42 @@ namespace
         }
         return result;
     }
+
+#if defined(_WIN32)
+    // Windows 10.0.16299 is the first version that supports TCP_INITIAL_RTO_NO_SYN_RETRANSMISSIONS. Earlier versions
+    // read it as a large retransmission count, so a refused connect takes about 2 minutes to fail.
+    bool supportsNoSynRetransmissions()
+    {
+        // Unlike GetVersionEx and VerifyVersionInfo, RtlGetVersion reports the actual version whatever the
+        // application's manifest says.
+        static const bool supported = []
+        {
+            using RtlGetVersionFunction = LONG(WINAPI*)(PRTL_OSVERSIONINFOW);
+            auto rtlGetVersion = reinterpret_cast<RtlGetVersionFunction>(
+                GetProcAddress(GetModuleHandleW(L"ntdll.dll"), "RtlGetVersion"));
+            RTL_OSVERSIONINFOW version{sizeof(version)};
+            return rtlGetVersion && rtlGetVersion(&version) == 0 && version.dwBuildNumber >= 16299;
+        }();
+        return supported;
+    }
+
+    // Windows resends the SYN of a refused connect for about 2 seconds. With this option, a refused connect to a
+    // loopback address fails at once.
+    void disableLoopbackSynRetransmissions(SOCKET fd, const Address& addr)
+    {
+        bool loopback =
+            (addr.saStorage.ss_family == AF_INET && (ntohl(addr.saIn.sin_addr.s_addr) & 0xFF000000u) == 0x7F000000u) ||
+            (addr.saStorage.ss_family == AF_INET6 && IN6_IS_ADDR_LOOPBACK(&addr.saIn6.sin6_addr));
+        if (loopback && supportsNoSynRetransmissions())
+        {
+            TCP_INITIAL_RTO_PARAMETERS parameters{
+                TCP_INITIAL_RTO_UNSPECIFIED_RTT,
+                TCP_INITIAL_RTO_NO_SYN_RETRANSMISSIONS};
+            DWORD bytes;
+            WSAIoctl(fd, SIO_TCP_INITIAL_RTO, &parameters, sizeof(parameters), nullptr, 0, &bytes, nullptr, nullptr);
+        }
+    }
+#endif
 }
 
 ReadyCallback::~ReadyCallback() = default; // Out of line to avoid weak vtable
@@ -1599,6 +1635,10 @@ IceInternal::doConnect(SOCKET fd, const Address& addr, const Address& sourceAddr
         doBind(fd, sourceAddr);
     }
 
+#if defined(_WIN32)
+    disableLoopbackSynRetransmissions(fd, addr);
+#endif
+
 repeatConnect:
     int size = getAddressStorageSize(addr);
     assert(size != 0);
@@ -1892,6 +1932,8 @@ IceInternal::doConnectAsync(SOCKET fd, const Address& addr, const Address& sourc
     {
         throw SocketException(__FILE__, __LINE__, getSocketErrno());
     }
+
+    disableLoopbackSynRetransmissions(fd, addr);
 
     if (!ConnectEx(fd, &addr.sa, size, nullptr, 0, nullptr, &info))
     {
