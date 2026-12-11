@@ -4,8 +4,8 @@ Generates a code coverage report for the C++ modules and executables with Micros
 
 .DESCRIPTION
 Builds the C++ source tree in the current working directory with coverage instrumentation, runs every Slice compiler
-on every Slice file in each of its modes, runs the tests, writes the coverage data in Cobertura format to
-coverage\coverage.cobertura.xml and in lcov format to coverage\lcov.info, and cleans the build. The report also counts
+on every Slice file, runs the tests, writes the coverage data in Cobertura format to coverage\coverage.cobertura.xml
+and in lcov format to coverage\lcov.info, and cleans the build. The report also counts
 the header code that only the tests use, but not the test code itself.
 
 The Cobertura file reports the code of each module apart, and of each template instantiation in it. The lcov file

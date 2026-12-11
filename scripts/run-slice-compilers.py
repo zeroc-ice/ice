@@ -6,7 +6,8 @@ Runs every Slice compiler on every Slice file in the repository, once for each o
 
 The C++ code coverage scripts run it so that the report covers each Slice compiler on every input the repository has,
 and not only on the inputs and options of its own language mapping's build. Many inputs are meant to fail, such as the
-Slice error detection tests, and the script doesn't check what the compilers report.
+Slice error detection tests, so the script accepts the compilers' failure exit status and fails only when a compiler
+crashes.
 
 usage: run-slice-compilers.py BINDIR
 """
@@ -98,16 +99,16 @@ COMMAND_LINE_RUNS = [
 ]
 
 
-def run(command: list[str]) -> None:
+def run(command: list[str]) -> int:
     # Each run writes to its own directory, so runs on files with the same name don't overwrite each other.
-    with tempfile.TemporaryDirectory() as output_dir:
-        subprocess.run(
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as output_dir:
+        return subprocess.run(
             command + ["--output-dir", output_dir],
             cwd=output_dir,
             stdin=subprocess.DEVNULL,
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,
-        )
+        ).returncode
 
 
 def main() -> None:
@@ -134,8 +135,15 @@ def main() -> None:
 
     print(f"Running the Slice compilers {len(commands)} times on {len(slice_files)} Slice files...")
     with ThreadPoolExecutor(max_workers=os.cpu_count()) as executor:
-        # list() re-raises the exception of a run that couldn't start, such as a missing compiler.
-        list(executor.map(run, commands))
+        # Iterating the results re-raises the exception of a run that couldn't start, such as a missing compiler.
+        exit_statuses = list(executor.map(run, commands))
+
+    # The compilers exit with 0 or 1, so any other exit status is a crash.
+    crashes = [(command, status) for command, status in zip(commands, exit_statuses) if status not in (0, 1)]
+    for command, status in crashes:
+        print(f"exit status {status}: {subprocess.list2cmdline(command)}")
+    if crashes:
+        sys.exit(f"{len(crashes)} Slice compiler runs crashed")
 
 
 if __name__ == "__main__":
