@@ -387,86 +387,29 @@ Slice::toCamelCase(const string& s)
 }
 
 void
-Slice::emitError(string_view file, int line, string_view message)
+Slice::writeDiagnostic(const Diagnostic& diagnostic)
 {
-    if (!file.empty())
+    const SourceSpan& span = diagnostic.span;
+    if (!span.filename.empty())
     {
-        consoleErr << file;
-        if (line != -1)
+        consoleErr << span.filename;
+        if (span.firstLine != 0)
         {
-            consoleErr << ':' << line;
+            consoleErr << ':' << span.firstLine;
         }
         consoleErr << ": ";
     }
-    consoleErr << message << endl;
-}
 
-void
-Slice::emitWarning(string_view file, int line, string_view message)
-{
-    if (!file.empty())
+    switch (diagnostic.severity)
     {
-        consoleErr << file;
-        if (line != -1)
-        {
-            consoleErr << ':' << line;
-        }
-        consoleErr << ": ";
+        case Diagnostic::Severity::Error:
+            consoleErr << "error: ";
+            break;
+        case Diagnostic::Severity::Warning:
+            consoleErr << "warning: ";
+            break;
     }
-    consoleErr << "warning: " << message << endl;
-}
-
-void
-Slice::emitRaw(const char* message)
-{
-    consoleErr << message << flush;
-}
-
-vector<string>
-Slice::filterMcppWarnings(const string& message)
-{
-    constexpr string_view warningPrefix = "warning:";
-    constexpr string_view fromPrefix = "from";
-    constexpr string_view separators = "\n\t ";
-
-    vector<string> in;
-    string::size_type start = 0;
-    string::size_type end;
-    while ((end = message.find('\n', start)) != string::npos)
-    {
-        in.push_back(message.substr(start, end - start));
-        start = end + 1;
-    }
-
-    vector<string> out;
-    for (auto i = in.begin(); i != in.end();)
-    {
-        bool hasWarningPrefix = i->find(warningPrefix) != string::npos;
-        bool hasFilterableWarning = i->find("Converted [CR+LF] to [LF]") != string::npos ||
-                                    i->find("no newline, supplemented newline") != string::npos;
-
-        if (hasWarningPrefix && hasFilterableWarning)
-        {
-            // MCPP warnings are multi-line. The first line contains the warning message, followed by a single-line text
-            // snippet of the code that produced the warning. After this can follow any number of "from" lines.
-            assert(std::distance(i, in.end()) >= 2); // Assert there's at least 2 lines to skip (message & snippet).
-
-            // Immediately skip 2 lines (the message and the snippet). Then skip any "from" lines that followed them.
-            for (i += 2; i != in.end(); i++)
-            {
-                string::size_type index = i->find_first_not_of(separators);
-                if (index == string::npos || i->find(fromPrefix, index) != index)
-                {
-                    break; // This line isn't part of the warning we're skipping. Break, and go back to the outer loop.
-                }
-            }
-            continue; // Continue to the next loop iteration, to check if it's a warning that should be filtered out.
-        }
-
-        // Add this line to the output, and move to the next line. We only reach here if the line wasn't filtered out.
-        out.push_back(*i++ + "\n");
-    }
-    return out;
+    consoleErr << diagnostic.message << endl;
 }
 
 void

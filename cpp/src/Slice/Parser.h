@@ -184,6 +184,35 @@ namespace Slice
     };
 
     // ----------------------------------------------------------------------
+    // Diagnostic
+    // ----------------------------------------------------------------------
+
+    /// An error or warning reported by the Slice preprocessor or parser.
+    struct Diagnostic
+    {
+        enum class Severity
+        {
+            Error,
+            Warning
+        };
+
+        Severity severity;
+
+        /// The text the diagnostic is about. Its filename is empty when the diagnostic isn't about a file, and its
+        /// lines are 0 when it isn't about a line.
+        SourceSpan span;
+
+        /// The diagnostic's message, which can be several lines.
+        std::string message;
+    };
+
+    /// Receives the errors and warnings of the Slice preprocessor or parser.
+    using DiagnosticHandler = std::function<void(const Diagnostic&)>;
+
+    /// Writes @p diagnostic to standard error, as '<file>:<line>: <severity>: <message>'.
+    void writeDiagnostic(const Diagnostic& diagnostic);
+
+    // ----------------------------------------------------------------------
     // Metadata
     // ----------------------------------------------------------------------
 
@@ -1165,6 +1194,9 @@ namespace Slice
         /// Provides a function that returns the default mapped name for a Contained element. nullptr, the default,
         /// is equivalent to using the element's Slice name as its mapped name.
         std::function<std::string(const Contained&)> defaultMappedName{nullptr};
+
+        /// Receives each error and warning of the parser.
+        DiagnosticHandler diagnosticHandler{writeDiagnostic};
     };
 
     class Unit final : public Container
@@ -1257,6 +1289,7 @@ namespace Slice
         const std::string _languageName;
         bool _all;
         std::function<std::string(const Contained&)> _defaultMappedName;
+        DiagnosticHandler _diagnosticHandler;
         int _errors{0};
         std::string _currentDocComment;
         int _currentIncludeLevel{0};

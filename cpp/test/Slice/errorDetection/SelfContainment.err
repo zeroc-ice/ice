@@ -1,1 +1,1 @@
-SelfContainment.ice:10: struct 'x' cannot contain itself
+SelfContainment.ice:10: error: struct 'x' cannot contain itself

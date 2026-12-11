@@ -1,2 +1,2 @@
-IllegalStringLiteral.ice:8: encountered un-escaped CR while scanning a string literal; use '\r' instead
-IllegalStringLiteral.ice:12: encountered invalid control character while scanning a string literal; use '\037' instead
+IllegalStringLiteral.ice:8: error: encountered un-escaped CR while scanning a string literal; use '\r' instead
+IllegalStringLiteral.ice:12: error: encountered invalid control character while scanning a string literal; use '\037' instead

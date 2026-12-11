@@ -10,10 +10,12 @@
 #include <algorithm>
 #include <cassert>
 #include <cerrno>
+#include <charconv>
 #include <cstring>
 #include <fcntl.h>
 #include <fstream>
 #include <iterator>
+#include <optional>
 #include <sys/stat.h>
 #include <sys/types.h>
 #include <vector>
@@ -81,6 +83,104 @@ namespace
         return fp;
     }
 #endif
+
+    // Splits mcpp's error output into messages, each diagnostic with the lines that follow it, and drops mcpp's
+    // warnings about CR+LF line endings and a missing final newline.
+    vector<string> splitMcppMessages(const string& message)
+    {
+        vector<string> messages;
+        bool filtered = false;
+        string::size_type start = 0;
+        string::size_type end;
+        while ((end = message.find('\n', start)) != string::npos)
+        {
+            string_view line{message.data() + start, end - start};
+            start = end + 1;
+
+            // mcpp indents the lines that follow each diagnostic, such as the offending source line and the include
+            // chain. An #error diagnostic also has an empty line, since the #error text ends with its own newline.
+            if (line.empty() || line.front() == ' ')
+            {
+                if (!filtered)
+                {
+                    messages.back() += '\n';
+                    messages.back() += line;
+                }
+                continue;
+            }
+
+            filtered = line.find("warning:") != string_view::npos &&
+                       (line.find("Converted [CR+LF] to [LF]") != string_view::npos ||
+                        line.find("no newline, supplemented newline") != string_view::npos);
+            if (!filtered)
+            {
+                messages.emplace_back(line);
+            }
+        }
+        return messages;
+    }
+
+    // Parses a message of mcpp's error output into a diagnostic, or returns nullopt when the message isn't one. A
+    // diagnostic starts with a '<file>:<line>: <severity>: <text>' line, where severity is 'error', 'fatal error', or
+    // 'warning', and continues with lines such as the offending source line.
+    optional<Diagnostic> parseMcppDiagnostic(string_view message)
+    {
+        // The first line has the location, severity, and text, and the lines after it continue the message.
+        string_view text = message.substr(0, message.find('\n'));
+
+        // The file name can itself contain ':', as in 'C:\', so the location ends at the first ':<line>: '.
+        const char* textEnd = text.data() + text.size();
+        size_t colon = text.find(':');
+        int line = 0;
+        string_view rest;
+        while (colon != string_view::npos)
+        {
+            auto [lineEnd, result] = from_chars(text.data() + colon + 1, textEnd, line);
+            rest = string_view{lineEnd, static_cast<size_t>(textEnd - lineEnd)};
+            if (result == errc{} && rest.substr(0, 2) == ": ")
+            {
+                break;
+            }
+            colon = text.find(':', colon + 1);
+        }
+
+        // A line without a location, such as mcpp's error count, isn't a diagnostic.
+        if (colon == string_view::npos)
+        {
+            return nullopt;
+        }
+        rest.remove_prefix(2);
+
+        constexpr string_view warningPrefix = "warning: ";
+        constexpr string_view errorPrefix = "error: ";
+        constexpr string_view fatalErrorPrefix = "fatal error: ";
+        Diagnostic::Severity severity;
+        if (rest.substr(0, warningPrefix.size()) == warningPrefix)
+        {
+            severity = Diagnostic::Severity::Warning;
+            rest.remove_prefix(warningPrefix.size());
+        }
+        else if (rest.substr(0, errorPrefix.size()) == errorPrefix)
+        {
+            severity = Diagnostic::Severity::Error;
+            rest.remove_prefix(errorPrefix.size());
+        }
+        else if (rest.substr(0, fatalErrorPrefix.size()) == fatalErrorPrefix)
+        {
+            severity = Diagnostic::Severity::Error;
+            rest.remove_prefix(fatalErrorPrefix.size());
+        }
+        else
+        {
+            // mcpp writes a severity after each location.
+            assert(false);
+            return nullopt;
+        }
+        return Diagnostic{
+            severity,
+            SourceSpan{string{text.substr(0, colon)}, line, 0, line, 0},
+            string{rest} + string{message.substr(text.size())}};
+    }
 }
 
 //
@@ -101,9 +201,13 @@ extern "C" int mcpp_lib_main(int argc, char** argv);
 extern "C" void mcpp_use_mem_buffers(int tf);
 extern "C" char* mcpp_get_mem_buffer(Outdest od);
 
-Slice::Preprocessor::Preprocessor(const string& fileName, const vector<string>& args)
+Slice::Preprocessor::Preprocessor(
+    const string& fileName,
+    const vector<string>& args,
+    DiagnosticHandler diagnosticHandler)
     : _fileName(fullPath(fileName)),
-      _args(args)
+      _args(args),
+      _diagnosticHandler(std::move(diagnosticHandler))
 {
 }
 
@@ -118,7 +222,10 @@ Slice::Preprocessor::~Preprocessor()
         _cppHandle = nullptr;
         if (status != 0)
         {
-            emitWarning(_fileName, -1, "failed to close preprocessor file: " + IceInternal::lastErrorToString());
+            _diagnosticHandler(
+                {Diagnostic::Severity::Warning,
+                 SourceSpan{_fileName},
+                 "failed to close preprocessor file: " + IceInternal::lastErrorToString()});
         }
     }
 }
@@ -232,10 +339,16 @@ Slice::Preprocessor::preprocess(const string& languageArg)
     char* err = mcpp_get_mem_buffer(Err);
     if (err)
     {
-        vector<string> messages = filterMcppWarnings(err);
-        for (const auto& message : messages)
+        for (const auto& message : splitMcppMessages(err))
         {
-            emitRaw(message.c_str());
+            if (auto diagnostic = parseMcppDiagnostic(message))
+            {
+                _diagnosticHandler(*diagnostic);
+            }
+            else
+            {
+                consoleErr << message << endl;
+            }
         }
     }
 

@@ -1,33 +1,33 @@
-OptionalMembers.ice:35: missing tag
-OptionalMembers.ice:36: missing tag
-OptionalMembers.ice:37: 'abc' is not defined
-OptionalMembers.ice:38: invalid tag '0x80000000': tags must be less than or equal to '2147483647'
-OptionalMembers.ice:39: invalid tag '-0x80000001': tags cannot be negative
-OptionalMembers.ice:40: invalid tag '-1': tags cannot be negative
-OptionalMembers.ice:42: tag for optional data member 'm8' is already in use
-OptionalMembers.ice:43: invalid tag 'C3' (-1): tags cannot be negative
-OptionalMembers.ice:44: invalid tag 'C4' (2147483649): tags must be less than or equal to '2147483647'
-OptionalMembers.ice:45: constant 'C5' cannot be used as an integer constant
-OptionalMembers.ice:47: tag for optional data member 'm13' is already in use
-OptionalMembers.ice:48: enumerator 'e2' could designate '::Test::E::e2' or '::Test::Ebis::e2' or '::Test::Eter::e2'
-OptionalMembers.ice:50: tag for optional data member 'm16' is already in use
-OptionalMembers.ice:65: missing tag
-OptionalMembers.ice:66: missing tag
-OptionalMembers.ice:67: 'abc' is not defined
-OptionalMembers.ice:68: invalid tag '0x80000000': tags must be less than or equal to '2147483647'
-OptionalMembers.ice:69: invalid tag '-0x80000001': tags cannot be negative
-OptionalMembers.ice:70: invalid tag '-1': tags cannot be negative
-OptionalMembers.ice:72: tag for optional data member 'm8' is already in use
-OptionalMembers.ice:73: invalid tag 'C3' (-1): tags cannot be negative
-OptionalMembers.ice:74: invalid tag 'C4' (2147483649): tags must be less than or equal to '2147483647'
-OptionalMembers.ice:75: constant 'C5' cannot be used as an integer constant
-OptionalMembers.ice:77: tag for optional data member 'm13' is already in use
-OptionalMembers.ice:80: tag for optional data member 'm16' is already in use
-OptionalMembers.ice:95: optional data members are not supported in structs
-OptionalMembers.ice:96: optional data members are not supported in structs
-OptionalMembers.ice:104: types that use classes cannot be marked with 'optional'
-OptionalMembers.ice:106: types that use classes cannot be marked with 'optional'
-OptionalMembers.ice:108: types that use classes cannot be marked with 'optional'
-OptionalMembers.ice:114: types that use classes cannot be marked with 'optional'
-OptionalMembers.ice:115: types that use classes cannot be marked with 'optional'
-OptionalMembers.ice:117: types that use classes cannot be marked with 'optional'
+OptionalMembers.ice:35: error: missing tag
+OptionalMembers.ice:36: error: missing tag
+OptionalMembers.ice:37: error: 'abc' is not defined
+OptionalMembers.ice:38: error: invalid tag '0x80000000': tags must be less than or equal to '2147483647'
+OptionalMembers.ice:39: error: invalid tag '-0x80000001': tags cannot be negative
+OptionalMembers.ice:40: error: invalid tag '-1': tags cannot be negative
+OptionalMembers.ice:42: error: tag for optional data member 'm8' is already in use
+OptionalMembers.ice:43: error: invalid tag 'C3' (-1): tags cannot be negative
+OptionalMembers.ice:44: error: invalid tag 'C4' (2147483649): tags must be less than or equal to '2147483647'
+OptionalMembers.ice:45: error: constant 'C5' cannot be used as an integer constant
+OptionalMembers.ice:47: error: tag for optional data member 'm13' is already in use
+OptionalMembers.ice:48: error: enumerator 'e2' could designate '::Test::E::e2' or '::Test::Ebis::e2' or '::Test::Eter::e2'
+OptionalMembers.ice:50: error: tag for optional data member 'm16' is already in use
+OptionalMembers.ice:65: error: missing tag
+OptionalMembers.ice:66: error: missing tag
+OptionalMembers.ice:67: error: 'abc' is not defined
+OptionalMembers.ice:68: error: invalid tag '0x80000000': tags must be less than or equal to '2147483647'
+OptionalMembers.ice:69: error: invalid tag '-0x80000001': tags cannot be negative
+OptionalMembers.ice:70: error: invalid tag '-1': tags cannot be negative
+OptionalMembers.ice:72: error: tag for optional data member 'm8' is already in use
+OptionalMembers.ice:73: error: invalid tag 'C3' (-1): tags cannot be negative
+OptionalMembers.ice:74: error: invalid tag 'C4' (2147483649): tags must be less than or equal to '2147483647'
+OptionalMembers.ice:75: error: constant 'C5' cannot be used as an integer constant
+OptionalMembers.ice:77: error: tag for optional data member 'm13' is already in use
+OptionalMembers.ice:80: error: tag for optional data member 'm16' is already in use
+OptionalMembers.ice:95: error: optional data members are not supported in structs
+OptionalMembers.ice:96: error: optional data members are not supported in structs
+OptionalMembers.ice:104: error: types that use classes cannot be marked with 'optional'
+OptionalMembers.ice:106: error: types that use classes cannot be marked with 'optional'
+OptionalMembers.ice:108: error: types that use classes cannot be marked with 'optional'
+OptionalMembers.ice:114: error: types that use classes cannot be marked with 'optional'
+OptionalMembers.ice:115: error: types that use classes cannot be marked with 'optional'
+OptionalMembers.ice:117: error: types that use classes cannot be marked with 'optional'

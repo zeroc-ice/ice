@@ -1,89 +1,89 @@
-IdentAsKeyword.ice:7: syntax error, unexpected identifier
-IdentAsKeyword.ice:9: exceptions can only be defined within a module
-IdentAsKeyword.ice:10: keyword 'int' cannot be used as a name
-IdentAsKeyword.ice:10: exceptions can only be defined within a module
-IdentAsKeyword.ice:12: structs can only be defined within a module
-IdentAsKeyword.ice:13: keyword 'double' cannot be used as a name
-IdentAsKeyword.ice:13: structs can only be defined within a module
-IdentAsKeyword.ice:15: structs can only be defined within a module
-IdentAsKeyword.ice:16: structs can only be defined within a module
-IdentAsKeyword.ice:16: keyword 'byte' cannot be used as a name
-IdentAsKeyword.ice:17: structs can only be defined within a module
-IdentAsKeyword.ice:18: structs can only be defined within a module
-IdentAsKeyword.ice:18: keyword 'byte' cannot be used as a name
-IdentAsKeyword.ice:20: classes can only be defined within a module
-IdentAsKeyword.ice:21: keyword 'interface' cannot be used as class name
-IdentAsKeyword.ice:21: classes can only be defined within a module
-IdentAsKeyword.ice:23: classes can only be defined within a module
-IdentAsKeyword.ice:24: keyword 'module' cannot be used as class name
-IdentAsKeyword.ice:24: classes can only be defined within a module
-IdentAsKeyword.ice:26: classes can only be defined within a module
-IdentAsKeyword.ice:27: classes can only be defined within a module
-IdentAsKeyword.ice:27: keyword 'extends' cannot be used as a name
-IdentAsKeyword.ice:28: classes can only be defined within a module
-IdentAsKeyword.ice:28: keyword 'extends' cannot be used as a name
-IdentAsKeyword.ice:30: keyword 'idempotent' cannot be used as interface name
-IdentAsKeyword.ice:30: interfaces can only be defined within a module
-IdentAsKeyword.ice:31: interfaces can only be defined within a module
-IdentAsKeyword.ice:33: keyword 'Object' cannot be used as interface name
-IdentAsKeyword.ice:33: interfaces can only be defined within a module
-IdentAsKeyword.ice:34: interfaces can only be defined within a module
-IdentAsKeyword.ice:35: keyword 'long' cannot be used as interface name
-IdentAsKeyword.ice:35: interfaces can only be defined within a module
-IdentAsKeyword.ice:37: sequences can only be defined within a module
-IdentAsKeyword.ice:38: keyword 'extends' cannot be used as a name
-IdentAsKeyword.ice:38: sequences can only be defined within a module
-IdentAsKeyword.ice:38: sequence 'extends' differs only in capitalization from sequence 'EXtends'
-IdentAsKeyword.ice:39: keyword 'short' cannot be used as a name
-IdentAsKeyword.ice:39: sequences can only be defined within a module
-IdentAsKeyword.ice:41: syntax error, unexpected module keyword
-IdentAsKeyword.ice:42: 'moDule' is not defined
-IdentAsKeyword.ice:42: sequences can only be defined within a module
-IdentAsKeyword.ice:44: keyword 'throws' cannot be used as a name
-IdentAsKeyword.ice:44: dictionaries can only be defined within a module
-IdentAsKeyword.ice:45: dictionaries can only be defined within a module
-IdentAsKeyword.ice:45: dictionary 'thRows' differs only in capitalization from dictionary 'throws'
-IdentAsKeyword.ice:47: syntax error, unexpected module keyword
-IdentAsKeyword.ice:48: 'MODULE' is not defined
-IdentAsKeyword.ice:48: dictionaries can only be defined within a module
-IdentAsKeyword.ice:50: syntax error, unexpected out keyword
-IdentAsKeyword.ice:51: dictionaries can only be defined within a module
-IdentAsKeyword.ice:53: syntax error, unexpected void keyword
-IdentAsKeyword.ice:54: exception name 'VOID' is capitalized inconsistently with its previous name: '::Void'
-IdentAsKeyword.ice:54: 'VOID' is an exception, which cannot be used as a type
-IdentAsKeyword.ice:54: exception name 'VOid' is capitalized inconsistently with its previous name: '::Void'
-IdentAsKeyword.ice:54: 'VOid' is an exception, which cannot be used as a type
-IdentAsKeyword.ice:54: dictionaries can only be defined within a module
-IdentAsKeyword.ice:56: keyword 'idempotent' cannot be used as a name
-IdentAsKeyword.ice:56: enums can only be defined within a module
-IdentAsKeyword.ice:57: enums can only be defined within a module
-IdentAsKeyword.ice:57: enumeration 'IDEMPOTENT' differs only in capitalization from enumeration 'idempotent'
-IdentAsKeyword.ice:59: enums can only be defined within a module
-IdentAsKeyword.ice:59: keyword 'long' cannot be used as enumerator
-IdentAsKeyword.ice:59: keyword 'byte' cannot be used as enumerator
-IdentAsKeyword.ice:60: enums can only be defined within a module
-IdentAsKeyword.ice:62: interfaces can only be defined within a module
-IdentAsKeyword.ice:62: keyword 'module' cannot be used as a name
-IdentAsKeyword.ice:63: interfaces can only be defined within a module
-IdentAsKeyword.ice:65: interfaces can only be defined within a module
-IdentAsKeyword.ice:65: keyword 'exception' cannot be used as a name
-IdentAsKeyword.ice:66: interfaces can only be defined within a module
-IdentAsKeyword.ice:68: interfaces can only be defined within a module
-IdentAsKeyword.ice:68: syntax error, unexpected out keyword
-IdentAsKeyword.ice:69: interfaces can only be defined within a module
-IdentAsKeyword.ice:71: interfaces can only be defined within a module
-IdentAsKeyword.ice:71: keyword 'byte' cannot be used as a name
-IdentAsKeyword.ice:72: interfaces can only be defined within a module
-IdentAsKeyword.ice:74: interfaces can only be defined within a module
-IdentAsKeyword.ice:74: keyword 'byte' cannot be used as a name
-IdentAsKeyword.ice:75: interfaces can only be defined within a module
-IdentAsKeyword.ice:77: interfaces can only be defined within a module
-IdentAsKeyword.ice:79: illegal leading underscore in identifier '_a'
-IdentAsKeyword.ice:80: illegal leading underscore in identifier '_true'
-IdentAsKeyword.ice:81: illegal leading underscore in identifier '_true'
-IdentAsKeyword.ice:83: illegal trailing underscore in identifier 'b_'
-IdentAsKeyword.ice:85: illegal double underscore in identifier 'b__c'
-IdentAsKeyword.ice:86: illegal double underscore in identifier 'b___c'
-IdentAsKeyword.ice:88: interfaces can only be defined within a module
-IdentAsKeyword.ice:89: interfaces can only be defined within a module
-IdentAsKeyword.ice:90: syntax error, unexpected '}'
+IdentAsKeyword.ice:7: error: syntax error, unexpected identifier
+IdentAsKeyword.ice:9: error: exceptions can only be defined within a module
+IdentAsKeyword.ice:10: error: keyword 'int' cannot be used as a name
+IdentAsKeyword.ice:10: error: exceptions can only be defined within a module
+IdentAsKeyword.ice:12: error: structs can only be defined within a module
+IdentAsKeyword.ice:13: error: keyword 'double' cannot be used as a name
+IdentAsKeyword.ice:13: error: structs can only be defined within a module
+IdentAsKeyword.ice:15: error: structs can only be defined within a module
+IdentAsKeyword.ice:16: error: structs can only be defined within a module
+IdentAsKeyword.ice:16: error: keyword 'byte' cannot be used as a name
+IdentAsKeyword.ice:17: error: structs can only be defined within a module
+IdentAsKeyword.ice:18: error: structs can only be defined within a module
+IdentAsKeyword.ice:18: error: keyword 'byte' cannot be used as a name
+IdentAsKeyword.ice:20: error: classes can only be defined within a module
+IdentAsKeyword.ice:21: error: keyword 'interface' cannot be used as class name
+IdentAsKeyword.ice:21: error: classes can only be defined within a module
+IdentAsKeyword.ice:23: error: classes can only be defined within a module
+IdentAsKeyword.ice:24: error: keyword 'module' cannot be used as class name
+IdentAsKeyword.ice:24: error: classes can only be defined within a module
+IdentAsKeyword.ice:26: error: classes can only be defined within a module
+IdentAsKeyword.ice:27: error: classes can only be defined within a module
+IdentAsKeyword.ice:27: error: keyword 'extends' cannot be used as a name
+IdentAsKeyword.ice:28: error: classes can only be defined within a module
+IdentAsKeyword.ice:28: error: keyword 'extends' cannot be used as a name
+IdentAsKeyword.ice:30: error: keyword 'idempotent' cannot be used as interface name
+IdentAsKeyword.ice:30: error: interfaces can only be defined within a module
+IdentAsKeyword.ice:31: error: interfaces can only be defined within a module
+IdentAsKeyword.ice:33: error: keyword 'Object' cannot be used as interface name
+IdentAsKeyword.ice:33: error: interfaces can only be defined within a module
+IdentAsKeyword.ice:34: error: interfaces can only be defined within a module
+IdentAsKeyword.ice:35: error: keyword 'long' cannot be used as interface name
+IdentAsKeyword.ice:35: error: interfaces can only be defined within a module
+IdentAsKeyword.ice:37: error: sequences can only be defined within a module
+IdentAsKeyword.ice:38: error: keyword 'extends' cannot be used as a name
+IdentAsKeyword.ice:38: error: sequences can only be defined within a module
+IdentAsKeyword.ice:38: error: sequence 'extends' differs only in capitalization from sequence 'EXtends'
+IdentAsKeyword.ice:39: error: keyword 'short' cannot be used as a name
+IdentAsKeyword.ice:39: error: sequences can only be defined within a module
+IdentAsKeyword.ice:41: error: syntax error, unexpected module keyword
+IdentAsKeyword.ice:42: error: 'moDule' is not defined
+IdentAsKeyword.ice:42: error: sequences can only be defined within a module
+IdentAsKeyword.ice:44: error: keyword 'throws' cannot be used as a name
+IdentAsKeyword.ice:44: error: dictionaries can only be defined within a module
+IdentAsKeyword.ice:45: error: dictionaries can only be defined within a module
+IdentAsKeyword.ice:45: error: dictionary 'thRows' differs only in capitalization from dictionary 'throws'
+IdentAsKeyword.ice:47: error: syntax error, unexpected module keyword
+IdentAsKeyword.ice:48: error: 'MODULE' is not defined
+IdentAsKeyword.ice:48: error: dictionaries can only be defined within a module
+IdentAsKeyword.ice:50: error: syntax error, unexpected out keyword
+IdentAsKeyword.ice:51: error: dictionaries can only be defined within a module
+IdentAsKeyword.ice:53: error: syntax error, unexpected void keyword
+IdentAsKeyword.ice:54: error: exception name 'VOID' is capitalized inconsistently with its previous name: '::Void'
+IdentAsKeyword.ice:54: error: 'VOID' is an exception, which cannot be used as a type
+IdentAsKeyword.ice:54: error: exception name 'VOid' is capitalized inconsistently with its previous name: '::Void'
+IdentAsKeyword.ice:54: error: 'VOid' is an exception, which cannot be used as a type
+IdentAsKeyword.ice:54: error: dictionaries can only be defined within a module
+IdentAsKeyword.ice:56: error: keyword 'idempotent' cannot be used as a name
+IdentAsKeyword.ice:56: error: enums can only be defined within a module
+IdentAsKeyword.ice:57: error: enums can only be defined within a module
+IdentAsKeyword.ice:57: error: enumeration 'IDEMPOTENT' differs only in capitalization from enumeration 'idempotent'
+IdentAsKeyword.ice:59: error: enums can only be defined within a module
+IdentAsKeyword.ice:59: error: keyword 'long' cannot be used as enumerator
+IdentAsKeyword.ice:59: error: keyword 'byte' cannot be used as enumerator
+IdentAsKeyword.ice:60: error: enums can only be defined within a module
+IdentAsKeyword.ice:62: error: interfaces can only be defined within a module
+IdentAsKeyword.ice:62: error: keyword 'module' cannot be used as a name
+IdentAsKeyword.ice:63: error: interfaces can only be defined within a module
+IdentAsKeyword.ice:65: error: interfaces can only be defined within a module
+IdentAsKeyword.ice:65: error: keyword 'exception' cannot be used as a name
+IdentAsKeyword.ice:66: error: interfaces can only be defined within a module
+IdentAsKeyword.ice:68: error: interfaces can only be defined within a module
+IdentAsKeyword.ice:68: error: syntax error, unexpected out keyword
+IdentAsKeyword.ice:69: error: interfaces can only be defined within a module
+IdentAsKeyword.ice:71: error: interfaces can only be defined within a module
+IdentAsKeyword.ice:71: error: keyword 'byte' cannot be used as a name
+IdentAsKeyword.ice:72: error: interfaces can only be defined within a module
+IdentAsKeyword.ice:74: error: interfaces can only be defined within a module
+IdentAsKeyword.ice:74: error: keyword 'byte' cannot be used as a name
+IdentAsKeyword.ice:75: error: interfaces can only be defined within a module
+IdentAsKeyword.ice:77: error: interfaces can only be defined within a module
+IdentAsKeyword.ice:79: error: illegal leading underscore in identifier '_a'
+IdentAsKeyword.ice:80: error: illegal leading underscore in identifier '_true'
+IdentAsKeyword.ice:81: error: illegal leading underscore in identifier '_true'
+IdentAsKeyword.ice:83: error: illegal trailing underscore in identifier 'b_'
+IdentAsKeyword.ice:85: error: illegal double underscore in identifier 'b__c'
+IdentAsKeyword.ice:86: error: illegal double underscore in identifier 'b___c'
+IdentAsKeyword.ice:88: error: interfaces can only be defined within a module
+IdentAsKeyword.ice:89: error: interfaces can only be defined within a module
+IdentAsKeyword.ice:90: error: syntax error, unexpected '}'

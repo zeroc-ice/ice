@@ -1,39 +1,39 @@
-OptionalParams.ice:32: missing tag
-OptionalParams.ice:33: missing tag
-OptionalParams.ice:34: 'abc' is not defined
-OptionalParams.ice:35: invalid tag '0x80000000': tags must be less than or equal to '2147483647'
-OptionalParams.ice:36: invalid tag '-0x80000001': tags cannot be negative
-OptionalParams.ice:37: invalid tag '-1': tags cannot be negative
-OptionalParams.ice:39: invalid tag 'C3' (-1): tags cannot be negative
-OptionalParams.ice:40: invalid tag 'C4' (2147483649): tags must be less than or equal to '2147483647'
-OptionalParams.ice:41: constant 'C5' cannot be used as an integer constant
-OptionalParams.ice:44: syntax error, unexpected void keyword
-OptionalParams.ice:46: missing tag
-OptionalParams.ice:47: missing tag
-OptionalParams.ice:48: 'abc' is not defined
-OptionalParams.ice:49: invalid tag '0x80000000': tags must be less than or equal to '2147483647'
-OptionalParams.ice:50: invalid tag '-0x80000001': tags cannot be negative
-OptionalParams.ice:51: invalid tag '-1': tags cannot be negative
-OptionalParams.ice:53: invalid tag 'C3' (-1): tags cannot be negative
-OptionalParams.ice:54: invalid tag 'C4' (2147483649): tags must be less than or equal to '2147483647'
-OptionalParams.ice:55: constant 'C5' cannot be used as an integer constant
-OptionalParams.ice:59: missing tag
-OptionalParams.ice:60: missing tag
-OptionalParams.ice:61: 'abc' is not defined
-OptionalParams.ice:62: invalid tag '0x80000000': tags must be less than or equal to '2147483647'
-OptionalParams.ice:63: invalid tag '-0x80000001': tags cannot be negative
-OptionalParams.ice:64: invalid tag '-1': tags cannot be negative
-OptionalParams.ice:66: invalid tag 'C3' (-1): tags cannot be negative
-OptionalParams.ice:67: invalid tag 'C4' (2147483649): tags must be less than or equal to '2147483647'
-OptionalParams.ice:68: constant 'C5' cannot be used as an integer constant
-OptionalParams.ice:70: enumerator 'e1' could designate '::Test::E::e1' or '::Test::Ebis::e1'
-OptionalParams.ice:74: tag for optional parameter 'o' is already in use
-OptionalParams.ice:75: tag for optional parameter 'o' is already in use
-OptionalParams.ice:76: tag for optional parameter 'o' is already in use
-OptionalParams.ice:77: tag for optional parameter 'o' is already in use
-OptionalParams.ice:82: types that use classes cannot be marked with 'optional'
-OptionalParams.ice:84: types that use classes cannot be marked with 'optional'
-OptionalParams.ice:85: types that use classes cannot be marked with 'optional'
-OptionalParams.ice:89: types that use classes cannot be marked with 'optional'
-OptionalParams.ice:90: types that use classes cannot be marked with 'optional'
-OptionalParams.ice:92: types that use classes cannot be marked with 'optional'
+OptionalParams.ice:32: error: missing tag
+OptionalParams.ice:33: error: missing tag
+OptionalParams.ice:34: error: 'abc' is not defined
+OptionalParams.ice:35: error: invalid tag '0x80000000': tags must be less than or equal to '2147483647'
+OptionalParams.ice:36: error: invalid tag '-0x80000001': tags cannot be negative
+OptionalParams.ice:37: error: invalid tag '-1': tags cannot be negative
+OptionalParams.ice:39: error: invalid tag 'C3' (-1): tags cannot be negative
+OptionalParams.ice:40: error: invalid tag 'C4' (2147483649): tags must be less than or equal to '2147483647'
+OptionalParams.ice:41: error: constant 'C5' cannot be used as an integer constant
+OptionalParams.ice:44: error: syntax error, unexpected void keyword
+OptionalParams.ice:46: error: missing tag
+OptionalParams.ice:47: error: missing tag
+OptionalParams.ice:48: error: 'abc' is not defined
+OptionalParams.ice:49: error: invalid tag '0x80000000': tags must be less than or equal to '2147483647'
+OptionalParams.ice:50: error: invalid tag '-0x80000001': tags cannot be negative
+OptionalParams.ice:51: error: invalid tag '-1': tags cannot be negative
+OptionalParams.ice:53: error: invalid tag 'C3' (-1): tags cannot be negative
+OptionalParams.ice:54: error: invalid tag 'C4' (2147483649): tags must be less than or equal to '2147483647'
+OptionalParams.ice:55: error: constant 'C5' cannot be used as an integer constant
+OptionalParams.ice:59: error: missing tag
+OptionalParams.ice:60: error: missing tag
+OptionalParams.ice:61: error: 'abc' is not defined
+OptionalParams.ice:62: error: invalid tag '0x80000000': tags must be less than or equal to '2147483647'
+OptionalParams.ice:63: error: invalid tag '-0x80000001': tags cannot be negative
+OptionalParams.ice:64: error: invalid tag '-1': tags cannot be negative
+OptionalParams.ice:66: error: invalid tag 'C3' (-1): tags cannot be negative
+OptionalParams.ice:67: error: invalid tag 'C4' (2147483649): tags must be less than or equal to '2147483647'
+OptionalParams.ice:68: error: constant 'C5' cannot be used as an integer constant
+OptionalParams.ice:70: error: enumerator 'e1' could designate '::Test::E::e1' or '::Test::Ebis::e1'
+OptionalParams.ice:74: error: tag for optional parameter 'o' is already in use
+OptionalParams.ice:75: error: tag for optional parameter 'o' is already in use
+OptionalParams.ice:76: error: tag for optional parameter 'o' is already in use
+OptionalParams.ice:77: error: tag for optional parameter 'o' is already in use
+OptionalParams.ice:82: error: types that use classes cannot be marked with 'optional'
+OptionalParams.ice:84: error: types that use classes cannot be marked with 'optional'
+OptionalParams.ice:85: error: types that use classes cannot be marked with 'optional'
+OptionalParams.ice:89: error: types that use classes cannot be marked with 'optional'
+OptionalParams.ice:90: error: types that use classes cannot be marked with 'optional'
+OptionalParams.ice:92: error: types that use classes cannot be marked with 'optional'

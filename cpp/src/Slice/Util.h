@@ -21,10 +21,6 @@ namespace Slice
     /// Converts a string to camel case. For example, "MyClass" becomes "myClass".
     std::string toCamelCase(const std::string& s);
 
-    void emitError(std::string_view file, int line, std::string_view message);
-    void emitWarning(std::string_view file, int line, std::string_view message);
-    void emitRaw(const char* message);
-    std::vector<std::string> filterMcppWarnings(const std::string& message);
     void printGeneratedHeader(IceInternal::Output& out, std::string_view path, std::string_view commentStyle = "//");
 #ifdef _WIN32
     std::vector<std::string> argvToArgs(int argc, wchar_t* argv[]);

@@ -1,32 +1,32 @@
-ConstDef.ice:67: 'XXX' is not defined
-ConstDef.ice:68: redefinition of constant 'f11' as constant
-ConstDef.ice:69: constant 'F10' differs only in capitalization from constant 'f10'
-ConstDef.ice:72: constant 'ic2' has illegal type
-ConstDef.ice:73: constant 'ic3' has illegal type: 'Value'
-ConstDef.ice:75: initializer of type 'long' is incompatible with the type 'bool' of constant 'ic4'
-ConstDef.ice:76: initializer of type 'string' is incompatible with the type 'byte' of constant 'ic5'
-ConstDef.ice:77: initializer of type 'double' is incompatible with the type 'short' of constant 'ic6'
-ConstDef.ice:78: type of initializer is incompatible with the type 'int' of constant 'ic7'
-ConstDef.ice:79: initializer of type 'bool' is incompatible with the type 'long' of constant 'ic8'
-ConstDef.ice:81: initializer of type 'string' is incompatible with the type 'int' of constant 'ic11'
-ConstDef.ice:83: missing name
-ConstDef.ice:86: 'two' does not designate an enumerator of '::Test::color'
-ConstDef.ice:87: type of initializer is incompatible with the type of constant 'ic10'
-ConstDef.ice:96: integer constant '-9223372036854775809' out of range
-ConstDef.ice:97: integer constant '+9223372036854775808' out of range
-ConstDef.ice:101: initializer '-2147483649' for constant 'i3' out of range for type int
-ConstDef.ice:102: initializer '2147483648' for constant 'i4' out of range for type int
-ConstDef.ice:106: initializer '-32769' for constant 's3' out of range for type short
-ConstDef.ice:107: initializer '32768' for constant 's4' out of range for type short
-ConstDef.ice:111: initializer '-1' for constant 'b3' out of range for type byte
-ConstDef.ice:112: initializer '256' for constant 'b4' out of range for type byte
-ConstDef.ice:124: initializer '32767' for constant 'c5' out of range for type byte
-ConstDef.ice:125: initializer '2147483647' for constant 'c6' out of range for type short
-ConstDef.ice:126: initializer '9223372036854775807' for constant 'c7' out of range for type int
+ConstDef.ice:67: error: 'XXX' is not defined
+ConstDef.ice:68: error: redefinition of constant 'f11' as constant
+ConstDef.ice:69: error: constant 'F10' differs only in capitalization from constant 'f10'
+ConstDef.ice:72: error: constant 'ic2' has illegal type
+ConstDef.ice:73: error: constant 'ic3' has illegal type: 'Value'
+ConstDef.ice:75: error: initializer of type 'long' is incompatible with the type 'bool' of constant 'ic4'
+ConstDef.ice:76: error: initializer of type 'string' is incompatible with the type 'byte' of constant 'ic5'
+ConstDef.ice:77: error: initializer of type 'double' is incompatible with the type 'short' of constant 'ic6'
+ConstDef.ice:78: error: type of initializer is incompatible with the type 'int' of constant 'ic7'
+ConstDef.ice:79: error: initializer of type 'bool' is incompatible with the type 'long' of constant 'ic8'
+ConstDef.ice:81: error: initializer of type 'string' is incompatible with the type 'int' of constant 'ic11'
+ConstDef.ice:83: error: missing name
+ConstDef.ice:86: error: 'two' does not designate an enumerator of '::Test::color'
+ConstDef.ice:87: error: type of initializer is incompatible with the type of constant 'ic10'
+ConstDef.ice:96: error: integer constant '-9223372036854775809' out of range
+ConstDef.ice:97: error: integer constant '+9223372036854775808' out of range
+ConstDef.ice:101: error: initializer '-2147483649' for constant 'i3' out of range for type int
+ConstDef.ice:102: error: initializer '2147483648' for constant 'i4' out of range for type int
+ConstDef.ice:106: error: initializer '-32769' for constant 's3' out of range for type short
+ConstDef.ice:107: error: initializer '32768' for constant 's4' out of range for type short
+ConstDef.ice:111: error: initializer '-1' for constant 'b3' out of range for type byte
+ConstDef.ice:112: error: initializer '256' for constant 'b4' out of range for type byte
+ConstDef.ice:124: error: initializer '32767' for constant 'c5' out of range for type byte
+ConstDef.ice:125: error: initializer '2147483647' for constant 'c6' out of range for type short
+ConstDef.ice:126: error: initializer '9223372036854775807' for constant 'c7' out of range for type int
 ConstDef.ice:137: warning: unknown escape sequence in string literal: '\g'
-ConstDef.ice:138: unknown escape sequence in string literal: '\u000N'
-ConstDef.ice:139: unknown escape sequence in string literal: '\U0000000K'
-ConstDef.ice:140: octal escape sequence out of range: '\455'
-ConstDef.ice:141: no hex digit in hex escape sequence
-ConstDef.ice:142: a universal character name cannot designate a surrogate: '\uD83C'
-ConstDef.ice:142: a universal character name cannot designate a surrogate: '\uDF4C'
+ConstDef.ice:138: error: unknown escape sequence in string literal: '\u000N'
+ConstDef.ice:139: error: unknown escape sequence in string literal: '\U0000000K'
+ConstDef.ice:140: error: octal escape sequence out of range: '\455'
+ConstDef.ice:141: error: no hex digit in hex escape sequence
+ConstDef.ice:142: error: a universal character name cannot designate a surrogate: '\uD83C'
+ConstDef.ice:142: error: a universal character name cannot designate a surrogate: '\uDF4C'

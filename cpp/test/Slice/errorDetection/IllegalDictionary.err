@@ -1,7 +1,7 @@
-IllegalDictionary.ice:14: dictionary 'b1' uses an illegal key type
-IllegalDictionary.ice:15: dictionary 'b2' uses an illegal key type
-IllegalDictionary.ice:16: dictionary 'b3' uses an illegal key type
-IllegalDictionary.ice:17: dictionary 'b4' uses an illegal key type
-IllegalDictionary.ice:20: dictionary 'd7' uses an illegal key type
-IllegalDictionary.ice:34: dictionary 'b8' uses an illegal key type
-IllegalDictionary.ice:39: dictionary 'b9' uses an illegal key type
+IllegalDictionary.ice:14: error: dictionary 'b1' uses an illegal key type
+IllegalDictionary.ice:15: error: dictionary 'b2' uses an illegal key type
+IllegalDictionary.ice:16: error: dictionary 'b3' uses an illegal key type
+IllegalDictionary.ice:17: error: dictionary 'b4' uses an illegal key type
+IllegalDictionary.ice:20: error: dictionary 'd7' uses an illegal key type
+IllegalDictionary.ice:34: error: dictionary 'b8' uses an illegal key type
+IllegalDictionary.ice:39: error: dictionary 'b9' uses an illegal key type

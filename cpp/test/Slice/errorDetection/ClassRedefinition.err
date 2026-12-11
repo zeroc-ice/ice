@@ -1,2 +1,2 @@
-ClassRedefinition.ice:9: redefinition of class 'Class1'
-ClassRedefinition.ice:13: redefinition of class 'Class2'
+ClassRedefinition.ice:9: error: redefinition of class 'Class1'
+ClassRedefinition.ice:13: error: redefinition of class 'Class2'

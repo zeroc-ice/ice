@@ -39,13 +39,13 @@ class SliceUtf8BomTestCase(ClientTestCase):
             # report valid UTF-8 BOMS. See #3940.
             if len(lines) == 2 and isinstance(platform, Linux):
                 if lines[0].endswith(
-                    "Test.ice:2: encountered unexpected UTF-8 BOM in input; BOMs can only appear at the beginning of files"
+                    "Test.ice:2: error: encountered unexpected UTF-8 BOM in input; BOMs can only appear at the beginning of files"
                 ):
                     lines.pop(0)
 
             # Other than the above-mentioned MCPP issue, we only expect 1 error for the BOM in the middle of the file.
             if len(lines) != 1 or not lines[0].endswith(
-                "Test.ice:11: encountered unexpected UTF-8 BOM in input; BOMs can only appear at the beginning of files"
+                "Test.ice:11: error: encountered unexpected UTF-8 BOM in input; BOMs can only appear at the beginning of files"
             ):
                 raise RuntimeError("Unexpected output from BOM test: {0}".format(lines))
 
