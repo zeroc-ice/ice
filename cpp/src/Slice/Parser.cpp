@@ -2390,18 +2390,6 @@ Slice::ClassDef::base() const
     return _base;
 }
 
-ClassList
-Slice::ClassDef::allBases() const
-{
-    ClassList result;
-    if (_base)
-    {
-        result.push_back(_base);
-        result.merge(_base->allBases());
-    }
-    return result;
-}
-
 DataMemberList
 Slice::ClassDef::dataMembers() const
 {
@@ -4070,7 +4058,7 @@ Slice::Enum::createEnumerator(const string& name, const SourceSpan& span, option
 
     // Create the enumerator.
     ContainerPtr cont = shared_from_this();
-    EnumeratorPtr p = make_shared<Enumerator>(cont, name, span, nextValue, explicitValue.has_value());
+    EnumeratorPtr p = make_shared<Enumerator>(cont, name, span, nextValue);
     unit()->addContent(p);
     _contents.push_back(p);
     _lastValue = nextValue;
@@ -4140,22 +4128,10 @@ Slice::Enum::Enum(const ContainerPtr& container, const string& name, const Sourc
 // Enumerator
 // ----------------------------------------------------------------------
 
-EnumPtr
-Slice::Enumerator::type() const
-{
-    return dynamic_pointer_cast<Enum>(container());
-}
-
 string
 Slice::Enumerator::kindOf() const
 {
     return "enumerator";
-}
-
-bool
-Slice::Enumerator::hasExplicitValue() const
-{
-    return _hasExplicitValue;
 }
 
 int32_t
@@ -4170,14 +4146,8 @@ Slice::Enumerator::visit(ParserVisitor*)
     // TODO we should probably visit enumerators, even if only for validation purposes.
 }
 
-Slice::Enumerator::Enumerator(
-    const ContainerPtr& container,
-    const string& name,
-    const SourceSpan& span,
-    int32_t value,
-    bool hasExplicitValue)
+Slice::Enumerator::Enumerator(const ContainerPtr& container, const string& name, const SourceSpan& span, int32_t value)
     : Contained(container, name, span),
-      _hasExplicitValue(hasExplicitValue),
       _value(value)
 {
 }
