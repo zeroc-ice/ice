@@ -304,6 +304,9 @@ Ice::ConnectionI::OutgoingMessage::canceled(bool adoptStream)
 {
     assert(outAsync); // Only requests can timeout.
     outAsync = nullptr;
+#if defined(ICE_USE_IOCP)
+    receivedReply = false;
+#endif
     if (adoptStream)
     {
         adopt(nullptr); // Adopt the request stream
@@ -2768,13 +2771,8 @@ Ice::ConnectionI::sendNextMessages(vector<OutgoingMessage>& callbacks)
             else
             {
 #endif
-                if (message->compress)
-                {
-                    //
-                    // Message not compressed. Request compressed response, if any.
-                    //
-                    message->stream->b[9] = byte{1};
-                }
+                // Message not compressed. Request compressed response, if any.
+                message->stream->b[9] = message->compress ? byte{1} : byte{0};
 
                 //
                 // No compression, just fill in the message size.
@@ -2902,13 +2900,8 @@ Ice::ConnectionI::sendMessage(OutgoingMessage& message)
     else
     {
 #endif
-        if (message.compress)
-        {
-            //
-            // Message not compressed. Request compressed response, if any.
-            //
-            message.stream->b[9] = byte{1};
-        }
+        // Message not compressed. Request compressed response, if any.
+        message.stream->b[9] = message.compress ? byte{1} : byte{0};
 
         //
         // No compression, just fill in the message size.

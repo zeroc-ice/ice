@@ -404,7 +404,7 @@ namespace
 
         if (backtraceStrings)
         {
-            free(backtraceStrings);
+            free(static_cast<void*>(backtraceStrings));
         }
 
 #endif

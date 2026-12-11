@@ -443,7 +443,7 @@ NodeI::addObserver(NodeSessionPrx session, NodeObserverPrx observer)
     NodeDynamicInfo info = {_platform.getNodeInfo(), std::move(serverInfos), std::move(adapterInfos)};
     queueUpdate(
         observer,
-        [observer, info = std::move(info)](auto&& response, auto&& exception)
+        [observer, info = std::move(info)](auto response, auto exception)
         { observer->nodeUpAsync(info, std::move(response), std::move(exception)); });
 }
 
@@ -481,7 +481,7 @@ NodeI::observerUpdateServer(const ServerDynamicInfo& info)
         {
             queueUpdate(
                 observer.second,
-                [observer = observer.second, info, name = _name](auto&& response, auto&& exception)
+                [observer = observer.second, info, name = _name](auto response, auto exception)
                 { observer->updateServerAsync(name, info, std::move(response), std::move(exception)); });
 
             sent.insert(observer.second);
@@ -516,7 +516,7 @@ NodeI::observerUpdateAdapter(const AdapterDynamicInfo& info)
         {
             queueUpdate(
                 observer.second,
-                [observer = observer.second, info, name = _name](auto&& response, auto&& exception)
+                [observer = observer.second, info, name = _name](auto response, auto exception)
                 { observer->updateAdapterAsync(name, info, std::move(response), std::move(exception)); });
             sent.insert(observer.second);
         }

@@ -83,7 +83,7 @@ IceInternal::TcpAcceptor::startAccept()
             SIO_GET_EXTENSION_FUNCTION_POINTER,
             &GuidAcceptEx,
             sizeof(GuidAcceptEx),
-            &AcceptEx,
+            static_cast<void*>(&AcceptEx),
             sizeof(AcceptEx),
             &dwBytes,
             nullptr,

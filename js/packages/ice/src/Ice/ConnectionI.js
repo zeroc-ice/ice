@@ -1534,6 +1534,7 @@ class OutgoingMessage {
     canceled() {
         console.assert(this.outAsync !== null);
         this.outAsync = null;
+        this.response = null;
     }
 
     // If the outgoing message represents an outgoing request, notify it that the request has been sent.

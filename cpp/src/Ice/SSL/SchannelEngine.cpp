@@ -1072,11 +1072,11 @@ Schannel::SSLEngine::initialize()
                         outLength,
                         CRYPT_DECODE_ALLOC_FLAG,
                         nullptr,
-                        &keyInfo,
+                        static_cast<void*>(&keyInfo),
                         &decodedLength))
                 {
                     // Check that we are using an RSA Key.
-                    if (strcmp(keyInfo->Algorithm.pszObjId, szOID_RSA_RSA))
+                    if (strcmp(keyInfo->Algorithm.pszObjId, szOID_RSA_RSA) != 0)
                     {
                         ostringstream os;
                         os << "SSL transport: unknown key algorithm: '" << keyInfo->Algorithm.pszObjId << "'";
@@ -1091,7 +1091,7 @@ Schannel::SSLEngine::initialize()
                             keyInfo->PrivateKey.cbData,
                             CRYPT_DECODE_ALLOC_FLAG,
                             nullptr,
-                            &key,
+                            static_cast<void*>(&key),
                             &outLength))
                     {
                         ostringstream os;
@@ -1111,7 +1111,7 @@ Schannel::SSLEngine::initialize()
                             outLength,
                             CRYPT_DECODE_ALLOC_FLAG,
                             nullptr,
-                            &key,
+                            static_cast<void*>(&key),
                             &outLength))
                     {
                         ostringstream os;
@@ -1452,7 +1452,7 @@ Schannel::SSLEngine::validationCallback(
 {
     // Build the peer certificate chain and verify it.
     PCCERT_CONTEXT cert = nullptr;
-    SECURITY_STATUS err = QueryContextAttributes(&ssl, SECPKG_ATTR_REMOTE_CERT_CONTEXT, &cert);
+    SECURITY_STATUS err = QueryContextAttributes(&ssl, SECPKG_ATTR_REMOTE_CERT_CONTEXT, static_cast<void*>(&cert));
 
     if (err && (err != SEC_E_NO_CREDENTIALS || certificateRequired))
     {
@@ -1467,6 +1467,12 @@ Schannel::SSLEngine::validationCallback(
         CERT_CHAIN_PARA chainP;
         memset(&chainP, 0, sizeof(chainP));
         chainP.cbSize = sizeof(chainP);
+        // CERT_CHAIN_POLICY_SSL relies on the usage requested for the chain to tell server and client certificates
+        // apart.
+        auto requestedUsage = const_cast<LPSTR>(incoming ? szOID_PKIX_KP_CLIENT_AUTH : szOID_PKIX_KP_SERVER_AUTH);
+        chainP.RequestedUsage.dwType = USAGE_MATCH_TYPE_OR;
+        chainP.RequestedUsage.Usage.cUsageIdentifier = 1;
+        chainP.RequestedUsage.Usage.rgpszUsageIdentifier = &requestedUsage;
 
         string trustError;
         PCCERT_CHAIN_CONTEXT certChain;

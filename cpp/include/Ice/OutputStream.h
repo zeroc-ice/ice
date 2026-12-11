@@ -549,7 +549,7 @@ namespace Ice
             auto sz = static_cast<std::int32_t>(v.size());
             if (convert && sz > 0)
             {
-                writeConverted(v.data(), static_cast<size_t>(sz));
+                writeConverted(v.data(), static_cast<size_t>(sz)); // NOLINT(bugprone-suspicious-stringview-data-usage)
             }
             else
             {
