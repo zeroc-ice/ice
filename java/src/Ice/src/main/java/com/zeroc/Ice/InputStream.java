@@ -3221,6 +3221,12 @@ public class InputStream
 
             if(index > 1)
             {
+                // An instance gets its index when it is first marshaled, before any reference to it.
+                if(index > _valueIdIndex)
+                {
+                    throw new MarshalException("invalid class instance index");
+                }
+
                 if(cb != null)
                 {
                     addPatchEntry(index, cb);
@@ -3370,15 +3376,6 @@ public class InputStream
             // Unmarshal the instance.
             //
             unmarshal(index, v);
-
-            if(_current == null && _patchMap != null && !_patchMap.isEmpty())
-            {
-                //
-                // If any entries remain in the patch map, the sender has sent an index for an instance, but failed
-                // to supply the instance.
-                //
-                throw new MarshalException("index for class received, but no instance");
-            }
 
             if(cb != null)
             {

@@ -321,6 +321,11 @@ classdef EncapsDecoder11 < IceInternal.EncapsDecoder
             end
 
             if index > 1
+                % An instance gets its index when it is first marshaled, before any reference to it.
+                if index > obj.valueIdIndex
+                    throw(Ice.MarshalException('', '', 'invalid class instance index'));
+                end
+
                 if ~isempty(cb)
                     obj.addPatchEntry(index, cb);
                 end
@@ -426,14 +431,6 @@ classdef EncapsDecoder11 < IceInternal.EncapsDecoder
             obj.unmarshal(index, v);
 
             obj.classGraphDepth = obj.classGraphDepth - 1;
-
-            if ~isobject(obj.current) && obj.patchMapLength > 0
-                %
-                % If any entries remain in the patch map, the sender has sent an index for an instance, but failed
-                % to supply the instance.
-                %
-                throw(Ice.MarshalException('', '', 'index for class received, but no instance'));
-            end
 
             if ~isempty(cb)
                 cb(v);

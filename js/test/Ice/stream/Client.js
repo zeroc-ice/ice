@@ -663,6 +663,24 @@
                 }
             }
             out.writeLine("ok");
+
+            out.write("testing class instance index validation... ");
+            {
+                // The 1.1 encoding gives index 2 to the first instance, so no instance has this index yet.
+                outS = new Ice.OutputStream(communicator, Ice.Encoding_1_1);
+                outS.writeSize(2);
+                inS = new Ice.InputStream(communicator, Ice.Encoding_1_1, outS.finished());
+                try
+                {
+                    inS.readValue(() => {}, Test.MyClass);
+                    test(false);
+                }
+                catch(ex)
+                {
+                    test(ex instanceof Ice.MarshalException, ex);
+                }
+            }
+            out.writeLine("ok");
         }
 
         async run(args)

@@ -867,6 +867,26 @@ public class Client extends test.TestHelper
             }
 
             printWriter.println("ok");
+
+            printWriter.print("testing class instance index validation... ");
+            printWriter.flush();
+            {
+                // The 1.1 encoding gives index 2 to the first instance, so no instance has this index yet.
+                out = new Ice.OutputStream(comm, Ice.Util.Encoding_1_1);
+                out.writeSize(2);
+                byte[] data = out.finished();
+                in = new Ice.InputStream(comm, Ice.Util.Encoding_1_1, data);
+                try
+                {
+                    in.readValue(new TestReadValueCallback());
+                    test(false);
+                }
+                catch(Ice.MarshalException ex)
+                {
+                }
+            }
+
+            printWriter.println("ok");
         }
     }
 }
