@@ -1232,7 +1232,9 @@ allTests(Test::TestHelper* helper, const string& /*testDir*/, bool p12)
         }
         fact->destroyServer(server);
         comm->destroy();
+#endif
 
+#if defined(ICE_USE_SCHANNEL) || defined(ICE_USE_SECURE_TRANSPORT)
         // The client presents s_rsa_ca1, a certificate that only allows server authentication.
         initData.properties = createClientProps(defaultProps, p12, "s_rsa_ca1", "cacert1");
         comm = initialize(initData);
@@ -1257,7 +1259,9 @@ allTests(Test::TestHelper* helper, const string& /*testDir*/, bool p12)
         }
         fact->destroyServer(server);
         comm->destroy();
+#endif
 
+#ifdef ICE_USE_SCHANNEL
         // The client presents c_rsa_ca2. This certificate allows client authentication, but its root certificate
         // only allows server authentication.
         initData.properties = createClientProps(defaultProps, p12, "c_rsa_ca2", "cacert2");
