@@ -22,6 +22,7 @@ public interface Connection {
      * @param id the identity of the target object
      * @return a fixed proxy with the provided identity
      * @throws CommunicatorDestroyedException if the communicator has been destroyed
+     * @throws IllegalArgumentException if the name of {@code id} is empty
      * @see #setAdapter
      */
     ObjectPrx createProxy(Identity id);

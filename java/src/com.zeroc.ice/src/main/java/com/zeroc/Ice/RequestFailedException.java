@@ -33,6 +33,9 @@ public abstract class RequestFailedException extends DispatchException {
     }
 
     private static String createMessage(ReplyStatus replyStatus, Identity id, String facet, String operation) {
+        if (id.name.isEmpty()) {
+            return null;
+        }
         return "Dispatch failed with " + replyStatus + " { id = '" + Util.identityToString(id) + "', facet = '" + facet
             + "', operation = '" + operation + "' }";
     }

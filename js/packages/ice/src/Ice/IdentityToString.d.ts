@@ -8,6 +8,7 @@ declare module "@zeroc/ice" {
          * @param ident - The identity.
          * @param toStringMode - Specifies how to handle non-ASCII characters and non-printable ASCII characters.
          * @returns The stringified identity.
+         * @throws `TypeError` - Thrown when the name of the identity is empty.
          */
         function identityToString(ident: Identity, toStringMode?: ToStringMode): string;
     }

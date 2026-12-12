@@ -376,6 +376,46 @@ export class Client extends TestHelper {
             test((ex as Error).message.includes("unescaped '/'"), ex as Error);
         }
 
+        for (const noName of ["", "cat/"]) {
+            try {
+                Ice.stringToIdentity(noName);
+                test(false);
+            } catch (ex) {
+                test(ex instanceof Ice.ParseException, ex as Error);
+            }
+        }
+
+        try {
+            communicator.stringToProxy("cat/:tcp -h localhost -p 10000");
+            test(false);
+        } catch (ex) {
+            test(ex instanceof Ice.ParseException, ex as Error);
+        }
+
+        for (const noNameId of [new Ice.Identity("", ""), new Ice.Identity("", "cat")]) {
+            try {
+                Ice.identityToString(noNameId);
+                test(false);
+            } catch (ex) {
+                test(ex instanceof TypeError, ex as Error);
+            }
+
+            try {
+                communicator.identityToString(noNameId);
+                test(false);
+            } catch (ex) {
+                test(ex instanceof TypeError, ex as Error);
+            }
+        }
+
+        {
+            // A marshaled proxy whose identity has an empty name is a null proxy, whatever its category.
+            const outS = new Ice.OutputStream(communicator);
+            Ice.Identity.write(outS, new Ice.Identity("", "cat"));
+            const inS = new Ice.InputStream(communicator, outS.finished());
+            test(inS.readProxy(Ice.ObjectPrx as unknown as new () => Ice.ObjectPrx) === null);
+        }
+
         // Input string with various pitfalls
         // id = Ice.stringToIdentity("\\342\\x82\\254\\60\\x9\\60\\");
         // test(id.name === "€0\t0\\" && id.category.isEmpty());
@@ -1155,6 +1195,15 @@ export class Client extends TestHelper {
         test(b1.equals(b2));
 
         con = await b1.ice_getConnection();
+        for (const noNameId of [new Ice.Identity("", ""), new Ice.Identity("", "cat")]) {
+            try {
+                con.createProxy(noNameId);
+                test(false);
+            } catch (ex) {
+                test(ex instanceof TypeError, ex as Error);
+            }
+        }
+
         b2 = con.createProxy(Ice.stringToIdentity("fixed"));
         const str = communicator.proxyToString(b2);
         test(b2.toString() === str);

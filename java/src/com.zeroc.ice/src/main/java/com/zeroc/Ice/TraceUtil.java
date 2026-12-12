@@ -72,7 +72,11 @@ final class TraceUtil {
             ToStringMode toStringMode = stream.instance().toStringMode();
 
             Identity identity = Identity.ice_read(stream);
-            out.write("\nidentity = " + Util.identityToString(identity, toStringMode));
+            out.write("\nidentity = ");
+            // An identity with an empty name is not valid, and identityToString does not accept it.
+            if (!identity.name.isEmpty()) {
+                out.write(Util.identityToString(identity, toStringMode));
+            }
 
             String[] facet = stream.readStringSeq();
             out.write("\nfacet = ");

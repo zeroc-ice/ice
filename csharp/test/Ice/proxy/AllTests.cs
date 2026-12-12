@@ -359,6 +359,56 @@ public class AllTests : global::Test.AllTests
         {
         }
 
+        foreach (string noName in new string[] { "", "cat/" })
+        {
+            try
+            {
+                id = Ice.Util.stringToIdentity(noName);
+                test(false);
+            }
+            catch (ParseException)
+            {
+            }
+        }
+
+        try
+        {
+            communicator.stringToProxy("cat/:tcp -h localhost -p 10000");
+            test(false);
+        }
+        catch (ParseException)
+        {
+        }
+
+        foreach (Ice.Identity noNameId in new Ice.Identity[] { new("", ""), new("", "cat") })
+        {
+            try
+            {
+                Ice.Util.identityToString(noNameId);
+                test(false);
+            }
+            catch (ArgumentException)
+            {
+            }
+
+            try
+            {
+                communicator.identityToString(noNameId);
+                test(false);
+            }
+            catch (ArgumentException)
+            {
+            }
+        }
+
+        {
+            // A marshaled proxy whose identity has an empty name is a null proxy, whatever its category.
+            var os = new OutputStream(communicator);
+            Ice.Identity.ice_write(os, new Ice.Identity("", "cat"));
+            var inS = new InputStream(communicator, os.finished());
+            test(inS.readProxy() is null);
+        }
+
         // Testing bytes 127(\x7F, \177) and €
         id = new Ice.Identity("test", "\x7f€");
 
@@ -435,6 +485,18 @@ public class AllTests : global::Test.AllTests
 
         if (b1.ice_getConnection() != null) // not colloc-optimized target
         {
+            foreach (Ice.Identity noNameId in new Ice.Identity[] { new("", ""), new("", "cat") })
+            {
+                try
+                {
+                    b1.ice_getConnection().createProxy(noNameId);
+                    test(false);
+                }
+                catch (ArgumentException)
+                {
+                }
+            }
+
             b2 = b1.ice_getConnection().createProxy(Ice.Util.stringToIdentity("fixed"));
             string str = communicator.proxyToString(b2);
             test(b2.ToString() == str);

@@ -1237,7 +1237,13 @@ public final class ObjectAdapter {
         }
     }
 
-    private static void checkIdentity(Identity ident) {
+    /**
+     * Checks that an identity can be used with the Ice APIs, and sets a null category to the empty string.
+     *
+     * @param ident the identity to check
+     * @throws IllegalArgumentException if the name of {@code ident} is null or empty
+     */
+    static void checkIdentity(Identity ident) {
         if (ident.name == null || ident.name.isEmpty()) {
             throw new IllegalArgumentException("The name of an Ice object identity cannot be empty.");
         }

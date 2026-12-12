@@ -107,19 +107,18 @@ final class ReferenceFactory {
             throw new ParseException("no identity in proxy string '" + s + "'");
         }
 
-        // Parsing the identity may raise ParseException.
-        Identity ident = Util.stringToIdentity(idstr);
-
-        if (ident.name.isEmpty()) {
-            // An identity with an empty name and a non-empty category is illegal.
-            if (ident.category.length() > 0) {
-                throw new ParseException("The category of a null Ice object identity must be empty.");
-            } else if (StringUtil.findFirstNotOf(s, delim, end) != -1) {
+        if (idstr.isEmpty()) {
+            // Treat a stringified proxy containing two double quotes ("") the same as an empty string, i.e., a null
+            // proxy, but only if nothing follows the quotes.
+            if (StringUtil.findFirstNotOf(s, delim, end) != -1) {
                 throw new ParseException("invalid characters after identity in proxy string '" + s + "'");
             } else {
                 return null;
             }
         }
+
+        // Parsing the identity may raise ParseException.
+        Identity ident = Util.stringToIdentity(idstr);
 
         String facet = "";
         int mode = Reference.ModeTwoway;

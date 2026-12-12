@@ -87,7 +87,12 @@ internal sealed class TraceUtil
             Ice.ToStringMode toStringMode = str.instance().toStringMode();
 
             var identity = new Ice.Identity(str);
-            s.Write("\nidentity = " + Ice.Util.identityToString(identity, toStringMode));
+            s.Write("\nidentity = ");
+            // An identity with an empty name is not valid, and identityToString does not accept it.
+            if (identity.name.Length > 0)
+            {
+                s.Write(Ice.Util.identityToString(identity, toStringMode));
+            }
 
             string[] facet = str.readStringSeq();
             s.Write("\nfacet = ");

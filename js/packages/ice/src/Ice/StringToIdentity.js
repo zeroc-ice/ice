@@ -60,5 +60,8 @@ export function stringToIdentity(s) {
         }
     }
 
+    if (ident.name.length === 0) {
+        throw new ParseException(`no name in identity '${s}'`);
+    }
     return ident;
 }

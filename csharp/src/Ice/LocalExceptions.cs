@@ -103,8 +103,9 @@ public class RequestFailedException : DispatchException
         operation = "";
     }
 
-    private static string createMessage(ReplyStatus replyStatus, Identity id, string facet, string operation) =>
-        $"Dispatch failed with {replyStatus} {{ id = '{Util.identityToString(id)}', facet = '{facet}', operation = '{operation}' }}";
+    private static string? createMessage(ReplyStatus replyStatus, Identity id, string facet, string operation) =>
+        id.name.Length == 0 ? null :
+            $"Dispatch failed with {replyStatus} {{ id = '{Util.identityToString(id)}', facet = '{facet}', operation = '{operation}' }}";
 }
 
 /// <summary>
