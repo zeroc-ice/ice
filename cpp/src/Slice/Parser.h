@@ -89,7 +89,6 @@ namespace Slice
     using MetadataList = std::list<MetadataPtr>;
     using ContainedList = std::list<ContainedPtr>;
     using ModuleList = std::list<ModulePtr>;
-    using ClassList = std::list<ClassDefPtr>;
     using InterfaceList = std::list<InterfaceDefPtr>;
     using ExceptionList = std::list<ExceptionPtr>;
     using EnumList = std::list<EnumPtr>;
@@ -673,7 +672,6 @@ namespace Slice
             const SourceSpan& defaultValueSpan);
         [[nodiscard]] ClassDeclPtr declaration() const;
         [[nodiscard]] ClassDefPtr base() const;
-        [[nodiscard]] ClassList allBases() const;
         [[nodiscard]] DataMemberList dataMembers() const;
         [[nodiscard]] DataMemberList orderedOptionalDataMembers() const;
         [[nodiscard]] DataMemberList allDataMembers() const;
@@ -1067,22 +1065,14 @@ namespace Slice
     class Enumerator final : public Contained
     {
     public:
-        Enumerator(
-            const ContainerPtr& container,
-            const std::string& name,
-            const SourceSpan& span,
-            std::int32_t value,
-            bool hasExplicitValue);
-        [[nodiscard]] EnumPtr type() const;
+        Enumerator(const ContainerPtr& container, const std::string& name, const SourceSpan& span, std::int32_t value);
         [[nodiscard]] std::string kindOf() const final;
 
-        [[nodiscard]] bool hasExplicitValue() const;
         [[nodiscard]] std::int32_t value() const;
 
         void visit(ParserVisitor* visitor) final;
 
     private:
-        bool _hasExplicitValue;
         std::int32_t _value;
     };
 
