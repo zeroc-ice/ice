@@ -1064,14 +1064,9 @@ namespace Slice
     class Enumerator final : public Contained
     {
     public:
-        Enumerator(
-            const ContainerPtr& container,
-            const std::string& name,
-            const SourceSpan& span,
-            std::int32_t value);
+        Enumerator(const ContainerPtr& container, const std::string& name, const SourceSpan& span, std::int32_t value);
         [[nodiscard]] std::string kindOf() const final;
         [[nodiscard]] std::int32_t value() const;
-
         void visit(ParserVisitor* visitor) final;
 
     private:

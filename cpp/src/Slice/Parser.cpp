@@ -4106,11 +4106,7 @@ Slice::Enumerator::visit(ParserVisitor*)
     // TODO we should probably visit enumerators, even if only for validation purposes.
 }
 
-Slice::Enumerator::Enumerator(
-    const ContainerPtr& container,
-    const string& name,
-    const SourceSpan& span,
-    int32_t value)
+Slice::Enumerator::Enumerator(const ContainerPtr& container, const string& name, const SourceSpan& span, int32_t value)
     : Contained(container, name, span),
       _value(value)
 {
