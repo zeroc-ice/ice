@@ -36,7 +36,7 @@ FILE_RUNS = {
     ],
     "slice2cs": [
         [],
-        # slice2cs generates the same code for IceRPC 0.6 and 0.7.
+        # No 0.7 run: slice2cs generates the same code for IceRPC 0.7 as for 0.6.
         ["--icerpc=0.6"],
         ["--icerpc=0.8"],
         ["--enable-analysis"],
