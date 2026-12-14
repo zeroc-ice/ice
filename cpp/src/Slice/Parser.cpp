@@ -1534,8 +1534,8 @@ Slice::Container::lookupTypeNoBuiltin(const string& identifier, const SourceSpan
         ContainedPtr contained = dynamic_pointer_cast<Contained>(shared_from_this());
         if (contained)
         {
-            TypePtr parent = contained->container()
-                ->lookupTypeNoBuiltin(identifier, errorSpan, typeError || ignoreUndefined);
+            TypePtr parent =
+                contained->container()->lookupTypeNoBuiltin(identifier, errorSpan, typeError || ignoreUndefined);
             if (parent)
             {
                 resolvedType = parent;
