@@ -1075,7 +1075,6 @@ namespace Slice
         void visit(ParserVisitor* visitor) final;
 
     private:
-        bool _hasExplicitValue;
         std::int32_t _value;
     };
 

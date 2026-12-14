@@ -4018,7 +4018,7 @@ Slice::Enum::createEnumerator(const string& name, const SourceSpan& span, option
 
     // Create the enumerator.
     ContainerPtr cont = shared_from_this();
-    EnumeratorPtr p = make_shared<Enumerator>(cont, name, span, nextValue, explicitValue.has_value());
+    EnumeratorPtr p = make_shared<Enumerator>(cont, name, span, explicitValue.has_value());
     unit()->addContent(p);
     _contents.push_back(p);
     _lastValue = nextValue;
