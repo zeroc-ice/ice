@@ -47,8 +47,8 @@ In order of exposure:
 - **IceBridge**: accepts client connections and opens a separate connection to the target for each of them. It relays
   each request's payload without unmarshaling it, but it processes each request's protocol fields, queues requests until
   the outgoing connection is established, and implements the `Router` and `RouterFinder` interfaces.
-- **IceGrid registry and nodes**: the client-facing locator and query interfaces, session and admin session creation,
-  replica and node sessions between registries and nodes.
+- **IceGrid registry and nodes**: the client-facing locator and query interfaces, session and admin session creation
+  through the `Registry` interface, replica and node sessions between registries and nodes.
 - **IceStorm and DataStorm**: publishers and subscribers send data and control messages to the service or to each
   other. DataStorm nodes also accept multicast discovery messages by default (`DataStorm.Node.Multicast.Enabled`).
 - **IceDiscovery and IceLocatorDiscovery**, in C++, C# and Java: multicast requests and replies from anyone on the
@@ -66,6 +66,14 @@ In order of exposure:
   facets (`Ice.Admin`) can change properties and shut down the process. These are code-execution or full-control
   privileges by design; something only reachable with them is not a vulnerability unless a less privileged party can
   reach it.
+- **The callers of Glacier2 session managers and permissions verifiers**: a `Glacier2::SessionManager` or
+  `Glacier2::SSLSessionManager` is called only by Glacier2 routers; a `Glacier2::PermissionsVerifier` or
+  `Glacier2::SSLPermissionsVerifier` only by Glacier2 routers and IceGrid registries. The operator makes the endpoints
+  of these objects accessible only to their callers. This includes the session managers of the IceGrid registry
+  (`IceGrid.Registry.SessionManager.Endpoints` and `IceGrid.Registry.AdminSessionManager.Endpoints`): they create a
+  session for the user ID they are given, with no check of their own, because the router has already authenticated
+  the user. A problem that needs a hostile caller of one of these objects, or a hostile `SessionControl` object given
+  to a session manager, is hardening and not a vulnerability.
 - **Local files and the local machine**: IceGrid and IceStorm databases (LMDB), certificates and key stores on disk,
   log files.
 
