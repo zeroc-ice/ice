@@ -55,6 +55,9 @@ runs:
       with:
         create-symlink: false
         append-timestamp: false
+        # The Windows images put Strawberry Perl's older ccache on PATH, which detect would use. Linux and macOS keep
+        # the package manager's ccache, whose compiler wrappers the Configure ccache path step puts on PATH.
+        install: ${{ runner.os == 'Windows' && 'binary' || 'detect' }}
         # The Prune ccache workflow relies on the commit SHA ending the key.
         key: ${{ inputs.prefix }}-${{ runner.os }}-${{ steps.os-version.outputs.version }}-${{ runner.arch }}-${{ github.sha }}
         restore-keys: |
