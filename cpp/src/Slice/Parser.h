@@ -676,7 +676,6 @@ namespace Slice
         [[nodiscard]] DataMemberList orderedOptionalDataMembers() const;
         [[nodiscard]] DataMemberList allDataMembers() const;
         [[nodiscard]] DataMemberList classDataMembers() const;
-        [[nodiscard]] bool canBeCyclic() const;
         void visit(ParserVisitor* visitor) final;
         [[nodiscard]] std::int32_t compactId() const;
         [[nodiscard]] std::string kindOf() const final;
@@ -1067,9 +1066,7 @@ namespace Slice
     public:
         Enumerator(const ContainerPtr& container, const std::string& name, const SourceSpan& span, std::int32_t value);
         [[nodiscard]] std::string kindOf() const final;
-
         [[nodiscard]] std::int32_t value() const;
-
         void visit(ParserVisitor* visitor) final;
 
     private:

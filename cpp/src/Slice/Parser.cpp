@@ -538,13 +538,10 @@ Slice::Builtin::getOptionalFormat() const
             return "F8";
         case KindString:
             return "VSize";
-        case KindValue:
-            return "Class";
         case KindObjectProxy:
             return "FSize";
         default:
-            // TODO remove after converting `kind` to an `enum class`.
-            throw logic_error("no optional format");
+            throw logic_error("called 'getOptionalFormat' on a Value type");
     }
 }
 
@@ -1469,16 +1466,8 @@ Slice::Container::createConst(
 TypePtr
 Slice::Container::lookupType(const string& identifier, const SourceSpan& span)
 {
-    // Remove whitespace.
-    string sc = identifier;
-    string::size_type pos;
-    while ((pos = sc.find_first_of(" \t\r\n")) != string::npos)
-    {
-        sc.erase(pos, 1);
-    }
-
     // Check for builtin type.
-    auto kind = Builtin::kindFromString(sc);
+    auto kind = Builtin::kindFromString(identifier);
     if (kind)
     {
         return unit()->createBuiltin(*kind);
@@ -1491,25 +1480,17 @@ Slice::Container::lookupType(const string& identifier, const SourceSpan& span)
 TypePtr
 Slice::Container::lookupTypeNoBuiltin(const string& identifier, const SourceSpan* errorSpan, bool ignoreUndefined)
 {
-    // Remove whitespace.
-    string sc = identifier;
-    string::size_type pos;
-    while ((pos = sc.find_first_of(" \t\r\n")) != string::npos)
-    {
-        sc.erase(pos, 1);
-    }
-
     // Absolute scoped name?
-    if (sc.size() >= 2 && sc[0] == ':')
+    if (identifier.size() >= 2 && identifier[0] == ':')
     {
-        return unit()->lookupTypeNoBuiltin(sc.substr(2), errorSpan);
+        return unit()->lookupTypeNoBuiltin(identifier.substr(2), errorSpan);
     }
 
     optional<TypePtr> resolvedType;
     bool typeError = false;
     vector<string> errors;
 
-    ContainedList matches = unit()->findContents(thisScope() + sc);
+    ContainedList matches = unit()->findContents(thisScope() + identifier);
     for (const auto& p : matches)
     {
         if (dynamic_pointer_cast<InterfaceDef>(p) || dynamic_pointer_cast<ClassDef>(p))
@@ -1517,7 +1498,7 @@ Slice::Container::lookupTypeNoBuiltin(const string& identifier, const SourceSpan
             continue; // Ignore interface and class definitions.
         }
 
-        if (p->scoped() != (thisScope() + sc))
+        if (p->scoped() != (thisScope() + identifier))
         {
             ostringstream os;
             os << p->kindOf() << " name '" << identifier << "' is capitalized inconsistently with its previous name: '"
@@ -1534,7 +1515,7 @@ Slice::Container::lookupTypeNoBuiltin(const string& identifier, const SourceSpan
             resolvedType = nullptr;
 
             ostringstream os;
-            os << "'" << sc << "' is an exception, which cannot be used as a type";
+            os << "'" << identifier << "' is an exception, which cannot be used as a type";
             errors.push_back(os.str());
         }
         else
@@ -1542,7 +1523,7 @@ Slice::Container::lookupTypeNoBuiltin(const string& identifier, const SourceSpan
             typeError = true;
 
             ostringstream os;
-            os << "'" << sc << "' is not a type";
+            os << "'" << identifier << "' is not a type";
             errors.push_back(os.str());
         }
         break;
@@ -1553,7 +1534,8 @@ Slice::Container::lookupTypeNoBuiltin(const string& identifier, const SourceSpan
         ContainedPtr contained = dynamic_pointer_cast<Contained>(shared_from_this());
         if (contained)
         {
-            TypePtr parent = contained->container()->lookupTypeNoBuiltin(sc, errorSpan, typeError || ignoreUndefined);
+            TypePtr parent =
+                contained->container()->lookupTypeNoBuiltin(identifier, errorSpan, typeError || ignoreUndefined);
             if (parent)
             {
                 resolvedType = parent;
@@ -1562,7 +1544,7 @@ Slice::Container::lookupTypeNoBuiltin(const string& identifier, const SourceSpan
         else if (!typeError && !ignoreUndefined)
         {
             ostringstream os;
-            os << "'" << sc << "' is not defined";
+            os << "'" << identifier << "' is not defined";
             errors.push_back(os.str());
         }
     }
@@ -2254,6 +2236,7 @@ Slice::ClassDecl::minWireSize() const
 string
 Slice::ClassDecl::getOptionalFormat() const
 {
+    assert(false); // An optional class should never survive to the code-gen phase.
     return "Class";
 }
 
@@ -2443,24 +2426,6 @@ Slice::ClassDef::classDataMembers() const
         }
     }
     return result;
-}
-
-bool
-Slice::ClassDef::canBeCyclic() const
-{
-    if (_base && _base->canBeCyclic())
-    {
-        return true;
-    }
-
-    for (const auto& i : dataMembers())
-    {
-        if (i->type()->usesClasses())
-        {
-            return true;
-        }
-    }
-    return false;
 }
 
 string
@@ -3690,12 +3655,11 @@ DataMemberList
 Slice::Struct::classDataMembers() const
 {
     DataMemberList result;
-    for (const auto& p : _contents)
+    for (const auto& p : dataMembers())
     {
-        DataMemberPtr q = dynamic_pointer_cast<DataMember>(p);
-        if (q && q->type()->isClassType())
+        if (p->type()->isClassType())
         {
-            result.push_back(q);
+            result.push_back(p);
         }
     }
     return result;
@@ -3710,15 +3674,11 @@ Slice::Struct::getOptionalFormat() const
 bool
 Slice::Struct::usesClasses() const
 {
-    for (const auto& p : _contents)
+    for (const auto& i : dataMembers())
     {
-        DataMemberPtr q = dynamic_pointer_cast<DataMember>(p);
-        if (q)
+        if (i->type() && i->type()->usesClasses())
         {
-            if (q->type() && q->type()->usesClasses())
-            {
-                return true;
-            }
+            return true;
         }
     }
     return false;
