@@ -541,7 +541,7 @@ Slice::Builtin::getOptionalFormat() const
         case KindObjectProxy:
             return "FSize";
         default:
-            throw logic_error("no optional format");
+            throw logic_error("called 'getOptionalFormat' on a Value type");
     }
 }
 
