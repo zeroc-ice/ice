@@ -3,23 +3,18 @@
 set -e
 
 # Generates a code coverage report for the C++ libraries and executables using llvm-cov.
-# The script builds Ice with every language mapping, runs every Slice compiler on every Slice file, runs the C++ tests
-# in the current working directory, and writes the report to coverage/html.
+# The script builds the current working directory, runs every Slice compiler on every Slice file, runs the C++ tests,
+# and writes the report to coverage/html.
 
-# The profile file is compiled in for slice2swift, which SwiftPM runs with the environment of its build plugin, and
-# exported too, since LLVM_PROFILE_FILE overrides the compiled-in path.
-profile_file="${PWD}/coverage/%m.profraw"
-export CPPFLAGS="-fprofile-instr-generate=$profile_file -fcoverage-mapping"
-export LDFLAGS="-fprofile-instr-generate=$profile_file"
-export LLVM_PROFILE_FILE="$profile_file"
+export CPPFLAGS="-fprofile-instr-generate -fcoverage-mapping"
+export LDFLAGS="-fprofile-instr-generate"
+export LLVM_PROFILE_FILE="${PWD}/coverage/%m.profraw"
 export OPTIMIZE=no
 
 case "$(uname)" in
     Darwin)
         ncpu=$(sysctl -n hw.ncpu)
-        # SwiftPM's sandbox would keep slice2swift from writing its profile data. The flags otherwise match those of
-        # swift/Makefile with OPTIMIZE=no.
-        build() { make "-j$ncpu" SWIFT_BUILD_FLAGS="--disable-sandbox --configuration debug" "$@"; }
+        build() { make "-j$ncpu"; }
         llvm_profdata() { xcrun llvm-profdata "$@"; }
         llvm_cov() { xcrun llvm-cov "$@"; }
         ;;
@@ -29,7 +24,7 @@ case "$(uname)" in
         # rules prefix CXX with the target triple, which clang doesn't install, so the build sets the platform's
         # compiler directly.
         export CXX=clang++
-        build() { make "-j$ncpu" "$(dpkg --print-architecture)_cxx=clang++" "$@"; }
+        build() { make "-j$ncpu" "$(dpkg --print-architecture)_cxx=clang++"; }
         llvm_profdata() { llvm-profdata "$@"; }
         llvm_cov() { llvm-cov "$@"; }
         ;;
@@ -49,10 +44,8 @@ case "$1" in
         echo ""
         echo "Generates one code coverage report for the libraries in lib and the executables in bin. The report"
         echo "counts the header code that only the tests use, but not the test code itself."
-        echo "The script cleans the whole checkout, builds Ice with code coverage instrumentation, along with every"
-        echo "language mapping and its tests, runs every Slice compiler on every Slice file, runs the C++ tests, and"
-        echo "generates the report in coverage/html. It needs the toolchain of each language mapping that the root"
-        echo "Makefile builds."
+        echo "The script builds the current working directory with code coverage instrumentation, runs every Slice"
+        echo "compiler on every Slice file, runs the C++ tests, and generates the report in coverage/html."
         echo ""
         echo "example:"
         echo "  cd cpp && ../scripts/generate-cpp-code-coverage.sh"
@@ -83,10 +76,9 @@ fi
 rm -rf coverage
 
 echo "Building with code coverage..."
-# distclean, unlike clean, also removes the Slice compilers, so they're rebuilt with instrumentation. The builds of the
-# other language mappings and their tests run the other Slice compilers.
-make -C .. distclean
-build -C ..
+# distclean, unlike clean, also removes the Slice compilers, so they're rebuilt with instrumentation.
+make distclean
+build
 
 python3 ../scripts/run-slice-compilers.py bin
 

@@ -2,7 +2,8 @@
 # Copyright (c) ZeroC, Inc.
 
 """
-Runs every Slice compiler on every Slice file in the repository, once for each of its modes.
+Runs every Slice compiler on every Slice file in the repository, once for each of its modes. Each compiler also
+compiles together the Slice files that share a directory, as a language mapping's build does for a package or a test.
 
 The C++ code coverage scripts run it so that the report covers each Slice compiler on every input the repository has,
 and not only on the inputs and options of its own language mapping's build. Many inputs are meant to fail, such as the
@@ -18,7 +19,7 @@ import sys
 import tempfile
 from concurrent.futures import ThreadPoolExecutor
 
-# The options of each run on every Slice file, by compiler. Each mode gets its own run.
+# The options of each run on every input, by compiler. Each mode gets its own run.
 FILE_RUNS = {
     "slice2cpp": [
         [],
@@ -133,16 +134,26 @@ def main() -> None:
         ["git", "ls-files", "-z", "--", "*.ice"], cwd=root_dir, check=True, capture_output=True, text=True
     ).stdout.split("\0")[:-1]
 
+    # Each input is a list of Slice files in one directory: every file on its own, and every directory with several.
+    files_by_directory: dict[str, list[str]] = {}
+    for slice_file in slice_files:
+        path = os.path.join(root_dir, slice_file)
+        files_by_directory.setdefault(os.path.dirname(path), []).append(path)
+    inputs = []
+    for paths in files_by_directory.values():
+        inputs += [[path] for path in paths]
+        if len(paths) > 1:
+            inputs.append(paths)
+
     commands = []
     for compiler, runs in FILE_RUNS.items():
         executable = os.path.join(bin_dir, compiler)
         for options in COMMAND_LINE_RUNS:
             commands.append([executable] + options)
-        for slice_file in slice_files:
-            path = os.path.join(root_dir, slice_file)
-            includes = ["-I" + slice_dir, "-I" + os.path.dirname(path)]
+        for paths in inputs:
+            includes = ["-I" + slice_dir, "-I" + os.path.dirname(paths[0])]
             for options in runs:
-                commands.append([executable] + options + includes + [path])
+                commands.append([executable] + options + includes + paths)
 
     print(f"Running the Slice compilers {len(commands)} times on {len(slice_files)} Slice files...", flush=True)
     with ThreadPoolExecutor(max_workers=os.cpu_count()) as executor:
