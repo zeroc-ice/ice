@@ -114,7 +114,7 @@ public class BZip2 {
             }
             is.close();
         } catch (Throwable ex) {
-            throw new ProtocolException("bzip2 decompression failed", ex);
+            throw new ProtocolException("bzip2 decompression failed: " + ex);
         }
 
         if (r.b.position() != uncompressedSize) {
