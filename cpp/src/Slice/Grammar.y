@@ -494,6 +494,10 @@ exception_extends
     auto scoped = dynamic_pointer_cast<StringTok>($2);
     ContainerPtr cont = currentUnit->currentContainer();
     ContainedPtr contained = cont->lookupException(scoped->v, &@2);
+    if (contained)
+    {
+        currentUnit->addReference(@2, contained);
+    }
     cont->checkHasChangedMeaning(scoped->v, @2);
     $$ = contained;
 }
@@ -728,6 +732,7 @@ class_extends
     {
         if (auto cl = dynamic_pointer_cast<ClassDecl>(resolvedType))
         {
+            currentUnit->addReference(@2, cl);
             if (ClassDefPtr def = cl->definition())
             {
                 cont->checkHasChangedMeaning(scoped->v, @2);
@@ -1182,6 +1187,7 @@ exception
     ExceptionPtr exception = cont->lookupException(scoped->v, &@1);
     if (exception)
     {
+        currentUnit->addReference(@1, exception);
         cont->checkHasChangedMeaning(scoped->v, @1, exception);
     }
     $$ = exception;
@@ -1500,6 +1506,7 @@ integer_constant
     }
     else
     {
+        currentUnit->addReference(@1, cl.front());
         cont->checkHasChangedMeaning(scoped->v, @1);
         if (auto constant = dynamic_pointer_cast<Const>(cl.front()))
         {
@@ -1610,6 +1617,7 @@ const_initializer
     }
     else
     {
+        currentUnit->addReference(@1, cl.front());
         auto enumerator = dynamic_pointer_cast<Enumerator>(cl.front());
         auto constant = dynamic_pointer_cast<Const>(cl.front());
         if (enumerator)
@@ -1760,6 +1768,11 @@ namespace
         {
             return nullptr;
         }
+        // A built-in type has no definition to refer to.
+        if (auto contained = dynamic_pointer_cast<Contained>(resolvedType))
+        {
+            currentUnit->addReference(span, contained);
+        }
 
         auto interface = dynamic_pointer_cast<InterfaceDecl>(resolvedType);
         if (interface && !expectInterfaceType)
@@ -1783,6 +1796,7 @@ namespace
         InterfaceDefPtr interfaceDef = cont->lookupInterfaceDef(name, span);
         if (interfaceDef)
         {
+            currentUnit->addReference(span, interfaceDef->declaration());
             cont->checkHasChangedMeaning(name, span);
         }
         return interfaceDef;

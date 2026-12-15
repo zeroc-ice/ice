@@ -17,6 +17,7 @@
 #include <stdio.h>
 #include <string>
 #include <string_view>
+#include <vector>
 
 namespace Slice
 {
@@ -1172,6 +1173,15 @@ namespace Slice
     // Unit
     // ----------------------------------------------------------------------
 
+    /// A name in a Slice file, and the definition it refers to.
+    struct Reference
+    {
+        SourceSpan span;
+
+        /// A class or interface name refers to its declaration.
+        ContainedPtr definition;
+    };
+
     /// Options for creating a Unit.
     struct UnitOptions
     {
@@ -1241,6 +1251,12 @@ namespace Slice
         void addContent(const ContainedPtr& contained);
         [[nodiscard]] ContainedList findContents(const std::string& scopedName) const;
 
+        /// Records that the name at @p span refers to @p definition.
+        void addReference(const SourceSpan& span, ContainedPtr definition);
+
+        /// Returns the names the parser resolved to a definition, in the order it parsed them.
+        [[nodiscard]] const std::vector<Reference>& references() const;
+
         void addTypeId(std::int32_t compactId, const std::string& typeId);
         [[nodiscard]] std::string getTypeId(std::int32_t compactId) const;
 
@@ -1287,6 +1303,7 @@ namespace Slice
         std::map<Builtin::Kind, BuiltinPtr> _builtins;
         std::map<std::string, ContainedList> _contentMap;
         std::map<std::string, DefinitionContextPtr, std::less<>> _definitionContextMap;
+        std::vector<Reference> _references;
         std::map<std::int32_t, std::string> _typeIds;
         std::map<std::string, std::set<std::string>> _fileTopLevelModules;
         StringList _allFiles;

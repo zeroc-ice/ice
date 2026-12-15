@@ -2146,6 +2146,7 @@ Slice::Container::validateConstant(
                 if (lte)
                 {
                     valueType = lte;
+                    unit()->addReference(valueSpan, lte);
                 }
                 else
                 {
@@ -4698,6 +4699,18 @@ Slice::Unit::findContents(const string& scopedName) const
 }
 
 void
+Slice::Unit::addReference(const SourceSpan& span, ContainedPtr definition)
+{
+    _references.push_back({span, std::move(definition)});
+}
+
+const vector<Reference>&
+Slice::Unit::references() const
+{
+    return _references;
+}
+
+void
 Slice::Unit::addTypeId(int32_t compactId, const string& typeId)
 {
     _typeIds.insert(make_pair(compactId, typeId));
@@ -4788,6 +4801,7 @@ Slice::Unit::destroy()
 
     _contentMap.clear();
     _builtins.clear();
+    _references.clear();
 }
 
 void
