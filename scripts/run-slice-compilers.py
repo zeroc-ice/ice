@@ -5,10 +5,9 @@
 Runs every Slice compiler on every Slice file in the repository, once for each of its modes. Each compiler also
 compiles together the Slice files that share a directory, as a language mapping's build does for a package or a test.
 
-The C++ code coverage scripts run it so that the report covers each Slice compiler on every input the repository has,
-and not only on the inputs and options of its own language mapping's build. Many inputs are meant to fail, such as the
-Slice error detection tests, so the script accepts the compilers' failure exit status and fails only when a compiler
-crashes.
+The C++ code coverage scripts run it so that the report covers each Slice compiler on every input the repository has.
+Many inputs are meant to fail, such as the Slice error detection tests, so the script accepts the compilers' failure
+exit status and fails only when a compiler crashes.
 
 usage: run-slice-compilers.py BINDIR
 """
