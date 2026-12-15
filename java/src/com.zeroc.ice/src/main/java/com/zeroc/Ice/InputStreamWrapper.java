@@ -8,24 +8,29 @@ import java.nio.Buffer;
 import java.nio.ByteBuffer;
 
 /**
- * Decorates a {@link ByteBuffer} to provide an {@link InputStream}.
+ * Decorates a {@link ByteBuffer} to provide an {@link InputStream} over the next {@code size} bytes of this buffer.
  * We use this to unmarshal serializable Java classes from a Slice byte sequence.
  *
- * <p>This wrapper just passes all calls through to the underlying buffer.
+ * <p>Reading from this stream advances the position of the underlying buffer. The stream reports its end once
+ * {@code size} bytes have been read, even when the buffer holds more data.
  */
 class InputStreamWrapper extends InputStream {
+    /**
+     * Constructs a stream over the {@code size} bytes that follow the current position of {@code buf}.
+     *
+     * @param size the number of bytes this stream provides; the caller makes sure {@code buf} holds at least that
+     *     many bytes
+     * @param buf the buffer to read from
+     */
     public InputStreamWrapper(int size, ByteBuffer buf) {
         _buf = buf;
-        _markPos = 0;
+        _end = buf.position() + size;
+        _markPos = buf.position();
     }
 
     @Override
     public int read() throws IOException {
-        try {
-            return _buf.get();
-        } catch (Exception ex) {
-            throw new IOException(ex.toString());
-        }
+        return available() > 0 ? _buf.get() & 0xFF : -1;
     }
 
     @Override
@@ -35,17 +40,21 @@ class InputStreamWrapper extends InputStream {
 
     @Override
     public int read(byte[] b, int offset, int count) throws IOException {
-        try {
-            _buf.get(b, offset, count);
-        } catch (Exception ex) {
-            throw new IOException(ex.toString());
+        if (count == 0) {
+            return 0;
         }
+        int available = available();
+        if (available == 0) {
+            return -1;
+        }
+        count = Math.min(count, available);
+        _buf.get(b, offset, count);
         return count;
     }
 
     @Override
     public int available() {
-        return _buf.remaining();
+        return _end - _buf.position();
     }
 
     @Override
@@ -68,5 +77,6 @@ class InputStreamWrapper extends InputStream {
     public void close() throws IOException {}
 
     private final ByteBuffer _buf;
+    private final int _end;
     private int _markPos;
 }
