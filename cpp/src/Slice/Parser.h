@@ -406,6 +406,15 @@ namespace Slice
         UnitPtr _unit;
     };
 
+    /// A name written in the declaration of a Slice element, and the definition it refers to.
+    struct NameReference
+    {
+        SourceSpan span;
+
+        /// A class or interface is referred to by its declaration.
+        ContainedPtr definition;
+    };
+
     // ----------------------------------------------------------------------
     // Contained
     // ----------------------------------------------------------------------
@@ -455,6 +464,14 @@ namespace Slice
         /// Returns the span of this element's name.
         [[nodiscard]] const SourceSpan& span() const;
 
+        /// Returns the names of other definitions written in this element's declaration, in source order: its
+        /// type, its base, the exceptions it throws, and a constant or enumerator used as its tag, compact ID, or
+        /// value. The elements declared inside this element, such as data members and parameters, hold their own.
+        [[nodiscard]] const std::vector<NameReference>& references() const;
+
+        /// Adds a name to #references.
+        void addReference(const SourceSpan& span, ContainedPtr definition);
+
         [[nodiscard]] const std::optional<DocComment>& docComment() const;
 
         [[nodiscard]] int includeLevel() const;
@@ -489,6 +506,7 @@ namespace Slice
         ContainerPtr _container;
         std::string _name;
         SourceSpan _span;
+        std::vector<NameReference> _references;
         std::optional<DocComment> _docComment;
         int _includeLevel;
         DefinitionContextPtr _definitionContext;
@@ -504,48 +522,29 @@ namespace Slice
     public:
         void destroyContents();
         ModulePtr createModule(const std::string& name, const SourceSpan& span, bool nestedSyntax);
-        [[nodiscard]] ClassDefPtr createClassDef(
-            const std::string& name,
-            const SourceSpan& span,
-            std::int32_t id,
-            ContainedPtr idConstant,
-            const SourceSpan& idConstantSpan,
-            const ClassDefPtr& base,
-            const SourceSpan& baseSpan);
+        [[nodiscard]] ClassDefPtr
+        createClassDef(const std::string& name, const SourceSpan& span, std::int32_t id, const ClassDefPtr& base);
         [[nodiscard]] ClassDeclPtr createClassDecl(const std::string& name, const SourceSpan& span);
-        [[nodiscard]] InterfaceDefPtr createInterfaceDef(
-            const std::string& name,
-            const SourceSpan& span,
-            const InterfaceList& bases,
-            std::vector<SourceSpan> baseSpans);
+        [[nodiscard]] InterfaceDefPtr
+        createInterfaceDef(const std::string& name, const SourceSpan& span, const InterfaceList& bases);
         [[nodiscard]] InterfaceDeclPtr createInterfaceDecl(const std::string& name, const SourceSpan& span);
-        [[nodiscard]] ExceptionPtr createException(
-            const std::string& name,
-            const SourceSpan& span,
-            const ExceptionPtr& base,
-            const SourceSpan& baseSpan);
+        [[nodiscard]] ExceptionPtr
+        createException(const std::string& name, const SourceSpan& span, const ExceptionPtr& base);
         [[nodiscard]] StructPtr createStruct(const std::string& name, const SourceSpan& span);
-        [[nodiscard]] SequencePtr createSequence(
-            const std::string& name,
-            const SourceSpan& span,
-            const TypePtr& type,
-            const SourceSpan& typeSpan,
-            MetadataList metadata);
+        [[nodiscard]] SequencePtr
+        createSequence(const std::string& name, const SourceSpan& span, const TypePtr& type, MetadataList metadata);
         [[nodiscard]] DictionaryPtr createDictionary(
             const std::string& name,
             const SourceSpan& span,
             const TypePtr& keyType,
-            const SourceSpan& keyTypeSpan,
             MetadataList keyMetadata,
             const TypePtr& valueType,
-            const SourceSpan& valueTypeSpan,
             MetadataList valueMetadata);
         [[nodiscard]] EnumPtr createEnum(const std::string& name, const SourceSpan& span);
         [[nodiscard]] ConstPtr createConst(
             const std::string& name,
             const SourceSpan& span,
             const TypePtr& constType,
-            const SourceSpan& typeSpan,
             MetadataList metadata,
             const SyntaxTreeBasePtr& valueType,
             const std::string& value,
@@ -679,41 +678,25 @@ namespace Slice
             const std::string& name,
             const SourceSpan& span,
             std::int32_t id,
-            ContainedPtr idConstant,
-            const SourceSpan& idConstantSpan,
-            ClassDefPtr base,
-            const SourceSpan& baseSpan);
+            ClassDefPtr base);
         void destroy() final;
         [[nodiscard]] DataMemberPtr createDataMember(
             const std::string& name,
             const SourceSpan& span,
             const TypePtr& type,
-            const SourceSpan& typeSpan,
             bool isOptional,
             std::int32_t tag,
-            ContainedPtr tagConstant,
-            const SourceSpan& tagConstantSpan,
             SyntaxTreeBasePtr defaultValueType,
             std::optional<std::string> defaultValueString,
             const SourceSpan& defaultValueSpan);
         [[nodiscard]] ClassDeclPtr declaration() const;
         [[nodiscard]] ClassDefPtr base() const;
-
-        /// Returns the span of the name of #base in this definition.
-        [[nodiscard]] const SourceSpan& baseSpan() const;
         [[nodiscard]] DataMemberList dataMembers() const;
         [[nodiscard]] DataMemberList orderedOptionalDataMembers() const;
         [[nodiscard]] DataMemberList allDataMembers() const;
         [[nodiscard]] DataMemberList classDataMembers() const;
         void visit(ParserVisitor* visitor) final;
         [[nodiscard]] std::int32_t compactId() const;
-
-        /// Returns the constant or enumerator that gives this class its compact ID, or nullptr when the compact ID is
-        /// an integer literal or absent.
-        [[nodiscard]] ContainedPtr compactIdConstant() const;
-
-        /// Returns the span of the name of #compactIdConstant in this definition.
-        [[nodiscard]] const SourceSpan& compactIdConstantSpan() const;
         [[nodiscard]] std::string kindOf() const final;
 
         // Class metadata is always stored on the underlying decl type, not the definition.
@@ -727,10 +710,7 @@ namespace Slice
 
         ClassDeclPtr _declaration;
         ClassDefPtr _base;
-        SourceSpan _baseSpan;
         std::int32_t _compactId;
-        ContainedPtr _compactIdConstant;
-        SourceSpan _compactIdConstantSpan;
     };
 
     // ----------------------------------------------------------------------
@@ -799,29 +779,14 @@ namespace Slice
             const std::string& name,
             const SourceSpan& span,
             TypePtr returnType,
-            const SourceSpan& returnTypeSpan,
             bool returnIsOptional,
             std::int32_t returnTag,
-            ContainedPtr returnTagConstant,
-            const SourceSpan& returnTagConstantSpan,
             Mode mode);
 
         [[nodiscard]] InterfaceDefPtr parentInterface() const;
         [[nodiscard]] TypePtr returnType() const;
-
-        /// Returns the span of the return type in this operation.
-        [[nodiscard]] const SourceSpan& returnTypeSpan() const;
-
         [[nodiscard]] bool returnIsOptional() const;
         [[nodiscard]] std::int32_t returnTag() const;
-
-        /// Returns the constant or enumerator that gives the return value its tag, or nullptr when the tag is an
-        /// integer literal or absent.
-        [[nodiscard]] ContainedPtr returnTagConstant() const;
-
-        /// Returns the span of the name of #returnTagConstant in this operation.
-        [[nodiscard]] const SourceSpan& returnTagConstantSpan() const;
-
         [[nodiscard]] Mode mode() const;
         [[nodiscard]] bool hasMarshaledResult() const;
 
@@ -829,11 +794,8 @@ namespace Slice
             const std::string& name,
             const SourceSpan& span,
             const TypePtr& type,
-            const SourceSpan& typeSpan,
             bool isOptional,
-            std::int32_t tag,
-            ContainedPtr tagConstant,
-            const SourceSpan& tagConstantSpan);
+            std::int32_t tag);
 
         /// Returns all parameters of this operation.
         [[nodiscard]] ParameterList parameters() const;
@@ -872,16 +834,8 @@ namespace Slice
         [[nodiscard]] ParameterList sortedReturnAndOutParameters(const std::string& returnName);
 
         [[nodiscard]] ExceptionList throws() const;
-
-        /// Returns the span of the name of each exception in the throws clause, in the order of #throws.
-        [[nodiscard]] const std::vector<SourceSpan>& throwsSpans() const;
-
-        /// @param exceptionSpans The span of the name of each exception, in the order of @p exceptions.
         /// @param span The span of the throws clause.
-        void setExceptionList(
-            const ExceptionList& exceptions,
-            std::vector<SourceSpan> exceptionSpans,
-            const SourceSpan& span);
+        void setExceptionList(const ExceptionList& exceptions, const SourceSpan& span);
 
         /// Returns true if this operation uses class types in any of its in parameters.
         [[nodiscard]] bool sendsClasses() const;
@@ -907,13 +861,9 @@ namespace Slice
 
     private:
         TypePtr _returnType;
-        SourceSpan _returnTypeSpan;
         bool _returnIsOptional;
         std::int32_t _returnTag;
-        ContainedPtr _returnTagConstant;
-        SourceSpan _returnTagConstantSpan;
         ExceptionList _throws;
-        std::vector<SourceSpan> _throwsSpans;
         Mode _mode;
     };
 
@@ -935,26 +885,18 @@ namespace Slice
             const ContainerPtr& container,
             const std::string& name,
             const SourceSpan& span,
-            InterfaceList bases,
-            std::vector<SourceSpan> baseSpans);
+            InterfaceList bases);
         void destroy() final;
         OperationPtr createOperation(
             const std::string& name,
             const SourceSpan& span,
             const TypePtr& returnType,
-            const SourceSpan& returnTypeSpan,
             bool isOptional,
             std::int32_t tag,
-            ContainedPtr tagConstant,
-            const SourceSpan& tagConstantSpan,
             Operation::Mode mode = Operation::Normal);
 
         [[nodiscard]] InterfaceDeclPtr declaration() const;
         [[nodiscard]] InterfaceList bases() const;
-
-        /// Returns the span of the name of each base interface in this definition, in the order of #bases.
-        [[nodiscard]] const std::vector<SourceSpan>& baseSpans() const;
-
         [[nodiscard]] InterfaceList allBases() const;
         [[nodiscard]] OperationList operations() const;
         [[nodiscard]] OperationList allOperations() const;
@@ -982,7 +924,6 @@ namespace Slice
 
         InterfaceDeclPtr _declaration;
         InterfaceList _bases;
-        std::vector<SourceSpan> _baseSpans;
     };
 
     // ----------------------------------------------------------------------
@@ -991,22 +932,14 @@ namespace Slice
     class Exception final : public Container, public Contained
     {
     public:
-        Exception(
-            const ContainerPtr& container,
-            const std::string& name,
-            const SourceSpan& span,
-            ExceptionPtr base,
-            const SourceSpan& baseSpan);
+        Exception(const ContainerPtr& container, const std::string& name, const SourceSpan& span, ExceptionPtr base);
         void destroy() final;
         [[nodiscard]] DataMemberPtr createDataMember(
             const std::string& name,
             const SourceSpan& span,
             const TypePtr& type,
-            const SourceSpan& typeSpan,
             bool isOptional,
             std::int32_t tag,
-            ContainedPtr tagConstant,
-            const SourceSpan& tagConstantSpan,
             SyntaxTreeBasePtr defaultValueType,
             std::optional<std::string> defaultValueString,
             const SourceSpan& defaultValueSpan);
@@ -1015,10 +948,6 @@ namespace Slice
         [[nodiscard]] DataMemberList allDataMembers() const;
         [[nodiscard]] DataMemberList classDataMembers() const;
         [[nodiscard]] ExceptionPtr base() const;
-
-        /// Returns the span of the name of #base in this definition.
-        [[nodiscard]] const SourceSpan& baseSpan() const;
-
         [[nodiscard]] ExceptionList allBases() const;
         [[nodiscard]] bool isBaseOf(const ExceptionPtr& otherException) const;
         [[nodiscard]] bool usesClasses() const;
@@ -1027,7 +956,6 @@ namespace Slice
 
     private:
         ExceptionPtr _base;
-        SourceSpan _baseSpan;
     };
 
     // ----------------------------------------------------------------------
@@ -1042,7 +970,6 @@ namespace Slice
             const std::string& name,
             const SourceSpan& span,
             const TypePtr& type,
-            const SourceSpan& typeSpan,
             SyntaxTreeBasePtr defaultValueType,
             std::optional<std::string> defaultValueString,
             const SourceSpan& defaultValueSpan);
@@ -1069,13 +996,8 @@ namespace Slice
             const std::string& name,
             const SourceSpan& span,
             TypePtr type,
-            const SourceSpan& typeSpan,
             MetadataList typeMetadata);
         [[nodiscard]] TypePtr type() const;
-
-        /// Returns the span of the element type in this definition.
-        [[nodiscard]] const SourceSpan& typeSpan() const;
-
         [[nodiscard]] MetadataList typeMetadata() const;
         void setTypeMetadata(MetadataList metadata);
         [[nodiscard]] bool usesClasses() const final;
@@ -1087,7 +1009,6 @@ namespace Slice
 
     private:
         TypePtr _type;
-        SourceSpan _typeSpan;
         MetadataList _typeMetadata;
     };
 
@@ -1103,20 +1024,11 @@ namespace Slice
             const std::string& name,
             const SourceSpan& span,
             TypePtr keyType,
-            const SourceSpan& keyTypeSpan,
             MetadataList keyMetadata,
             TypePtr valueType,
-            const SourceSpan& valueTypeSpan,
             MetadataList valueMetadata);
         [[nodiscard]] TypePtr keyType() const;
         [[nodiscard]] TypePtr valueType() const;
-
-        /// Returns the span of the key type in this definition.
-        [[nodiscard]] const SourceSpan& keyTypeSpan() const;
-
-        /// Returns the span of the value type in this definition.
-        [[nodiscard]] const SourceSpan& valueTypeSpan() const;
-
         [[nodiscard]] MetadataList keyMetadata() const;
         [[nodiscard]] MetadataList valueMetadata() const;
         void setKeyMetadata(MetadataList metadata);
@@ -1132,9 +1044,7 @@ namespace Slice
 
     private:
         TypePtr _keyType;
-        SourceSpan _keyTypeSpan;
         TypePtr _valueType;
-        SourceSpan _valueTypeSpan;
         MetadataList _keyMetadata;
         MetadataList _valueMetadata;
     };
@@ -1147,12 +1057,8 @@ namespace Slice
     {
     public:
         Enum(const ContainerPtr& container, const std::string& name, const SourceSpan& span);
-        EnumeratorPtr createEnumerator(
-            const std::string& name,
-            const SourceSpan& span,
-            std::optional<std::int32_t> explicitValue,
-            ContainedPtr valueConstant,
-            const SourceSpan& valueConstantSpan);
+        EnumeratorPtr
+        createEnumerator(const std::string& name, const SourceSpan& span, std::optional<std::int32_t> explicitValue);
         [[nodiscard]] bool hasExplicitValues() const;
         [[nodiscard]] std::int32_t minValue() const;
         [[nodiscard]] std::int32_t maxValue() const;
@@ -1177,29 +1083,13 @@ namespace Slice
     class Enumerator final : public Contained
     {
     public:
-        Enumerator(
-            const ContainerPtr& container,
-            const std::string& name,
-            const SourceSpan& span,
-            std::int32_t value,
-            ContainedPtr valueConstant,
-            const SourceSpan& valueConstantSpan);
+        Enumerator(const ContainerPtr& container, const std::string& name, const SourceSpan& span, std::int32_t value);
         [[nodiscard]] std::string kindOf() const final;
         [[nodiscard]] std::int32_t value() const;
-
-        /// Returns the constant or enumerator that gives this enumerator its value, or nullptr when the value is an
-        /// integer literal or implicit.
-        [[nodiscard]] ContainedPtr valueConstant() const;
-
-        /// Returns the span of the name of #valueConstant in this enumerator.
-        [[nodiscard]] const SourceSpan& valueConstantSpan() const;
-
         void visit(ParserVisitor* visitor) final;
 
     private:
         std::int32_t _value;
-        ContainedPtr _valueConstant;
-        SourceSpan _valueConstantSpan;
     };
 
     // ----------------------------------------------------------------------
@@ -1214,34 +1104,22 @@ namespace Slice
             const std::string& name,
             const SourceSpan& span,
             TypePtr type,
-            const SourceSpan& typeSpan,
             MetadataList typeMetadata,
             SyntaxTreeBasePtr valueType,
-            std::string valueString,
-            const SourceSpan& valueSpan);
+            std::string valueString);
         [[nodiscard]] TypePtr type() const;
-
-        /// Returns the span of the type in this definition.
-        [[nodiscard]] const SourceSpan& typeSpan() const;
-
         [[nodiscard]] MetadataList typeMetadata() const;
         void setTypeMetadata(MetadataList metadata);
         [[nodiscard]] SyntaxTreeBasePtr valueType() const;
         [[nodiscard]] std::string value() const;
-
-        /// Returns the span of the value in this definition.
-        [[nodiscard]] const SourceSpan& valueSpan() const;
-
         [[nodiscard]] std::string kindOf() const final;
         void visit(ParserVisitor* visitor) final;
 
     private:
         TypePtr _type;
-        SourceSpan _typeSpan;
         MetadataList _typeMetadata;
         SyntaxTreeBasePtr _valueType;
         std::string _value;
-        SourceSpan _valueSpan;
     };
 
     // ----------------------------------------------------------------------
@@ -1256,40 +1134,22 @@ namespace Slice
             const std::string& name,
             const SourceSpan& span,
             TypePtr type,
-            const SourceSpan& typeSpan,
             bool isOptional,
-            std::int32_t tag,
-            ContainedPtr tagConstant,
-            const SourceSpan& tagConstantSpan);
+            std::int32_t tag);
         [[nodiscard]] TypePtr type() const;
-
-        /// Returns the span of the type in this parameter.
-        [[nodiscard]] const SourceSpan& typeSpan() const;
-
         [[nodiscard]] bool isOutParam() const;
         void setIsOutParam();
         [[nodiscard]] bool isOptional() const;
         [[nodiscard]] std::int32_t tag() const;
-
-        /// Returns the constant or enumerator that gives this parameter its tag, or nullptr when the tag is an integer
-        /// literal or absent.
-        [[nodiscard]] ContainedPtr tagConstant() const;
-
-        /// Returns the span of the name of #tagConstant in this parameter.
-        [[nodiscard]] const SourceSpan& tagConstantSpan() const;
-
         [[nodiscard]] std::string kindOf() const final;
 
         void visit(ParserVisitor* visitor) final;
 
     private:
         TypePtr _type;
-        SourceSpan _typeSpan;
         bool _isOutParam{false};
         bool _optional;
         std::int32_t _tag;
-        ContainedPtr _tagConstant;
-        SourceSpan _tagConstantSpan;
     };
 
     // ----------------------------------------------------------------------
@@ -1304,50 +1164,27 @@ namespace Slice
             const std::string& name,
             const SourceSpan& span,
             TypePtr type,
-            const SourceSpan& typeSpan,
             bool isOptional,
             std::int32_t tag,
-            ContainedPtr tagConstant,
-            const SourceSpan& tagConstantSpan,
             SyntaxTreeBasePtr defaultValueType,
-            std::optional<std::string> defaultValueString,
-            const SourceSpan& defaultValueSpan);
+            std::optional<std::string> defaultValueString);
         [[nodiscard]] TypePtr type() const;
-
-        /// Returns the span of the type in this data member.
-        [[nodiscard]] const SourceSpan& typeSpan() const;
-
         [[nodiscard]] bool isOptional() const;
         [[nodiscard]] std::int32_t tag() const;
-
-        /// Returns the constant or enumerator that gives this data member its tag, or nullptr when the tag is an
-        /// integer literal or absent.
-        [[nodiscard]] ContainedPtr tagConstant() const;
-
-        /// Returns the span of the name of #tagConstant in this data member.
-        [[nodiscard]] const SourceSpan& tagConstantSpan() const;
 
         // defaultValue() and defaultValueType() are either both null (no default value) or both non-null.
         [[nodiscard]] std::optional<std::string> defaultValue() const;
         [[nodiscard]] SyntaxTreeBasePtr defaultValueType() const;
-
-        /// Returns the span of the default value in this data member.
-        [[nodiscard]] const SourceSpan& defaultValueSpan() const;
-
         [[nodiscard]] std::string kindOf() const final;
 
         void visit(ParserVisitor* visitor) final;
 
     private:
         TypePtr _type;
-        SourceSpan _typeSpan;
         bool _optional;
         std::int32_t _tag;
-        ContainedPtr _tagConstant;
-        SourceSpan _tagConstantSpan;
         SyntaxTreeBasePtr _defaultValueType;
         std::optional<std::string> _defaultValue;
-        SourceSpan _defaultValueSpan;
     };
 
     // ----------------------------------------------------------------------

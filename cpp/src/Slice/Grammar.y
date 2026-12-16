@@ -132,6 +132,9 @@ namespace
     ///                   It is only used to emit a more descriptive error message.
     bool checkIntegerBounds(const IntegerTokPtr& token, const SourceSpan& span, string_view kindString);
 
+    /// Adds the name at @p span to the references of @p element, unless @p definition is null or a built-in type.
+    void addReference(const ContainedPtr& element, const SourceSpan& span, const SyntaxTreeBasePtr& definition);
+
     /// Returns the empty span at the end of @p span.
     [[nodiscard]] SourceSpan endOf(const SourceSpan& span);
 }
@@ -473,7 +476,8 @@ exception_def
     auto ident = dynamic_pointer_cast<StringTok>($2);
     auto base = dynamic_pointer_cast<Exception>($3);
     ContainerPtr cont = currentUnit->currentContainer();
-    ExceptionPtr ex = cont->createException(ident->v, @2, base, @3);
+    ExceptionPtr ex = cont->createException(ident->v, @2, base);
+    addReference(ex, @3, base);
 
     cont->checkHasChangedMeaning(ident->v, @2, ex);
     currentUnit->pushContainer(ex);
@@ -534,7 +538,7 @@ optional
     }
 
     auto m = make_shared<OptionalDefTok>(tag);
-    if (integer && integer->constant)
+    if (integer)
     {
         m->tagConstant = integer->constant;
         m->tagConstantSpan = @3;
@@ -665,7 +669,7 @@ class_id
     auto classId = make_shared<ClassIdTok>();
     classId->v = dynamic_pointer_cast<StringTok>($1)->v;
     classId->t = id;
-    if (integer && integer->constant)
+    if (integer)
     {
         classId->idConstant = integer->constant;
         classId->idConstantSpan = @3;
@@ -704,16 +708,14 @@ class_def
     auto ident = dynamic_pointer_cast<ClassIdTok>($1);
     ContainerPtr cont = currentUnit->currentContainer();
     auto base = dynamic_pointer_cast<ClassDef>($2);
-    ClassDefPtr cl = cont->createClassDef(
-        ident->v,
-        @1,
-        ident->t,
-        ident->idConstant,
-        ident->idConstantSpan,
-        base,
-        @2);
+    ClassDefPtr cl = cont->createClassDef(ident->v, @1, ident->t, base);
     if (cl)
     {
+        addReference(cl, ident->idConstantSpan, ident->idConstant);
+        if (base)
+        {
+            addReference(cl, @2, base->declaration());
+        }
         cont->checkHasChangedMeaning(ident->v, @1, cl);
         currentUnit->pushContainer(cl);
         $$ = cl;
@@ -824,11 +826,8 @@ data_member
             def->name,
             def->nameSpan,
             def->type,
-            def->typeSpan,
             def->isOptional,
             def->tag,
-            def->tagConstant,
-            def->tagConstantSpan,
             nullptr,
             std::nullopt,
             {});
@@ -839,7 +838,7 @@ data_member
         {
             currentUnit->error(@1, "optional data members are not supported in structs");
         }
-        dm = st->createDataMember(def->name, def->nameSpan, def->type, def->typeSpan, nullptr, std::nullopt, {});
+        dm = st->createDataMember(def->name, def->nameSpan, def->type, nullptr, std::nullopt, {});
     }
     else if (auto ex = dynamic_pointer_cast<Exception>(currentUnit->currentContainer()))
     {
@@ -847,11 +846,8 @@ data_member
             def->name,
             def->nameSpan,
             def->type,
-            def->typeSpan,
             def->isOptional,
             def->tag,
-            def->tagConstant,
-            def->tagConstantSpan,
             nullptr,
             std::nullopt,
             {});
@@ -860,6 +856,8 @@ data_member
     if (dm)
     {
         currentUnit->currentContainer()->checkHasChangedMeaning(def->name, def->nameSpan, dm);
+        addReference(dm, def->tagConstantSpan, def->tagConstant);
+        addReference(dm, def->typeSpan, def->type);
     }
     $$ = dm;
 }
@@ -875,11 +873,8 @@ data_member
             def->name,
             def->nameSpan,
             def->type,
-            def->typeSpan,
             def->isOptional,
             def->tag,
-            def->tagConstant,
-            def->tagConstantSpan,
             value->v,
             value->valueAsString,
             @3);
@@ -890,14 +885,7 @@ data_member
         {
             currentUnit->error(@1, "optional data members are not supported in structs");
         }
-        dm = st->createDataMember(
-            def->name,
-            def->nameSpan,
-            def->type,
-            def->typeSpan,
-            value->v,
-            value->valueAsString,
-            @3);
+        dm = st->createDataMember(def->name, def->nameSpan, def->type, value->v, value->valueAsString, @3);
     }
     else if (auto ex = dynamic_pointer_cast<Exception>(currentUnit->currentContainer()))
     {
@@ -905,11 +893,8 @@ data_member
             def->name,
             def->nameSpan,
             def->type,
-            def->typeSpan,
             def->isOptional,
             def->tag,
-            def->tagConstant,
-            def->tagConstantSpan,
             value->v,
             value->valueAsString,
             @3);
@@ -918,6 +903,9 @@ data_member
     if (dm)
     {
         currentUnit->currentContainer()->checkHasChangedMeaning(def->name, def->nameSpan, dm);
+        addReference(dm, def->tagConstantSpan, def->tagConstant);
+        addReference(dm, def->typeSpan, def->type);
+        addReference(dm, @3, dm->defaultValueType());
     }
     $$ = dm;
 }
@@ -984,14 +972,13 @@ operation_preamble
             name,
             @3,
             returnType->type,
-            returnType->typeSpan,
             returnType->isOptional,
             returnType->tag,
-            returnType->tagConstant,
-            returnType->tagConstantSpan,
             isIdempotent ? Operation::Idempotent : Operation::Normal);
 
         interface->checkHasChangedMeaning(name, @3, op);
+        addReference(op, returnType->tagConstantSpan, returnType->tagConstant);
+        addReference(op, returnType->typeSpan, returnType->type);
         currentUnit->pushContainer(op);
         $$ = op;
     }
@@ -1035,7 +1022,11 @@ throws
     assert(el);
     if (op)
     {
-        op->setExceptionList(el->v, el->spans, @5);
+        op->setExceptionList(el->v, @5);
+        for (const auto& reference : el->references)
+        {
+            op->addReference(reference.span, reference.definition);
+        }
     }
 }
 | operation_preamble error ')'
@@ -1054,7 +1045,7 @@ throws
     assert(el);
     if (op)
     {
-        op->setExceptionList(el->v, el->spans, @5); // Dummy
+        op->setExceptionList(el->v, @5); // Dummy
     }
 }
 ;
@@ -1098,9 +1089,13 @@ interface_def
     auto ident = dynamic_pointer_cast<StringTok>($1);
     ContainerPtr cont = currentUnit->currentContainer();
     auto bases = dynamic_pointer_cast<InterfaceListTok>($2);
-    InterfaceDefPtr interface = cont->createInterfaceDef(ident->v, @1, bases->v, bases->spans);
+    InterfaceDefPtr interface = cont->createInterfaceDef(ident->v, @1, bases->v);
     if (interface)
     {
+        for (const auto& reference : bases->references)
+        {
+            interface->addReference(reference.span, reference.definition);
+        }
         cont->checkHasChangedMeaning(ident->v, @1, interface);
         currentUnit->pushContainer(interface);
         $$ = interface;
@@ -1134,7 +1129,7 @@ interface_list
     if (auto interfaceDef = lookupInterfaceByName(scoped->v, @3))
     {
         interfaces->v.push_back(interfaceDef);
-        interfaces->spans.push_back(@3);
+        interfaces->references.push_back({@3, interfaceDef->declaration()});
     }
     $$ = interfaces;
 }
@@ -1145,7 +1140,7 @@ interface_list
     if (auto interfaceDef = lookupInterfaceByName(scoped->v, @1))
     {
         interfaces->v.push_back(interfaceDef);
-        interfaces->spans.push_back(@1);
+        interfaces->references.push_back({@1, interfaceDef->declaration()});
     }
     $$ = interfaces;
 }
@@ -1208,7 +1203,7 @@ exception_list
     if (exception)
     {
         exceptionList->v.push_back(exception);
-        exceptionList->spans.push_back(@3);
+        exceptionList->references.push_back({@3, exception});
     }
     $$ = exceptionList;
 }
@@ -1219,7 +1214,7 @@ exception_list
     if (exception)
     {
         exceptionList->v.push_back(exception);
-        exceptionList->spans.push_back(@1);
+        exceptionList->references.push_back({@1, exception});
     }
     $$ = exceptionList;
 }
@@ -1262,7 +1257,9 @@ sequence_def
     auto metadata = dynamic_pointer_cast<MetadataListTok>($3);
     auto type = dynamic_pointer_cast<Type>($4);
     ContainerPtr cont = currentUnit->currentContainer();
-    $$ = cont->createSequence(ident->v, @6, type, @4, std::move(metadata->v));
+    SequencePtr sequence = cont->createSequence(ident->v, @6, type, std::move(metadata->v));
+    addReference(sequence, @4, type);
+    $$ = sequence;
 }
 ;
 
@@ -1277,15 +1274,16 @@ dictionary_def
     auto valueMetadata = dynamic_pointer_cast<MetadataListTok>($6);
     auto valueType = dynamic_pointer_cast<Type>($7);
     ContainerPtr cont = currentUnit->currentContainer();
-    $$ = cont->createDictionary(
+    DictionaryPtr dictionary = cont->createDictionary(
         ident->v,
         @9,
         keyType,
-        @4,
         std::move(keyMetadata->v),
         valueType,
-        @7,
         std::move(valueMetadata->v));
+    addReference(dictionary, @4, keyType);
+    addReference(dictionary, @7, valueType);
+    $$ = dictionary;
 }
 ;
 
@@ -1364,7 +1362,7 @@ enumerator
 {
     auto ident = dynamic_pointer_cast<StringTok>($1);
     EnumPtr cont = dynamic_pointer_cast<Enum>(currentUnit->currentContainer());
-    $$ = cont->createEnumerator(ident->v, @1, nullopt, nullptr, {});
+    $$ = cont->createEnumerator(ident->v, @1, nullopt);
 }
 | ICE_IDENTIFIER '=' integer_constant
 {
@@ -1375,11 +1373,13 @@ enumerator
     {
         // We report numbers that are out of range, but always create the enumerator no matter what.
         checkIntegerBounds(intVal, @3, "enumerator value");
-        $$ = cont->createEnumerator(ident->v, @1, static_cast<int32_t>(intVal->v), intVal->constant, @3);
+        EnumeratorPtr enumerator = cont->createEnumerator(ident->v, @1, static_cast<int32_t>(intVal->v));
+        addReference(enumerator, @3, intVal->constant);
+        $$ = enumerator;
     }
     else
     {
-        $$ = cont->createEnumerator(ident->v, @1, nullopt, nullptr, {}); // Dummy
+        $$ = cont->createEnumerator(ident->v, @1, nullopt); // Dummy
     }
 }
 | keyword
@@ -1387,7 +1387,7 @@ enumerator
     auto ident = dynamic_pointer_cast<StringTok>($1);
     EnumPtr cont = dynamic_pointer_cast<Enum>(currentUnit->currentContainer());
     currentUnit->error(@1, "keyword '" + ident->v + "' cannot be used as enumerator");
-    $$ = cont->createEnumerator(ident->v, @1, nullopt, nullptr, {}); // Dummy
+    $$ = cont->createEnumerator(ident->v, @1, nullopt); // Dummy
 }
 ;
 
@@ -1402,16 +1402,10 @@ parameter
     auto op = dynamic_pointer_cast<Operation>(currentUnit->currentContainer());
     if (op)
     {
-        param = op->createParameter(
-            tsp->name,
-            tsp->nameSpan,
-            tsp->type,
-            tsp->typeSpan,
-            tsp->isOptional,
-            tsp->tag,
-            tsp->tagConstant,
-            tsp->tagConstantSpan);
+        param = op->createParameter(tsp->name, tsp->nameSpan, tsp->type, tsp->isOptional, tsp->tag);
         currentUnit->currentContainer()->checkHasChangedMeaning(tsp->name, tsp->nameSpan, param);
+        addReference(param, tsp->tagConstantSpan, tsp->tagConstant);
+        addReference(param, tsp->typeSpan, tsp->type);
     }
     $$ = param;
 }
@@ -1732,15 +1726,20 @@ const_def
     auto const_type = dynamic_pointer_cast<Type>($3);
     auto ident = dynamic_pointer_cast<StringTok>($4);
     auto value = dynamic_pointer_cast<ConstDefTok>($6);
-    $$ = currentUnit->currentContainer()->createConst(
+    ConstPtr constant = currentUnit->currentContainer()->createConst(
         ident->v,
         @4,
         const_type,
-        @3,
         std::move(metadata->v),
         value->v,
         value->valueAsString,
         @6);
+    addReference(constant, @3, const_type);
+    if (constant)
+    {
+        addReference(constant, @6, constant->valueType());
+    }
+    $$ = constant;
 }
 ;
 
@@ -1843,6 +1842,15 @@ namespace
 
         cont->checkHasChangedMeaning(name, span);
         return resolvedType;
+    }
+
+    void addReference(const ContainedPtr& element, const SourceSpan& span, const SyntaxTreeBasePtr& definition)
+    {
+        auto contained = dynamic_pointer_cast<Contained>(definition);
+        if (element && contained)
+        {
+            element->addReference(span, contained);
+        }
     }
 
     InterfaceDefPtr lookupInterfaceByName(const string& name, const SourceSpan& span)

@@ -721,6 +721,18 @@ Slice::Contained::span() const
     return _span;
 }
 
+const vector<NameReference>&
+Slice::Contained::references() const
+{
+    return _references;
+}
+
+void
+Slice::Contained::addReference(const SourceSpan& span, ContainedPtr definition)
+{
+    _references.push_back({span, std::move(definition)});
+}
+
 const optional<DocComment>&
 Slice::Contained::docComment() const
 {
@@ -930,14 +942,7 @@ Slice::Container::createModule(const string& name, const SourceSpan& span, bool 
 }
 
 ClassDefPtr
-Slice::Container::createClassDef(
-    const string& name,
-    const SourceSpan& span,
-    int32_t id,
-    ContainedPtr idConstant,
-    const SourceSpan& idConstantSpan,
-    const ClassDefPtr& base,
-    const SourceSpan& baseSpan)
+Slice::Container::createClassDef(const string& name, const SourceSpan& span, int32_t id, const ClassDefPtr& base)
 {
     ContainedList matches = unit()->findContents(thisScope() + name);
     for (const auto& p : matches)
@@ -990,8 +995,7 @@ Slice::Container::createClassDef(
 
     // Implicitly create a class declaration for each class definition.
     // This way the code generator can rely on always having a class declaration available for lookup.
-    ClassDefPtr def = make_shared<
-        ClassDef>(shared_from_this(), name, span, id, std::move(idConstant), idConstantSpan, base, baseSpan);
+    ClassDefPtr def = make_shared<ClassDef>(shared_from_this(), name, span, id, base);
     ClassDeclPtr decl = createClassDecl(name, span);
     def->_declaration = decl;
     decl->_definition = def;
@@ -1072,11 +1076,7 @@ Slice::Container::createClassDecl(const string& name, const SourceSpan& span)
 }
 
 InterfaceDefPtr
-Slice::Container::createInterfaceDef(
-    const string& name,
-    const SourceSpan& span,
-    const InterfaceList& bases,
-    vector<SourceSpan> baseSpans)
+Slice::Container::createInterfaceDef(const string& name, const SourceSpan& span, const InterfaceList& bases)
 {
     ContainedList matches = unit()->findContents(thisScope() + name);
     for (const auto& p : matches)
@@ -1131,7 +1131,7 @@ Slice::Container::createInterfaceDef(
 
     // Implicitly create an interface declaration for each interface definition.
     // This way the code generator can rely on always having an interface declaration available for lookup.
-    InterfaceDefPtr def = make_shared<InterfaceDef>(shared_from_this(), name, span, bases, std::move(baseSpans));
+    InterfaceDefPtr def = make_shared<InterfaceDef>(shared_from_this(), name, span, bases);
     InterfaceDeclPtr decl = createInterfaceDecl(name, span);
     def->_declaration = decl;
     decl->_definition = def;
@@ -1209,13 +1209,9 @@ Slice::Container::createInterfaceDecl(const string& name, const SourceSpan& span
 }
 
 ExceptionPtr
-Slice::Container::createException(
-    const string& name,
-    const SourceSpan& span,
-    const ExceptionPtr& base,
-    const SourceSpan& baseSpan)
+Slice::Container::createException(const string& name, const SourceSpan& span, const ExceptionPtr& base)
 {
-    ExceptionPtr p = make_shared<Exception>(shared_from_this(), name, span, base, baseSpan);
+    ExceptionPtr p = make_shared<Exception>(shared_from_this(), name, span, base);
 
     checkForGlobalDefinition("exceptions", span);
 
@@ -1293,14 +1289,9 @@ Slice::Container::createStruct(const string& name, const SourceSpan& span)
 }
 
 SequencePtr
-Slice::Container::createSequence(
-    const string& name,
-    const SourceSpan& span,
-    const TypePtr& type,
-    const SourceSpan& typeSpan,
-    MetadataList metadata)
+Slice::Container::createSequence(const string& name, const SourceSpan& span, const TypePtr& type, MetadataList metadata)
 {
-    SequencePtr p = make_shared<Sequence>(shared_from_this(), name, span, type, typeSpan, std::move(metadata));
+    SequencePtr p = make_shared<Sequence>(shared_from_this(), name, span, type, std::move(metadata));
 
     checkForGlobalDefinition("sequences", span);
 
@@ -1342,10 +1333,8 @@ Slice::Container::createDictionary(
     const string& name,
     const SourceSpan& span,
     const TypePtr& keyType,
-    const SourceSpan& keyTypeSpan,
     MetadataList keyMetadata,
     const TypePtr& valueType,
-    const SourceSpan& valueTypeSpan,
     MetadataList valueMetadata)
 {
     DictionaryPtr p = make_shared<Dictionary>(
@@ -1353,10 +1342,8 @@ Slice::Container::createDictionary(
         name,
         span,
         keyType,
-        keyTypeSpan,
         std::move(keyMetadata),
         valueType,
-        valueTypeSpan,
         std::move(valueMetadata));
 
     checkForGlobalDefinition("dictionaries", span);
@@ -1443,7 +1430,6 @@ Slice::Container::createConst(
     const string& name,
     const SourceSpan& span,
     const TypePtr& type,
-    const SourceSpan& typeSpan,
     MetadataList metadata,
     const SyntaxTreeBasePtr& valueType,
     const string& valueString,
@@ -1451,16 +1437,8 @@ Slice::Container::createConst(
 {
     SyntaxTreeBasePtr resolvedValueType = valueType;
     validateConstant(name, span, type, resolvedValueType, valueString, valueSpan, true);
-    ConstPtr p = make_shared<Const>(
-        shared_from_this(),
-        name,
-        span,
-        type,
-        typeSpan,
-        std::move(metadata),
-        resolvedValueType,
-        valueString,
-        valueSpan);
+    ConstPtr p =
+        make_shared<Const>(shared_from_this(), name, span, type, std::move(metadata), resolvedValueType, valueString);
 
     checkForGlobalDefinition("constants", span);
 
@@ -2314,11 +2292,8 @@ Slice::ClassDef::createDataMember(
     const string& name,
     const SourceSpan& span,
     const TypePtr& type,
-    const SourceSpan& typeSpan,
     bool isOptional,
     int32_t tag,
-    ContainedPtr tagConstant,
-    const SourceSpan& tagConstantSpan,
     SyntaxTreeBasePtr defaultValueType,
     optional<string> defaultValueString,
     const SourceSpan& defaultValueSpan)
@@ -2339,14 +2314,10 @@ Slice::ClassDef::createDataMember(
         name,
         span,
         type,
-        typeSpan,
         isOptional,
         tag,
-        std::move(tagConstant),
-        tagConstantSpan,
         std::move(defaultValueType),
-        std::move(defaultValueString),
-        defaultValueSpan);
+        std::move(defaultValueString));
 
     if (!name.empty())
     {
@@ -2510,39 +2481,15 @@ Slice::ClassDef::appendMetadata(MetadataList metadata)
     _declaration->appendMetadata(std::move(metadata));
 }
 
-const SourceSpan&
-Slice::ClassDef::baseSpan() const
-{
-    return _baseSpan;
-}
-
-ContainedPtr
-Slice::ClassDef::compactIdConstant() const
-{
-    return _compactIdConstant;
-}
-
-const SourceSpan&
-Slice::ClassDef::compactIdConstantSpan() const
-{
-    return _compactIdConstantSpan;
-}
-
 Slice::ClassDef::ClassDef(
     const ContainerPtr& container,
     const string& name,
     const SourceSpan& span,
     int32_t id,
-    ContainedPtr idConstant,
-    const SourceSpan& idConstantSpan,
-    ClassDefPtr base,
-    const SourceSpan& baseSpan)
+    ClassDefPtr base)
     : Contained(container, name, span),
       _base(std::move(base)),
-      _baseSpan(baseSpan),
-      _compactId(id),
-      _compactIdConstant(std::move(idConstant)),
-      _compactIdConstantSpan(idConstantSpan)
+      _compactId(id)
 {
     if (_compactId != -1 && !name.empty())
     {
@@ -2785,24 +2732,11 @@ Slice::InterfaceDef::createOperation(
     const string& name,
     const SourceSpan& span,
     const TypePtr& returnType,
-    const SourceSpan& returnTypeSpan,
     bool isOptional,
     int32_t tag,
-    ContainedPtr tagConstant,
-    const SourceSpan& tagConstantSpan,
     Operation::Mode mode)
 {
-    OperationPtr op = make_shared<Operation>(
-        shared_from_this(),
-        name,
-        span,
-        returnType,
-        returnTypeSpan,
-        isOptional,
-        tag,
-        std::move(tagConstant),
-        tagConstantSpan,
-        mode);
+    OperationPtr op = make_shared<Operation>(shared_from_this(), name, span, returnType, isOptional, tag, mode);
 
     if (!name.empty())
     {
@@ -3001,21 +2935,13 @@ Slice::InterfaceDef::appendMetadata(MetadataList metadata)
     _declaration->appendMetadata(std::move(metadata));
 }
 
-const vector<SourceSpan>&
-Slice::InterfaceDef::baseSpans() const
-{
-    return _baseSpans;
-}
-
 Slice::InterfaceDef::InterfaceDef(
     const ContainerPtr& container,
     const string& name,
     const SourceSpan& span,
-    InterfaceList bases,
-    vector<SourceSpan> baseSpans)
+    InterfaceList bases)
     : Contained(container, name, span),
-      _bases(std::move(bases)),
-      _baseSpans(std::move(baseSpans))
+      _bases(std::move(bases))
 {
 }
 
@@ -3081,22 +3007,10 @@ Slice::Operation::createParameter(
     const string& name,
     const SourceSpan& span,
     const TypePtr& type,
-    const SourceSpan& typeSpan,
     bool isOptional,
-    int32_t tag,
-    ContainedPtr tagConstant,
-    const SourceSpan& tagConstantSpan)
+    int32_t tag)
 {
-    ParameterPtr p = make_shared<Parameter>(
-        shared_from_this(),
-        name,
-        span,
-        type,
-        typeSpan,
-        isOptional,
-        tag,
-        std::move(tagConstant),
-        tagConstantSpan);
+    ParameterPtr p = make_shared<Parameter>(shared_from_this(), name, span, type, isOptional, tag);
 
     if (!name.empty())
     {
@@ -3208,16 +3122,8 @@ Slice::Operation::returnParameter(const string& name)
 {
     if (_returnType)
     {
-        ParameterPtr returnParam = make_shared<Parameter>(
-            shared_from_this(),
-            name,
-            _span,
-            _returnType,
-            _returnTypeSpan,
-            _returnIsOptional,
-            _returnTag,
-            _returnTagConstant,
-            _returnTagConstantSpan);
+        ParameterPtr returnParam =
+            make_shared<Parameter>(shared_from_this(), name, _span, _returnType, _returnIsOptional, _returnTag);
 
         // Remove xxx:identifier metadata: we don't want to rename the return parameter to be the remapped operation
         // name.
@@ -3279,20 +3185,10 @@ Slice::Operation::throws() const
     return _throws;
 }
 
-const vector<SourceSpan>&
-Slice::Operation::throwsSpans() const
-{
-    return _throwsSpans;
-}
-
 void
-Slice::Operation::setExceptionList(
-    const ExceptionList& exceptions,
-    vector<SourceSpan> exceptionSpans,
-    const SourceSpan& span)
+Slice::Operation::setExceptionList(const ExceptionList& exceptions, const SourceSpan& span)
 {
     _throws = exceptions;
-    _throwsSpans = std::move(exceptionSpans);
 
     // Check that no exception occurs more than once in the throws clause.
     ExceptionList uniqueExceptions = exceptions;
@@ -3446,42 +3342,18 @@ Slice::Operation::destroy()
     destroyContents();
 }
 
-const SourceSpan&
-Slice::Operation::returnTypeSpan() const
-{
-    return _returnTypeSpan;
-}
-
-ContainedPtr
-Slice::Operation::returnTagConstant() const
-{
-    return _returnTagConstant;
-}
-
-const SourceSpan&
-Slice::Operation::returnTagConstantSpan() const
-{
-    return _returnTagConstantSpan;
-}
-
 Slice::Operation::Operation(
     const ContainerPtr& container,
     const string& name,
     const SourceSpan& span,
     TypePtr returnType,
-    const SourceSpan& returnTypeSpan,
     bool returnIsOptional,
     int32_t returnTag,
-    ContainedPtr returnTagConstant,
-    const SourceSpan& returnTagConstantSpan,
     Mode mode)
     : Contained(container, name, span),
       _returnType(std::move(returnType)),
-      _returnTypeSpan(returnTypeSpan),
       _returnIsOptional(returnIsOptional),
       _returnTag(returnTag),
-      _returnTagConstant(std::move(returnTagConstant)),
-      _returnTagConstantSpan(returnTagConstantSpan),
       _mode(mode)
 {
 }
@@ -3502,11 +3374,8 @@ Slice::Exception::createDataMember(
     const string& name,
     const SourceSpan& span,
     const TypePtr& type,
-    const SourceSpan& typeSpan,
     bool isOptional,
     int32_t tag,
-    ContainedPtr tagConstant,
-    const SourceSpan& tagConstantSpan,
     SyntaxTreeBasePtr defaultValueType,
     optional<string> defaultValueString,
     const SourceSpan& defaultValueSpan)
@@ -3527,14 +3396,10 @@ Slice::Exception::createDataMember(
         name,
         span,
         type,
-        typeSpan,
         isOptional,
         tag,
-        std::move(tagConstant),
-        tagConstantSpan,
         std::move(defaultValueType),
-        std::move(defaultValueString),
-        defaultValueSpan);
+        std::move(defaultValueString));
 
     if (!name.empty())
     {
@@ -3716,21 +3581,13 @@ Slice::Exception::visit(ParserVisitor* visitor)
     }
 }
 
-const SourceSpan&
-Slice::Exception::baseSpan() const
-{
-    return _baseSpan;
-}
-
 Slice::Exception::Exception(
     const ContainerPtr& container,
     const string& name,
     const SourceSpan& span,
-    ExceptionPtr base,
-    const SourceSpan& baseSpan)
+    ExceptionPtr base)
     : Contained(container, name, span),
-      _base(std::move(base)),
-      _baseSpan(baseSpan)
+      _base(std::move(base))
 {
 }
 
@@ -3743,7 +3600,6 @@ Slice::Struct::createDataMember(
     const string& name,
     const SourceSpan& span,
     const TypePtr& type,
-    const SourceSpan& typeSpan,
     SyntaxTreeBasePtr defaultValueType,
     optional<string> defaultValueString,
     const SourceSpan& defaultValueSpan)
@@ -3771,14 +3627,10 @@ Slice::Struct::createDataMember(
         name,
         span,
         type,
-        typeSpan,
         false,
         -1,
-        nullptr,
-        SourceSpan{},
         std::move(defaultValueType),
-        std::move(defaultValueString),
-        defaultValueSpan);
+        std::move(defaultValueString));
 
     if (!name.empty())
     {
@@ -3955,22 +3807,14 @@ Slice::Sequence::visit(ParserVisitor* visitor)
     visitor->visitSequence(shared_from_this());
 }
 
-const SourceSpan&
-Slice::Sequence::typeSpan() const
-{
-    return _typeSpan;
-}
-
 Slice::Sequence::Sequence(
     const ContainerPtr& container,
     const string& name,
     const SourceSpan& span,
     TypePtr type,
-    const SourceSpan& typeSpan,
     MetadataList typeMetadata)
     : Contained(container, name, span),
       _type(std::move(type)),
-      _typeSpan(typeSpan),
       _typeMetadata(std::move(typeMetadata))
 {
 }
@@ -4102,33 +3946,17 @@ Slice::Dictionary::isLegalKeyType(const TypePtr& type)
     return false;
 }
 
-const SourceSpan&
-Slice::Dictionary::keyTypeSpan() const
-{
-    return _keyTypeSpan;
-}
-
-const SourceSpan&
-Slice::Dictionary::valueTypeSpan() const
-{
-    return _valueTypeSpan;
-}
-
 Slice::Dictionary::Dictionary(
     const ContainerPtr& container,
     const string& name,
     const SourceSpan& span,
     TypePtr keyType,
-    const SourceSpan& keyTypeSpan,
     MetadataList keyMetadata,
     TypePtr valueType,
-    const SourceSpan& valueTypeSpan,
     MetadataList valueMetadata)
     : Contained(container, name, span),
       _keyType(std::move(keyType)),
-      _keyTypeSpan(keyTypeSpan),
       _valueType(std::move(valueType)),
-      _valueTypeSpan(valueTypeSpan),
       _keyMetadata(std::move(keyMetadata)),
       _valueMetadata(std::move(valueMetadata))
 {
@@ -4139,12 +3967,7 @@ Slice::Dictionary::Dictionary(
 // ----------------------------------------------------------------------
 
 EnumeratorPtr
-Slice::Enum::createEnumerator(
-    const string& name,
-    const SourceSpan& span,
-    optional<int32_t> explicitValue,
-    ContainedPtr valueConstant,
-    const SourceSpan& valueConstantSpan)
+Slice::Enum::createEnumerator(const string& name, const SourceSpan& span, optional<int32_t> explicitValue)
 {
     // Validate the enumerator's name.
     doesNameConflict(name, span, "enumerator", _contents); // Ignore return value.
@@ -4207,7 +4030,7 @@ Slice::Enum::createEnumerator(
 
     // Create the enumerator.
     ContainerPtr cont = shared_from_this();
-    EnumeratorPtr p = make_shared<Enumerator>(cont, name, span, nextValue, std::move(valueConstant), valueConstantSpan);
+    EnumeratorPtr p = make_shared<Enumerator>(cont, name, span, nextValue);
     unit()->addContent(p);
     _contents.push_back(p);
     _lastValue = nextValue;
@@ -4295,29 +4118,9 @@ Slice::Enumerator::visit(ParserVisitor*)
     // TODO we should probably visit enumerators, even if only for validation purposes.
 }
 
-ContainedPtr
-Slice::Enumerator::valueConstant() const
-{
-    return _valueConstant;
-}
-
-const SourceSpan&
-Slice::Enumerator::valueConstantSpan() const
-{
-    return _valueConstantSpan;
-}
-
-Slice::Enumerator::Enumerator(
-    const ContainerPtr& container,
-    const string& name,
-    const SourceSpan& span,
-    int32_t value,
-    ContainedPtr valueConstant,
-    const SourceSpan& valueConstantSpan)
+Slice::Enumerator::Enumerator(const ContainerPtr& container, const string& name, const SourceSpan& span, int32_t value)
     : Contained(container, name, span),
-      _value(value),
-      _valueConstant(std::move(valueConstant)),
-      _valueConstantSpan(valueConstantSpan)
+      _value(value)
 {
 }
 
@@ -4367,35 +4170,19 @@ Slice::Const::visit(ParserVisitor* visitor)
     visitor->visitConst(shared_from_this());
 }
 
-const SourceSpan&
-Slice::Const::typeSpan() const
-{
-    return _typeSpan;
-}
-
-const SourceSpan&
-Slice::Const::valueSpan() const
-{
-    return _valueSpan;
-}
-
 Slice::Const::Const(
     const ContainerPtr& container,
     const string& name,
     const SourceSpan& span,
     TypePtr type,
-    const SourceSpan& typeSpan,
     MetadataList typeMetadata,
     SyntaxTreeBasePtr valueType,
-    string valueString,
-    const SourceSpan& valueSpan)
+    string valueString)
     : Contained(container, name, span),
       _type(std::move(type)),
-      _typeSpan(typeSpan),
       _typeMetadata(std::move(typeMetadata)),
       _valueType(std::move(valueType)),
-      _value(std::move(valueString)),
-      _valueSpan(valueSpan)
+      _value(std::move(valueString))
 {
 }
 
@@ -4450,41 +4237,17 @@ Slice::Parameter::visit(ParserVisitor* visitor)
     visitor->visitParameter(shared_from_this());
 }
 
-const SourceSpan&
-Slice::Parameter::typeSpan() const
-{
-    return _typeSpan;
-}
-
-ContainedPtr
-Slice::Parameter::tagConstant() const
-{
-    return _tagConstant;
-}
-
-const SourceSpan&
-Slice::Parameter::tagConstantSpan() const
-{
-    return _tagConstantSpan;
-}
-
 Slice::Parameter::Parameter(
     const ContainerPtr& container,
     const string& name,
     const SourceSpan& span,
     TypePtr type,
-    const SourceSpan& typeSpan,
     bool isOptional,
-    int32_t tag,
-    ContainedPtr tagConstant,
-    const SourceSpan& tagConstantSpan)
+    int32_t tag)
     : Contained(container, name, span),
       _type(std::move(type)),
-      _typeSpan(typeSpan),
       _optional(isOptional),
-      _tag(tag),
-      _tagConstant(std::move(tagConstant)),
-      _tagConstantSpan(tagConstantSpan)
+      _tag(tag)
 {
 }
 
@@ -4534,53 +4297,21 @@ Slice::DataMember::visit(ParserVisitor* visitor)
     visitor->visitDataMember(shared_from_this());
 }
 
-const SourceSpan&
-Slice::DataMember::typeSpan() const
-{
-    return _typeSpan;
-}
-
-ContainedPtr
-Slice::DataMember::tagConstant() const
-{
-    return _tagConstant;
-}
-
-const SourceSpan&
-Slice::DataMember::tagConstantSpan() const
-{
-    return _tagConstantSpan;
-}
-
-const SourceSpan&
-Slice::DataMember::defaultValueSpan() const
-{
-    return _defaultValueSpan;
-}
-
 Slice::DataMember::DataMember(
     const ContainerPtr& container,
     const string& name,
     const SourceSpan& span,
     TypePtr type,
-    const SourceSpan& typeSpan,
     bool isOptional,
     int32_t tag,
-    ContainedPtr tagConstant,
-    const SourceSpan& tagConstantSpan,
     SyntaxTreeBasePtr defaultValueType,
-    optional<string> defaultValueString,
-    const SourceSpan& defaultValueSpan)
+    optional<string> defaultValueString)
     : Contained(container, name, span),
       _type(std::move(type)),
-      _typeSpan(typeSpan),
       _optional(isOptional),
       _tag(tag),
-      _tagConstant(std::move(tagConstant)),
-      _tagConstantSpan(tagConstantSpan),
       _defaultValueType(std::move(defaultValueType)),
-      _defaultValue(std::move(defaultValueString)),
-      _defaultValueSpan(defaultValueSpan)
+      _defaultValue(std::move(defaultValueString))
 {
     // They are either both null or both non-null.
     assert((_defaultValueType && _defaultValue) || (!_defaultValueType && !_defaultValue));
