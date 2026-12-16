@@ -40,11 +40,7 @@ extern "C"
 Ice::CommunicatorPtr
 createServer(ServerAuthenticationOptions serverAuthenticationOptions, TestHelper* helper)
 {
-    auto properties = Ice::createProperties();
-    // Disable IPv6 for compatibility with Docker containers running on macOS.
-    properties->setProperty("Ice.IPv6", "0");
-    Ice::InitializationData initData{.properties = properties};
-    Ice::CommunicatorPtr communicator = initialize(initData);
+    Ice::CommunicatorPtr communicator = initialize();
     ObjectAdapterPtr adapter = communicator->createObjectAdapterWithEndpoints(
         "ServerAdapter",
         helper->getTestEndpoint(20, "ssl"),
@@ -57,11 +53,7 @@ createServer(ServerAuthenticationOptions serverAuthenticationOptions, TestHelper
 Ice::CommunicatorPtr
 createClient(const optional<ClientAuthenticationOptions>& clientAuthenticationOptions)
 {
-    auto properties = Ice::createProperties();
-    // Disable IPv6 for compatibility with Docker containers running on macOS.
-    properties->setProperty("Ice.IPv6", "0");
     Ice::InitializationData initData{
-        .properties = properties,
         .clientAuthenticationOptions = clientAuthenticationOptions.value_or(ClientAuthenticationOptions{})};
     if (IceInternal::isMinBuild())
     {
