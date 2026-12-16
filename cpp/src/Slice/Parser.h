@@ -465,12 +465,12 @@ namespace Slice
         /// Returns the span of this element's name.
         [[nodiscard]] const SourceSpan& span() const;
 
-        /// Returns the names of other definitions written in this element's declaration, in source order: its
-        /// type, its base, the exceptions it throws, and a constant or enumerator used as its value. The elements
-        /// declared inside this element, such as data members and parameters, hold their own.
+        /// Returns the references to other definitions in this element's declaration, in source order: to its type,
+        /// its base, the exceptions it throws, and a constant or enumerator used as its value. The elements declared
+        /// inside this element, such as data members and parameters, hold their own.
         [[nodiscard]] const std::vector<NameReference>& references() const;
 
-        /// Adds a name to #references.
+        /// Adds a reference to #references.
         void addReference(SourceSpan span, ContainedPtr definition);
 
         [[nodiscard]] const std::optional<DocComment>& docComment() const;
