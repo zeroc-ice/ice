@@ -619,7 +619,7 @@ struct_def
     auto st = dynamic_pointer_cast<Struct>($3);
     if (st->dataMembers().empty())
     {
-        currentUnit->error(st->span(), "struct '" + st->name() + "' must have at least one member");
+        currentUnit->error(st->nameSpan(), "struct '" + st->name() + "' must have at least one member");
     }
     $$ = st;
 }
@@ -992,7 +992,7 @@ operation
             if (!isOutParam && seenOutParam)
             {
                 currentUnit->error(
-                    param->span(),
+                    param->nameSpan(),
                     "parameter '" + param->name() + "': in-parameters cannot come after out-parameters");
             }
             seenOutParam |= isOutParam;
@@ -1292,7 +1292,7 @@ enum_def
     auto enumerators = dynamic_pointer_cast<EnumeratorListTok>($5);
     if (enumerators->v.empty())
     {
-        currentUnit->error(en->span(), "enum '" + en->name() + "' must have at least one enumerator");
+        currentUnit->error(en->nameSpan(), "enum '" + en->name() + "' must have at least one enumerator");
     }
     currentUnit->popContainer();
     $$ = en;

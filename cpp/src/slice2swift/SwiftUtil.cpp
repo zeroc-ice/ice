@@ -475,7 +475,7 @@ Slice::Swift::validateSwiftModuleMappings(const UnitPtr& unit)
             os << "invalid module mapping: the contents of a Slice file must map to a single Swift module" << endl;
             os << "note: you can use 'swift:identifier:" << mappedModuleName << "' metadata to map Slice module '"
                << mod->scoped() << "' to Swift module '" << mappedModuleName << "'" << endl;
-            unit->error(mod->span(), os.str());
+            unit->error(mod->nameSpan(), os.str());
         }
     }
 }

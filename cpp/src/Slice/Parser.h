@@ -463,7 +463,7 @@ namespace Slice
 
         [[nodiscard]] const std::string& file() const;
         /// Returns the span of this element's name.
-        [[nodiscard]] const SourceSpan& span() const;
+        [[nodiscard]] const SourceSpan& nameSpan() const;
 
         /// Returns the references to other definitions and to built-in types in this element's declaration, in source
         /// order: to its type, its base, the exceptions it throws, and a constant or enumerator used as its value. The
@@ -506,7 +506,7 @@ namespace Slice
 
         ContainerPtr _container;
         std::string _name;
-        SourceSpan _span;
+        SourceSpan _nameSpan;
         std::vector<Reference> _references;
         std::optional<DocComment> _docComment;
         int _includeLevel;

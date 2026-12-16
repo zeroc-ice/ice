@@ -712,13 +712,13 @@ Slice::Contained::mappedScope(const string& separator, bool leading) const
 const string&
 Slice::Contained::file() const
 {
-    return _span.filename;
+    return _nameSpan.filename;
 }
 
 const SourceSpan&
-Slice::Contained::span() const
+Slice::Contained::nameSpan() const
 {
-    return _span;
+    return _nameSpan;
 }
 
 const vector<Reference>&
@@ -851,7 +851,7 @@ Slice::Contained::getDeprecationReason() const
 Slice::Contained::Contained(const ContainerPtr& container, string name, SourceSpan span)
     : _container(container),
       _name(std::move(name)),
-      _span(std::move(span))
+      _nameSpan(std::move(span))
 {
     UnitPtr unit = container->unit();
     _docComment = DocComment::createUnparsed(unit->currentDocComment());
@@ -3123,7 +3123,7 @@ Slice::Operation::returnParameter(const string& name)
     if (_returnType)
     {
         ParameterPtr returnParam =
-            make_shared<Parameter>(shared_from_this(), name, _span, _returnType, _returnIsOptional, _returnTag);
+            make_shared<Parameter>(shared_from_this(), name, _nameSpan, _returnType, _returnIsOptional, _returnTag);
 
         // Remove xxx:identifier metadata: we don't want to rename the return parameter to be the remapped operation
         // name.
@@ -4208,7 +4208,7 @@ Slice::Parameter::setIsOutParam()
     // Emit an error if this parameter was already marked as 'out' (meaning 'out' was written multiple times in a row).
     if (_isOutParam)
     {
-        unit()->error(_span, "parameter '" + _name + "' was marked 'out' multiple times");
+        unit()->error(_nameSpan, "parameter '" + _name + "' was marked 'out' multiple times");
     }
     _isOutParam = true;
 }
