@@ -409,10 +409,10 @@ namespace Slice
     /// A use of a Slice definition by name, such as the type of a data member or the base of a class.
     struct NameReference
     {
-        /// The span of the name.
+        /// Where the definition's name is written.
         SourceSpan span;
 
-        /// The definition the name refers to.
+        /// The definition that is used.
         ContainedPtr definition;
     };
 
