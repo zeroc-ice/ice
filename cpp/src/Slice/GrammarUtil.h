@@ -31,9 +31,9 @@ namespace Slice
 
     struct TypeStringTok final : public GrammarBase
     {
-        TypeStringTok(TypePtr type, const SourceSpan& typeSpan, std::string name)
+        TypeStringTok(TypePtr type, SourceSpan typeSpan, std::string name)
             : type(std::move(type)),
-              typeSpan(typeSpan),
+              typeSpan(std::move(typeSpan)),
               name(std::move(name))
         {
         }
