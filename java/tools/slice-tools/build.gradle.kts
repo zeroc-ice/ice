@@ -24,6 +24,9 @@ plugins {
 
 repositories {
     google() // Required for AGP (Android Gradle Plugin)
+    // Maven Central rate-limits shared CI runners, so Google's mirror of it comes first. Maven Central still serves
+    // what the mirror doesn't have yet.
+    maven("https://maven-central.storage-download.googleapis.com/maven2/")
     mavenCentral()
 }
 
