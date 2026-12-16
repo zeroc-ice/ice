@@ -406,7 +406,7 @@ namespace Slice
         UnitPtr _unit;
     };
 
-    /// A name written in the declaration of a Slice element, and the definition it refers to.
+    /// A use of a Slice definition by name, such as the type of a data member or the base of a class.
     struct NameReference
     {
         /// The span of the name.
