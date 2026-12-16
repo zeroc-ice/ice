@@ -538,11 +538,6 @@ optional
     }
 
     auto m = make_shared<OptionalDefTok>(tag);
-    if (integer)
-    {
-        m->tagConstant = integer->constant;
-        m->tagConstantSpan = @3;
-    }
     $$ = m;
 }
 | ICE_OPTIONAL '(' ')'
@@ -669,11 +664,6 @@ class_id
     auto classId = make_shared<ClassIdTok>();
     classId->v = dynamic_pointer_cast<StringTok>($1)->v;
     classId->t = id;
-    if (integer)
-    {
-        classId->idConstant = integer->constant;
-        classId->idConstantSpan = @3;
-    }
     $$ = classId;
 
     // The span of a class ID is its name's, without the compact ID.
@@ -711,7 +701,6 @@ class_def
     ClassDefPtr cl = cont->createClassDef(ident->v, @1, ident->t, base);
     if (cl)
     {
-        addReference(cl, ident->idConstantSpan, ident->idConstant);
         if (base)
         {
             addReference(cl, @2, base->declaration());
@@ -856,7 +845,6 @@ data_member
     if (dm)
     {
         currentUnit->currentContainer()->checkHasChangedMeaning(def->name, def->nameSpan, dm);
-        addReference(dm, def->tagConstantSpan, def->tagConstant);
         addReference(dm, def->typeSpan, def->type);
     }
     $$ = dm;
@@ -903,7 +891,6 @@ data_member
     if (dm)
     {
         currentUnit->currentContainer()->checkHasChangedMeaning(def->name, def->nameSpan, dm);
-        addReference(dm, def->tagConstantSpan, def->tagConstant);
         addReference(dm, def->typeSpan, def->type);
         addReference(dm, @3, dm->defaultValueType());
     }
@@ -977,7 +964,6 @@ operation_preamble
             isIdempotent ? Operation::Idempotent : Operation::Normal);
 
         interface->checkHasChangedMeaning(name, @3, op);
-        addReference(op, returnType->tagConstantSpan, returnType->tagConstant);
         addReference(op, returnType->typeSpan, returnType->type);
         currentUnit->pushContainer(op);
         $$ = op;
@@ -1373,9 +1359,7 @@ enumerator
     {
         // We report numbers that are out of range, but always create the enumerator no matter what.
         checkIntegerBounds(intVal, @3, "enumerator value");
-        EnumeratorPtr enumerator = cont->createEnumerator(ident->v, @1, static_cast<int32_t>(intVal->v));
-        addReference(enumerator, @3, intVal->constant);
-        $$ = enumerator;
+        $$ = cont->createEnumerator(ident->v, @1, static_cast<int32_t>(intVal->v));
     }
     else
     {
@@ -1404,7 +1388,6 @@ parameter
     {
         param = op->createParameter(tsp->name, tsp->nameSpan, tsp->type, tsp->isOptional, tsp->tag);
         currentUnit->currentContainer()->checkHasChangedMeaning(tsp->name, tsp->nameSpan, param);
-        addReference(param, tsp->tagConstantSpan, tsp->tagConstant);
         addReference(param, tsp->typeSpan, tsp->type);
     }
     $$ = param;
@@ -1589,7 +1572,6 @@ integer_constant
         auto tok = make_shared<IntegerTok>();
         tok->v = *integerValue;
         tok->literal = scoped->v;
-        tok->constant = cl.front();
         $$ = tok;
     }
     else

@@ -47,9 +47,6 @@ namespace Slice
     {
         std::int64_t v{0};
         std::string literal;
-
-        // The constant or enumerator this integer is the value of, when it is written as a name.
-        ContainedPtr constant;
     };
 
     struct FloatingTok final : public GrammarBase
@@ -109,20 +106,12 @@ namespace Slice
         SourceSpan nameSpan;
         const bool isOptional{false};
         const std::int32_t tag{0};
-
-        // The constant or enumerator the tag is the value of, when it is written as a name.
-        ContainedPtr tagConstant;
-        SourceSpan tagConstantSpan;
     };
 
     struct ClassIdTok final : public GrammarBase
     {
         std::string v;
         std::int32_t t{0};
-
-        // The constant or enumerator the compact ID is the value of, when it is written as a name.
-        ContainedPtr idConstant;
-        SourceSpan idConstantSpan;
     };
 
     using StringTokPtr = std::shared_ptr<StringTok>;
