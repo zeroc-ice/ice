@@ -132,7 +132,7 @@ namespace
     ///                   It is only used to emit a more descriptive error message.
     bool checkIntegerBounds(const IntegerTokPtr& token, const SourceSpan& span, string_view kindString);
 
-    /// Adds the name at @p span to the references of @p element, unless @p definition is null or a built-in type.
+    /// Adds a reference at @p span to @p element, unless the name did not resolve and @p definition is null.
     void addReference(const ContainedPtr& element, const SourceSpan& span, const SyntaxTreeBasePtr& definition);
 
     /// Returns the empty span at the end of @p span.
@@ -892,7 +892,8 @@ data_member
     {
         currentUnit->currentContainer()->checkHasChangedMeaning(def->name, def->nameSpan, dm);
         addReference(dm, def->typeSpan, def->type);
-        addReference(dm, @3, dm->defaultValueType());
+        // The type of a literal is a built-in type, which the literal does not name.
+        addReference(dm, @3, dynamic_pointer_cast<Contained>(dm->defaultValueType()));
     }
     $$ = dm;
 }
@@ -1719,7 +1720,8 @@ const_def
     addReference(constant, @3, const_type);
     if (constant)
     {
-        addReference(constant, @6, constant->valueType());
+        // The type of a literal is a built-in type, which the literal does not name.
+        addReference(constant, @6, dynamic_pointer_cast<Contained>(constant->valueType()));
     }
     $$ = constant;
 }
@@ -1828,10 +1830,9 @@ namespace
 
     void addReference(const ContainedPtr& element, const SourceSpan& span, const SyntaxTreeBasePtr& definition)
     {
-        auto contained = dynamic_pointer_cast<Contained>(definition);
-        if (element && contained)
+        if (element && definition)
         {
-            element->addReference(span, contained);
+            element->addReference(span, definition);
         }
     }
 
