@@ -411,7 +411,7 @@ namespace Slice
     {
         SourceSpan span;
 
-        /// A class or interface is referred to by its declaration.
+        /// The definition the name refers to. For a class or an interface, this is its ClassDecl or InterfaceDecl.
         ContainedPtr definition;
     };
 
