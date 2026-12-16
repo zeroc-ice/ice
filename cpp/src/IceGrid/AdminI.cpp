@@ -67,7 +67,8 @@ namespace
                 std::forward<Func>(f),
                 _proxy,
                 std::move(response),
-                // This wrapper can be destroyed before the invocation completes, so the callback holds copies.
+                // This ServerProxyWrapper can be destroyed before the invocation completes, so the callback holds
+                // copies of its ID and node name.
                 [id = _id, node = _node, exception = std::move(exception)](exception_ptr ex)
                 {
                     try
