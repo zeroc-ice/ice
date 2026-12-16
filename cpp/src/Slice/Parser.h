@@ -406,10 +406,10 @@ namespace Slice
         UnitPtr _unit;
     };
 
-    /// A use of a Slice definition by name, such as the type of a data member or the base of a class.
-    struct NameReference
+    /// A place in a Slice file where a definition is used.
+    struct Reference
     {
-        /// Where the definition's name is written.
+        /// The span of the definition's name at that place.
         SourceSpan span;
 
         /// The definition that is used.
@@ -468,7 +468,7 @@ namespace Slice
         /// Returns the references to other definitions in this element's declaration, in source order: to its type,
         /// its base, the exceptions it throws, and a constant or enumerator used as its value. The elements declared
         /// inside this element, such as data members and parameters, hold their own.
-        [[nodiscard]] const std::vector<NameReference>& references() const;
+        [[nodiscard]] const std::vector<Reference>& references() const;
 
         /// Adds a reference to #references.
         void addReference(SourceSpan span, ContainedPtr definition);
@@ -507,7 +507,7 @@ namespace Slice
         ContainerPtr _container;
         std::string _name;
         SourceSpan _span;
-        std::vector<NameReference> _references;
+        std::vector<Reference> _references;
         std::optional<DocComment> _docComment;
         int _includeLevel;
         DefinitionContextPtr _definitionContext;

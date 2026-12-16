@@ -65,13 +65,13 @@ namespace Slice
     struct ExceptionListTok final : public GrammarBase
     {
         ExceptionList v;
-        std::vector<NameReference> references;
+        std::vector<Reference> references;
     };
 
     struct InterfaceListTok final : public GrammarBase
     {
         InterfaceList v;
-        std::vector<NameReference> references;
+        std::vector<Reference> references;
     };
 
     struct EnumeratorListTok final : public GrammarBase

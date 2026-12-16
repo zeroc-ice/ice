@@ -721,7 +721,7 @@ Slice::Contained::span() const
     return _span;
 }
 
-const vector<NameReference>&
+const vector<Reference>&
 Slice::Contained::references() const
 {
     return _references;
