@@ -120,31 +120,24 @@ export class ReferenceFactory {
             throw new ParseException(`no identity in '${s}'`);
         }
 
-        //
-        // Parsing the identity may raise ParseException.
-        //
-        const ident = stringToIdentity(idstr);
-
-        if (ident.name.length === 0) {
-            //
-            // An identity with an empty name and a non-empty
-            // category is illegal.
-            //
-            if (ident.category.length > 0) {
-                throw new ParseException("The category of a null Ice object identity must be empty.");
-            }
+        if (idstr.length === 0) {
             //
             // Treat a stringified proxy containing two double
             // quotes ("") the same as an empty string, i.e.,
             // a null proxy, but only if nothing follows the
             // quotes.
             //
-            else if (StringUtil.findFirstNotOf(s, delim, end) != -1) {
+            if (StringUtil.findFirstNotOf(s, delim, end) != -1) {
                 throw new ParseException(`invalid characters after identity in '${s}'`);
             } else {
                 return null;
             }
         }
+
+        //
+        // Parsing the identity may raise ParseException.
+        //
+        const ident = stringToIdentity(idstr);
 
         let facet = "";
         let mode = ReferenceMode.ModeTwoway;
