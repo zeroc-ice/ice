@@ -71,9 +71,9 @@ In order of exposure:
   `Glacier2::SSLPermissionsVerifier` only by Glacier2 routers and IceGrid registries. The operator makes the endpoints
   of these objects accessible only to their callers. This includes the session managers of the IceGrid registry
   (`IceGrid.Registry.SessionManager.Endpoints` and `IceGrid.Registry.AdminSessionManager.Endpoints`): they create a
-  session for the user ID they are given, with no check of their own, because the router has already authenticated
-  the user. A problem that needs a hostile caller of one of these objects, or a hostile `SessionControl` object given
-  to a session manager, is hardening and not a vulnerability.
+  session for the user ID or certificate they are given, with no check of their own, because the router has already
+  authenticated the user. A problem that needs a hostile caller of one of these objects, or a hostile `SessionControl`
+  object given to a session manager, is hardening and not a vulnerability.
 - **The callers of the IceGrid registry's server and internal endpoints, and of the IceGrid nodes' endpoints**: the
   servers of a deployment use the registry's server endpoints (`IceGrid.Registry.Server.Endpoints`) to register the
   endpoints of their object adapters; nodes and registry replicas use its internal endpoints
