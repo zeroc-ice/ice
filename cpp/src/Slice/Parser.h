@@ -409,6 +409,7 @@ namespace Slice
     /// A name written in the declaration of a Slice element, and the definition it refers to.
     struct NameReference
     {
+        /// The span of the name.
         SourceSpan span;
 
         /// The definition the name refers to. For a class or an interface, this is its ClassDecl or InterfaceDecl.
