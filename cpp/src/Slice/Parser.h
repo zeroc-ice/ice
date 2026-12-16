@@ -412,7 +412,7 @@ namespace Slice
         /// The span of the name.
         SourceSpan span;
 
-        /// The definition the name refers to. For a class or an interface, this is its ClassDecl or InterfaceDecl.
+        /// The definition the name refers to.
         ContainedPtr definition;
     };
 
