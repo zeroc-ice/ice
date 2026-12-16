@@ -31,9 +31,15 @@ namespace Slice
 
     struct TypeStringTok final : public GrammarBase
     {
-        TypeStringTok(TypePtr type, std::string name) : type(std::move(type)), name(std::move(name)) {}
+        TypeStringTok(TypePtr type, const SourceSpan& typeSpan, std::string name)
+            : type(std::move(type)),
+              typeSpan(typeSpan),
+              name(std::move(name))
+        {
+        }
 
         const TypePtr type;
+        const SourceSpan typeSpan;
         const std::string name;
     };
 
@@ -41,6 +47,9 @@ namespace Slice
     {
         std::int64_t v{0};
         std::string literal;
+
+        // The constant or enumerator this integer is the value of, when it is written as a name.
+        ContainedPtr constant;
     };
 
     struct FloatingTok final : public GrammarBase
@@ -59,11 +68,17 @@ namespace Slice
     struct ExceptionListTok final : public GrammarBase
     {
         ExceptionList v;
+
+        // The span of the name of each exception in v.
+        std::vector<SourceSpan> spans;
     };
 
     struct InterfaceListTok final : public GrammarBase
     {
         InterfaceList v;
+
+        // The span of the name of each interface in v.
+        std::vector<SourceSpan> spans;
     };
 
     struct EnumeratorListTok final : public GrammarBase
@@ -93,16 +108,25 @@ namespace Slice
         explicit OptionalDefTok(int t) : isOptional(t >= 0), tag(t) {}
 
         TypePtr type;
+        SourceSpan typeSpan;
         std::string name;
         SourceSpan nameSpan;
         const bool isOptional{false};
         const std::int32_t tag{0};
+
+        // The constant or enumerator the tag is the value of, when it is written as a name.
+        ContainedPtr tagConstant;
+        SourceSpan tagConstantSpan;
     };
 
     struct ClassIdTok final : public GrammarBase
     {
         std::string v;
         std::int32_t t{0};
+
+        // The constant or enumerator the compact ID is the value of, when it is written as a name.
+        ContainedPtr idConstant;
+        SourceSpan idConstantSpan;
     };
 
     using StringTokPtr = std::shared_ptr<StringTok>;
