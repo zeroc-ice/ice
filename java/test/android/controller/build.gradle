@@ -3,6 +3,11 @@
 buildscript {
     repositories {
         google()
+        // The Plugin Portal redirects to Maven Central, which rate-limits shared CI runners, so Google's mirror of
+        // Maven Central comes first.
+        maven {
+            url = "https://maven-central.storage-download.googleapis.com/maven2/"
+        }
         maven {
             url = "https://plugins.gradle.org/m2/"
         }
@@ -40,6 +45,11 @@ slice {
 
 repositories {
     google()
+    // Maven Central rate-limits shared CI runners, so Google's mirror of it comes first. Maven Central still serves
+    // what the mirror doesn't have yet.
+    maven {
+        url = "https://maven-central.storage-download.googleapis.com/maven2/"
+    }
     mavenCentral()
 }
 

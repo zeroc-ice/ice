@@ -8,6 +8,9 @@ plugins {
 
 allprojects {
     repositories {
+        // Maven Central rate-limits shared CI runners, so Google's mirror of it comes first. Maven Central still
+        // serves what the mirror doesn't have yet.
+        maven { url = 'https://maven-central.storage-download.googleapis.com/maven2/' }
         mavenCentral()
     }
 }
@@ -22,10 +25,6 @@ subprojects {
     apply plugin: 'java'
     apply plugin: 'com.zeroc.slice-tools'
     apply from: "$rootProject.projectDir/gradle/ice.gradle"
-
-    repositories {
-        mavenCentral()
-    }
 
     java {
         withSourcesJar()
