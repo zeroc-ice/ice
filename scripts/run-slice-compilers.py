@@ -140,7 +140,9 @@ def main() -> None:
         files_by_directory.setdefault(os.path.dirname(path), []).append(path)
     inputs = []
     for paths in files_by_directory.values():
+        # Compile each Slice file on its own.
         inputs += [[path] for path in paths]
+        # When several Slice files share a directory, also compile them all together.
         if len(paths) > 1:
             inputs.append(paths)
 
