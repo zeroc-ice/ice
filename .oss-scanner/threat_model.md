@@ -49,8 +49,7 @@ In order of exposure:
   the outgoing connection is established, and implements the `Router` and `RouterFinder` interfaces.
 - **IceGrid registry**: the client-facing locator and query interfaces, and session and admin session creation
   through the `Registry` interface.
-- **IceStorm and DataStorm**: publishers and subscribers send data and control messages to the service or to each
-  other. DataStorm nodes also accept multicast discovery messages by default (`DataStorm.Node.Multicast.Enabled`).
+- **IceStorm**: publishers and subscribers send data and control messages to the service.
 - **IceDiscovery and IceLocatorDiscovery**, in C++, C# and Java: multicast requests and replies from anyone on the
   local network.
 
@@ -83,6 +82,15 @@ In order of exposure:
   executable of its choice, and the internal endpoints give access to functionality meant only for nodes and registry
   replicas. A problem that needs a hostile caller of one of these endpoints, or a hostile reply from a registry or a
   node, is hardening and not a vulnerability.
+- **The callers of the IceStorm replication endpoints**: the replicas of a highly available IceStorm deployment use
+  each other's node endpoints (`IceStorm.Node.Endpoints`) for elections and to replicate the topic database. The
+  operator makes these endpoints accessible only to the replicas. A problem that needs a hostile caller of these
+  endpoints, or a hostile reply from a replica, is hardening and not a vulnerability.
+- **DataStorm peers**: DataStorm has no access control. A node that can connect to another node
+  (`DataStorm.Node.Server.Endpoints`), or reach it with a multicast discovery message
+  (`DataStorm.Node.Multicast.Endpoints`), can read and write every topic. The operator makes these endpoints
+  accessible only to the nodes of the application. A problem that needs a hostile peer is hardening and not a
+  vulnerability.
 - **Local files and the local machine**: IceGrid and IceStorm databases (LMDB), certificates and key stores on disk,
   log files.
 
