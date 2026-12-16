@@ -470,7 +470,7 @@ namespace Slice
         [[nodiscard]] const std::vector<NameReference>& references() const;
 
         /// Adds a name to #references.
-        void addReference(const SourceSpan& span, ContainedPtr definition);
+        void addReference(SourceSpan span, ContainedPtr definition);
 
         [[nodiscard]] const std::optional<DocComment>& docComment() const;
 

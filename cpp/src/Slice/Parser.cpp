@@ -728,9 +728,9 @@ Slice::Contained::references() const
 }
 
 void
-Slice::Contained::addReference(const SourceSpan& span, ContainedPtr definition)
+Slice::Contained::addReference(SourceSpan span, ContainedPtr definition)
 {
-    _references.push_back({span, std::move(definition)});
+    _references.push_back({std::move(span), std::move(definition)});
 }
 
 const optional<DocComment>&
