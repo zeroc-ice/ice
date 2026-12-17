@@ -893,6 +893,7 @@ IcePHP::PrimitiveInfo::unmarshal(
     bool)
 {
     zval zv;
+    ZVAL_UNDEF(&zv);
     AutoDestroy destroy(&zv);
 
     switch (kind)
@@ -1063,6 +1064,7 @@ IcePHP::EnumInfo::unmarshal(
     bool)
 {
     zval zv;
+    ZVAL_UNDEF(&zv);
     AutoDestroy destroy(&zv);
 
     const int32_t val = is->readEnum(maxValue);
@@ -2675,6 +2677,7 @@ IcePHP::ProxyInfo::unmarshal(
     bool optional)
 {
     zval zv;
+    ZVAL_UNDEF(&zv);
     AutoDestroy destroy(&zv);
 
     if (optional)
