@@ -11,7 +11,7 @@ using namespace IceGrid;
 
 ServerAdapterI::ServerAdapterI(
     const shared_ptr<NodeI>& node,
-    ServerI* server,
+    const shared_ptr<ServerI>& server,
     string serverName,
     AdapterPrx proxy,
     string id,
@@ -34,8 +34,9 @@ ServerAdapterI::activateAsync(
     const Ice::Current&)
 {
     // Call the server before acquiring the lock to preserve the lock order (see comment on _mutex).
-    ServerState serverState = _server->getState();
-    bool activatable = _server->isAdapterActivatable(_id);
+    auto server = getServer();
+    ServerState serverState = server->getState();
+    bool activatable = server->isAdapterActivatable(_id);
 
     {
         lock_guard lock(_mutex);
@@ -78,7 +79,7 @@ ServerAdapterI::activateAsync(
     //
     try
     {
-        _server->start(ServerI::ServerActivation::OnDemand);
+        server->start(ServerI::ServerActivation::OnDemand);
         return;
     }
     catch (const ServerStartException& ex)
@@ -87,11 +88,7 @@ ServerAdapterI::activateAsync(
     }
     catch (const Ice::ObjectNotExistException&)
     {
-        //
-        // The server associated to this adapter doesn't exist anymore. Somehow the database is
-        // inconsistent if this happens. The best thing to do is to destroy the adapter.
-        //
-        destroy();
+        activationFailed("server destroyed");
     }
     catch (const Ice::Exception& ex)
     {
@@ -105,7 +102,7 @@ optional<Ice::ObjectPrx>
 ServerAdapterI::getDirectProxy(const Ice::Current&) const
 {
     // Call the server before acquiring the lock to preserve the lock order (see comment on _mutex).
-    bool activatable = _server->isAdapterActivatable(_id);
+    bool activatable = getServer()->isAdapterActivatable(_id);
 
     lock_guard lock(_mutex);
 
@@ -127,7 +124,8 @@ void
 ServerAdapterI::setDirectProxy(optional<Ice::ObjectPrx> proxy)
 {
     // Call the server before acquiring the lock to preserve the lock order (see comment on _mutex).
-    ServerState serverState = _server->getState();
+    auto server = getServer();
+    ServerState serverState = server->getState();
 
     // The proxy is not null when the object adapter is activated; it's null when it's deactivated.
     bool activated = (proxy != nullopt);
@@ -184,11 +182,11 @@ ServerAdapterI::setDirectProxy(optional<Ice::ObjectPrx> proxy)
 
     if (activated)
     {
-        _server->adapterActivated(_id);
+        server->adapterActivated(_id);
     }
     else
     {
-        _server->adapterDeactivated(_id);
+        server->adapterDeactivated(_id);
     }
 }
 
@@ -216,7 +214,7 @@ void
 ServerAdapterI::updateEnabled()
 {
     // Query the server outside _mutex to preserve the lock order (see _mutex in the header).
-    bool enabled = _server->isEnabled();
+    bool enabled = getServer()->isEnabled();
     lock_guard lock(_mutex);
     _enabled = enabled;
 }
@@ -276,4 +274,17 @@ AdapterPrx
 ServerAdapterI::getProxy() const
 {
     return _this;
+}
+
+shared_ptr<ServerI>
+ServerAdapterI::getServer() const
+{
+    // The server removes this servant from the object adapter when it's destroyed, but a request dispatched just
+    // before this removal can still reach this servant after the server is gone.
+    auto server = _server.lock();
+    if (!server)
+    {
+        throw Ice::ObjectNotExistException{__FILE__, __LINE__};
+    }
+    return server;
 }
