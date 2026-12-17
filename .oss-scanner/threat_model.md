@@ -17,13 +17,36 @@ The MATLAB, Python, PHP, Ruby, and Swift runtimes are built on the C++ runtime.
 `SECURITY.md` lists the supported versions. This scan targets `main`; fixes are cherry-picked to the 3.8 release
 branch.
 
-## Where untrusted input enters
+## Trust domains
 
-The attacker is a remote peer that can open a connection to, or send datagrams to, an Ice endpoint, over any
-transport: TLS authenticates the peer only when the server requires and verifies a client certificate, and a
-malicious peer can hold a valid one. On a plain (non-TLS) connection, the attacker can also sit on the network path.
+Ice has two trust domains:
 
-In order of exposure:
+- **Untrusted**: a party that may be hostile.
+- **Trusted**: a party that runs no hostile code. Trusted parties can have different levels of access, such as
+  administrator or not.
+
+A vulnerability is a problem that an untrusted party can cause. A problem that needs a hostile party in the trusted
+domain, whether that party sends a request or a reply, is hardening and not a vulnerability.
+
+The trusted domain can still have bugs, and they are worth reporting: a bug in the code of a service, or a
+misconfiguration that leads to a crash or another failure. The report says what a trusted party does, or how it is
+misconfigured, to cause the problem. Severity does not depend on whether a problem is a vulnerability: a simple
+misconfiguration in the trusted domain that leads to a crash is a high-severity bug, and not a vulnerability.
+
+## The untrusted domain
+
+The attacker is a remote peer, over any transport: TLS authenticates the peer only when the server requires and
+verifies a client certificate, and a malicious peer can hold a valid one. On a plain (non-TLS) connection, the
+attacker can also sit on the network path.
+
+Three kinds of peers are untrusted.
+
+### The peer of an Ice connection
+
+Whatever a client sends, it must not crash a server, make it disclose its memory or make it execute arbitrary code.
+The same holds for a server and the clients that connect to it. This covers the Ice runtime in every process that uses
+Ice, the services included, up to the point where it hands an unmarshaled request to a servant, or an unmarshaled
+reply to its caller. In order of exposure:
 
 - **The Ice protocol**, in every runtime: message headers, framing and bzip2-compressed messages. In C++:
   `cpp/src/Ice/Protocol.cpp` and `ConnectionI.cpp`; the equivalents live under `csharp/src/Ice`,
@@ -41,20 +64,40 @@ In order of exposure:
 - **Transports**: TCP, UDP (including multicast), WebSocket (`WSTransceiver`, `HttpParser`, `Base64`, `SHA1`), SSL/TLS
   (`cpp/src/Ice/SSL`: OpenSSL on Linux; certificate verification and the `IceSSL.TrustOnly` and distinguished-name
   parsing in `RFC2253.cpp`), and Bluetooth (`cpp/src/IceBT`).
-- **Glacier2**, the router meant to be exposed to the Internet: session creation, the permissions verifiers, request
-  forwarding and buffering, the filters that restrict what a client may reach, and anything a client can do before
-  or without a session. A client that escapes its filters or reaches a server it should not is a serious finding.
-- **IceBridge**: accepts client connections and opens a separate connection to the target for each of them. It relays
-  each request's payload without unmarshaling it, but it processes each request's protocol fields, queues requests until
-  the outgoing connection is established, and implements the `Router` and `RouterFinder` interfaces.
-- **IceGrid registry**: the client-facing locator and query interfaces, and session and admin session creation
-  through the `Registry` interface.
-- **IceStorm and DataStorm**: publishers and subscribers send data and control messages to the service or to each
-  other. DataStorm nodes also accept multicast discovery messages by default (`DataStorm.Node.Multicast.Enabled`).
-- **IceDiscovery and IceLocatorDiscovery**, in C++, C# and Java: multicast requests and replies from anyone on the
-  local network.
 
-## What is trusted
+What a servant does with a request once it is unmarshaled depends on who its callers are. The servants of an
+application are the application's own code. The servants of the Ice services have untrusted callers only in the two
+cases below.
+
+### Glacier2 clients
+
+Glacier2 is the router meant to be exposed to the Internet. Its clients are untrusted, and remain untrusted once they
+have a session. This covers session creation, request forwarding and buffering, the filters that restrict what a
+client may reach, and anything a client can do before or without a session.
+
+The filters (`Glacier2.Filter.*`) are how the operator restricts what a client reaches in the trusted domain. A bug in
+the router or in a filter that lets a client reach what the configuration does not allow is a serious finding. The
+filters are off by default: what a client reaches because the operator did not configure a filter is not a finding.
+
+### The callers of the IceGrid registry's client endpoints
+
+The clients of an IceGrid deployment use the registry's client endpoints (`IceGrid.Registry.Client.Endpoints`) to
+resolve the object adapter IDs and well-known objects of the proxies they invoke on. Every client needs this service,
+so its callers are untrusted. The client endpoints give access to:
+
+- The locator (`Ice::Locator`, `IceGrid::Locator` and `Ice::LocatorFinder`) and the `IceGrid::Query` interface. They
+  need no credentials. Resolving an object adapter ID can start the server that hosts this object adapter: this is
+  on-demand activation, by design.
+- The `IceGrid::Registry` interface, which creates a session or an admin session once a permissions verifier has
+  accepted the caller's credentials. A caller that gets a session without valid credentials, or that reaches the
+  session of another caller, is a serious finding.
+- The sessions created through this interface. The holder of a session (`IceGrid::Session`), which allocates objects,
+  remains untrusted. The holder of an admin session (`IceGrid::AdminSession`) is a trusted administrator.
+
+## The trusted domain
+
+Everything else is trusted. The operator makes the endpoints listed here accessible only to the parties that need
+them.
 
 - **Configuration**: properties, configuration files, command-line arguments and environment variables. They are
   chosen by the operator.
@@ -64,25 +107,41 @@ In order of exposure:
 - **The application's own code**: servants, custom verifiers, Slice loaders, dispatch middleware.
 - **Authenticated administrators**: an IceGrid administrator can deploy and start arbitrary servers, and Ice admin
   facets (`Ice.Admin`) can change properties and shut down the process. These are code-execution or full-control
-  privileges by design; something only reachable with them is not a vulnerability unless a less privileged party can
-  reach it.
-- **The callers of Glacier2 session managers and permissions verifiers**: a `Glacier2::SessionManager` or
-  `Glacier2::SSLSessionManager` is called only by Glacier2 routers; a `Glacier2::PermissionsVerifier` or
-  `Glacier2::SSLPermissionsVerifier` only by Glacier2 routers and IceGrid registries. The operator makes the endpoints
-  of these objects accessible only to their callers. This includes the session managers of the IceGrid registry
-  (`IceGrid.Registry.SessionManager.Endpoints` and `IceGrid.Registry.AdminSessionManager.Endpoints`): they create a
-  session for the user ID or certificate they are given, with no check of their own, because the router has already
-  authenticated the user. A problem that needs a hostile caller of one of these objects, or a hostile `SessionControl`
-  object given to a session manager, is hardening and not a vulnerability.
+  privileges by design; something only reachable with them is not a vulnerability unless an untrusted party can reach
+  it.
+- **The servers behind a Glacier2 router**: the router forwards the requests of its clients to these servers, and
+  they call back the clients through the router's server endpoints (`Glacier2.Server.Endpoints`).
+- **The callers of Glacier2 session managers**: a `Glacier2::SessionManager` or `Glacier2::SSLSessionManager` is
+  called only by Glacier2 routers, and the `SessionControl` object it is given is trusted too. This includes the
+  session managers of the IceGrid registry (`IceGrid.Registry.SessionManager.Endpoints` and
+  `IceGrid.Registry.AdminSessionManager.Endpoints`): they create a session for the user ID or certificate they are
+  given, with no check of their own, because the router has already authenticated the user.
+- **The callers of permissions verifiers**: a `Glacier2::PermissionsVerifier` or `Glacier2::SSLPermissionsVerifier`
+  is called only by Glacier2 routers and IceGrid registries. The credentials it checks (a user ID and a password, or
+  the certificates of a TLS connection) are not trusted, however: they come from the client that creates the
+  session.
 - **The callers of the IceGrid registry's server and internal endpoints, and of the IceGrid nodes' endpoints**: the
   servers of a deployment use the registry's server endpoints (`IceGrid.Registry.Server.Endpoints`) to register the
   endpoints of their object adapters; nodes and registry replicas use its internal endpoints
-  (`IceGrid.Registry.Internal.Endpoints`); registries use the endpoints of each node (`IceGrid.Node.Endpoints`). The
-  operator makes these endpoints accessible only to these components: a caller of the server endpoints can register
-  its own endpoints for the object adapters of a server, a caller of a node's endpoints can deploy and run an
-  executable of its choice, and the internal endpoints give access to functionality meant only for nodes and registry
-  replicas. A problem that needs a hostile caller of one of these endpoints, or a hostile reply from a registry or a
-  node, is hardening and not a vulnerability.
+  (`IceGrid.Registry.Internal.Endpoints`); registries use the endpoints of each node (`IceGrid.Node.Endpoints`). A
+  caller of the server endpoints can register its own endpoints for the object adapters of a server, a caller of a
+  node's endpoints can deploy and run an executable of its choice, and the internal endpoints give access to
+  functionality meant only for nodes and registry replicas. The registries and nodes that reply to these callers are
+  trusted too.
+- **IceStorm publishers, subscribers and replicas**: IceStorm has no session, no ownership and no permission. A
+  client that can reach the topic manager (`IceStorm.TopicManager.Endpoints`) can create and destroy topics, and
+  publish or subscribe to any of them. The replicas of a highly available deployment use each other's node endpoints
+  (`IceStorm.Node.Endpoints`) for elections and to replicate the topic database.
+- **DataStorm peers**: DataStorm has no access control. A node that can connect to another node
+  (`DataStorm.Node.Server.Endpoints`), or reach it with a multicast discovery message
+  (`DataStorm.Node.Multicast.Endpoints`, enabled by default), can read and write every topic.
+- **IceBridge clients and targets**: IceBridge accepts client connections (`IceBridge.Source.Endpoints`) and opens a
+  separate connection to its target (`IceBridge.Target.Endpoints`) for each of them. It relays requests without
+  authenticating or filtering them, so its clients have the access to the target that the bridge has.
+- **The hosts on a multicast discovery segment**: the IceDiscovery and IceLocatorDiscovery plug-ins, in C++, C# and
+  Java, and the discovery lookup of the IceGrid registry (`IceGrid.Registry.Discovery.Enabled`, on by default), send
+  and receive multicast lookups and replies that are not authenticated. They are meant for a network segment where
+  every host is trusted.
 - **Local files and the local machine**: IceGrid and IceStorm databases (LMDB), certificates and key stores on disk,
   log files.
 
@@ -107,13 +166,13 @@ unmarshaling bug.
 
 ## How we rate severity
 
-Rate by what a remote peer can do under the attacker model above:
+Rate a problem by what it leads to, whether or not it is a vulnerability:
 
 - **Critical**: remote code execution; memory corruption (out-of-bounds write, use-after-free, double free); an
   out-of-bounds read whose content reaches the attacker; a Glacier2 filter or session bypass; TLS certificate
   verification that accepts a certificate it should reject.
 - **High**: a crash of any Ice process, in any language, triggered by a crafted message, including an out-of-bounds
-  read that only crashes.
+  read that only crashes, or by a simple misconfiguration in the trusted domain.
 - **Medium**: resource exhaustion that small input can cause and that `Ice.MessageSizeMax` and the other configured
   limits do not bound.
 - **Low**: denial of service that needs a large amount of traffic or a misconfigured limit; problems confined to the
