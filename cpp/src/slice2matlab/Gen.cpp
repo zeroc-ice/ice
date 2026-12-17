@@ -66,7 +66,7 @@ namespace
 
         if (auto builtin = dynamic_pointer_cast<Builtin>(type))
         {
-            return builtinTable[builtin->kind()];
+            return builtinTable[static_cast<size_t>(builtin->kind())];
         }
 
         if (auto proxy = dynamic_pointer_cast<InterfaceDecl>(type))
@@ -91,22 +91,8 @@ namespace
     {
         if (auto builtin = dynamic_pointer_cast<Builtin>(type))
         {
-            switch (builtin->kind())
-            {
-                case Builtin::KindBool:
-                case Builtin::KindByte:
-                case Builtin::KindShort:
-                case Builtin::KindInt:
-                case Builtin::KindLong:
-                case Builtin::KindFloat:
-                case Builtin::KindDouble:
-                case Builtin::KindString:
-                    return true;
-                default:
-                    return false;
-            }
+            return builtin->isSimpleType();
         }
-
         return dynamic_pointer_cast<Enum>(type) || dynamic_pointer_cast<Struct>(type);
     }
 
@@ -123,32 +109,20 @@ namespace
             {
                 switch (bp->kind())
                 {
-                    case Builtin::KindString:
+                    case Builtin::Kind::String:
                     {
                         return "sprintf('" + toStringLiteral(value, "\a\b\f\n\r\t\v", "", Matlab, 255) + "')";
                     }
-                    case Builtin::KindLong:
+                    case Builtin::Kind::Long:
                     {
                         // A Slice long maps to MATLAB int64. A bare numeric literal is parsed by MATLAB as a
                         // double, which loses precision above 2^53, so wrap the value in int64(...), which
                         // MATLAB parses directly as an integer.
                         return "int64(" + value + ")";
                     }
-                    case Builtin::KindBool:
-                    case Builtin::KindByte:
-                    case Builtin::KindShort:
-                    case Builtin::KindInt:
-                    case Builtin::KindFloat:
-                    case Builtin::KindDouble:
-                    case Builtin::KindObjectProxy:
-                    case Builtin::KindValue:
-                    {
-                        return value;
-                    }
-
                     default:
                     {
-                        return "???";
+                        return value;
                     }
                 }
             }
@@ -183,19 +157,12 @@ namespace
             {
                 switch (builtin->kind())
                 {
-                    case Builtin::KindBool:
-                    case Builtin::KindByte:
-                    case Builtin::KindShort:
-                    case Builtin::KindInt:
-                    case Builtin::KindLong:
-                    case Builtin::KindFloat:
-                    case Builtin::KindDouble:
-                    case Builtin::KindString:
-                        return ""; // use implicit default
-                    case Builtin::KindObjectProxy:
+                    case Builtin::Kind::ObjectProxy:
                         return "Ice.ObjectPrx.empty";
-                    case Builtin::KindValue:
+                    case Builtin::Kind::Value:
                         return "Ice.UnknownSlicedValue.empty";
+                    default:
+                        return ""; // use implicit default
                 }
             }
 
@@ -231,7 +198,7 @@ namespace
     {
         BuiltinPtr b = dynamic_pointer_cast<Builtin>(type);
         InterfaceDeclPtr p = dynamic_pointer_cast<InterfaceDecl>(type);
-        return (b && b->kind() == Builtin::KindObjectProxy) || p;
+        return (b && b->kind() == Builtin::Kind::ObjectProxy) || p;
     }
 
     bool needsConversion(const TypePtr& type) { return type->usesClasses() && !type->isClassType(); }
@@ -678,11 +645,11 @@ namespace
         {
             switch (builtin->kind())
             {
-                case Builtin::KindString:
+                case Builtin::Kind::String:
                     out << " (1, :)";
                     break;
-                case Builtin::KindObjectProxy:
-                case Builtin::KindValue:
+                case Builtin::Kind::ObjectProxy:
+                case Builtin::Kind::Value:
                     mustBeScalarOrEmpty = true;
                     break;
                 default:
@@ -716,7 +683,7 @@ namespace
                 {
                     // sequence<string> maps to array of string, not to array of char.
                     if (auto builtin = dynamic_pointer_cast<Builtin>(seqType);
-                        builtin && builtin->kind() == Builtin::KindString)
+                        builtin && builtin->kind() == Builtin::Kind::String)
                     {
                         out << " string";
                     }
@@ -788,11 +755,11 @@ namespace
         {
             switch (builtin->kind())
             {
-                case Builtin::KindString:
+                case Builtin::Kind::String:
                     out << "character vector";
                     break;
-                case Builtin::KindObjectProxy:
-                case Builtin::KindValue:
+                case Builtin::Kind::ObjectProxy:
+                case Builtin::Kind::Value:
                     out << typeStr << " scalar | empty array of " << typeStr;
                     break;
                 default:
@@ -2030,13 +1997,13 @@ CodeVisitor::visitDataMember(const DataMemberPtr& p)
     bool mustBeScalarOrEmpty = false;
     if (auto builtin = dynamic_pointer_cast<Builtin>(type))
     {
-        if (builtin->kind() < Builtin::KindString)
-        {
-            out << " (1, 1)";
-        }
-        else if (builtin->kind() == Builtin::KindString)
+        if (builtin->kind() == Builtin::Kind::String)
         {
             out << " (1, :)";
+        }
+        else if (builtin->isSimpleType())
+        {
+            out << " (1, 1)";
         }
         else
         {
@@ -2102,27 +2069,9 @@ CodeVisitor::visitSequence(const SequencePtr& p)
     const TypePtr content = p->type();
 
     const BuiltinPtr b = dynamic_pointer_cast<Builtin>(content);
-    if (b)
+    if (b && b->isSimpleType())
     {
-        switch (b->kind())
-        {
-            case Builtin::KindBool:
-            case Builtin::KindByte:
-            case Builtin::KindShort:
-            case Builtin::KindInt:
-            case Builtin::KindLong:
-            case Builtin::KindFloat:
-            case Builtin::KindDouble:
-            case Builtin::KindString:
-            {
-                return;
-            }
-            case Builtin::KindObjectProxy:
-            case Builtin::KindValue:
-            {
-                break;
-            }
-        }
+        return;
     }
 
     EnumPtr enumContent = dynamic_pointer_cast<Enum>(content);
@@ -2820,125 +2769,22 @@ CodeVisitor::marshal(
     bool optional,
     int32_t tag)
 {
+    static const char* builtinTable[] = {"Byte", "Bool", "Short", "Int", "Long", "Float", "Double", "String", "Proxy"};
+
+    // 'Value' kinds are handled by the 'isClassType' check below.
     BuiltinPtr builtin = dynamic_pointer_cast<Builtin>(type);
-    if (builtin)
+    if (builtin && builtin->kind() != Builtin::Kind::Value)
     {
-        switch (builtin->kind())
+        auto kindSuffix = builtinTable[static_cast<size_t>(builtin->kind())];
+        if (optional)
         {
-            case Builtin::KindByte:
-            {
-                if (optional)
-                {
-                    out << nl << stream << ".writeByteOpt(" << tag << ", " << v << ");";
-                }
-                else
-                {
-                    out << nl << stream << ".writeByte(" << v << ");";
-                }
-                return;
-            }
-            case Builtin::KindBool:
-            {
-                if (optional)
-                {
-                    out << nl << stream << ".writeBoolOpt(" << tag << ", " << v << ");";
-                }
-                else
-                {
-                    out << nl << stream << ".writeBool(" << v << ");";
-                }
-                return;
-            }
-            case Builtin::KindShort:
-            {
-                if (optional)
-                {
-                    out << nl << stream << ".writeShortOpt(" << tag << ", " << v << ");";
-                }
-                else
-                {
-                    out << nl << stream << ".writeShort(" << v << ");";
-                }
-                return;
-            }
-            case Builtin::KindInt:
-            {
-                if (optional)
-                {
-                    out << nl << stream << ".writeIntOpt(" << tag << ", " << v << ");";
-                }
-                else
-                {
-                    out << nl << stream << ".writeInt(" << v << ");";
-                }
-                return;
-            }
-            case Builtin::KindLong:
-            {
-                if (optional)
-                {
-                    out << nl << stream << ".writeLongOpt(" << tag << ", " << v << ");";
-                }
-                else
-                {
-                    out << nl << stream << ".writeLong(" << v << ");";
-                }
-                return;
-            }
-            case Builtin::KindFloat:
-            {
-                if (optional)
-                {
-                    out << nl << stream << ".writeFloatOpt(" << tag << ", " << v << ");";
-                }
-                else
-                {
-                    out << nl << stream << ".writeFloat(" << v << ");";
-                }
-                return;
-            }
-            case Builtin::KindDouble:
-            {
-                if (optional)
-                {
-                    out << nl << stream << ".writeDoubleOpt(" << tag << ", " << v << ");";
-                }
-                else
-                {
-                    out << nl << stream << ".writeDouble(" << v << ");";
-                }
-                return;
-            }
-            case Builtin::KindString:
-            {
-                if (optional)
-                {
-                    out << nl << stream << ".writeStringOpt(" << tag << ", " << v << ");";
-                }
-                else
-                {
-                    out << nl << stream << ".writeString(" << v << ");";
-                }
-                return;
-            }
-            case Builtin::KindValue:
-            {
-                // Handled by isClassType below.
-                break;
-            }
-            case Builtin::KindObjectProxy:
-            {
-                if (optional)
-                {
-                    out << nl << stream << ".writeProxyOpt(" << tag << ", " << v << ");";
-                }
-                else
-                {
-                    out << nl << stream << ".writeProxy(" << v << ");";
-                }
-                return;
-            }
+            out << nl << stream << ".write" << kindSuffix << "Opt(" << tag << ", " << v << ");";
         }
+        else
+        {
+            out << nl << stream << ".write" << kindSuffix << "(" << v << ");";
+        }
+        return;
     }
 
     InterfaceDeclPtr prx = dynamic_pointer_cast<InterfaceDecl>(type);
@@ -3013,19 +2859,17 @@ CodeVisitor::marshal(
         const TypePtr content = seq->type();
         const BuiltinPtr b = dynamic_pointer_cast<Builtin>(content);
 
-        if (b && b->kind() <= Builtin::KindString)
+        if (b && b->isSimpleType())
         {
-            static const char* builtinTable[] = {"Byte", "Bool", "Short", "Int", "Long", "Float", "Double", "String"};
-            out << nl << stream << ".write" << builtinTable[b->kind()] << "Seq";
+            auto kindSuffix = builtinTable[static_cast<size_t>(builtin->kind())];
             if (optional)
             {
-                out << "Opt(" << tag << ", ";
+                out << nl << stream << ".write" << kindSuffix << "Seq" << "Opt(" << tag << ", " << v << ");";
             }
             else
             {
-                out << "(";
+                out << nl << stream << ".write" << kindSuffix << "Seq" << "(" << v << ");";
             }
-            out << v << ");";
             return;
         }
 
@@ -3053,124 +2897,26 @@ CodeVisitor::unmarshal(
     bool optional,
     int32_t tag)
 {
+    static const char* builtinTable[] = {"Byte", "Bool", "Short", "Int", "Long", "Float", "Double", "String", "Proxy"};
+
     BuiltinPtr builtin = dynamic_pointer_cast<Builtin>(type);
     if (builtin)
     {
-        switch (builtin->kind())
+        if (builtin->kind() == Builtin::Kind::Value)
         {
-            case Builtin::KindByte:
+            assert(!optional); // Optional classes are disallowed by the parser.
+            out << nl << stream << ".readValue(" << v << ", 'Ice.Value');";
+        }
+        else
+        {
+            out << nl << v << " = " << stream << ".read" << builtinTable[static_cast<size_t>(builtin->kind())];
+            if (optional)
             {
-                if (optional)
-                {
-                    out << nl << v << " = " << stream << ".readByteOpt(" << tag << ");";
-                }
-                else
-                {
-                    out << nl << v << " = " << stream << ".readByte();";
-                }
-                break;
+                out << "Opt(" << tag << ");";
             }
-            case Builtin::KindBool:
+            else
             {
-                if (optional)
-                {
-                    out << nl << v << " = " << stream << ".readBoolOpt(" << tag << ");";
-                }
-                else
-                {
-                    out << nl << v << " = " << stream << ".readBool();";
-                }
-                break;
-            }
-            case Builtin::KindShort:
-            {
-                if (optional)
-                {
-                    out << nl << v << " = " << stream << ".readShortOpt(" << tag << ");";
-                }
-                else
-                {
-                    out << nl << v << " = " << stream << ".readShort();";
-                }
-                break;
-            }
-            case Builtin::KindInt:
-            {
-                if (optional)
-                {
-                    out << nl << v << " = " << stream << ".readIntOpt(" << tag << ");";
-                }
-                else
-                {
-                    out << nl << v << " = " << stream << ".readInt();";
-                }
-                break;
-            }
-            case Builtin::KindLong:
-            {
-                if (optional)
-                {
-                    out << nl << v << " = " << stream << ".readLongOpt(" << tag << ");";
-                }
-                else
-                {
-                    out << nl << v << " = " << stream << ".readLong();";
-                }
-                break;
-            }
-            case Builtin::KindFloat:
-            {
-                if (optional)
-                {
-                    out << nl << v << " = " << stream << ".readFloatOpt(" << tag << ");";
-                }
-                else
-                {
-                    out << nl << v << " = " << stream << ".readFloat();";
-                }
-                break;
-            }
-            case Builtin::KindDouble:
-            {
-                if (optional)
-                {
-                    out << nl << v << " = " << stream << ".readDoubleOpt(" << tag << ");";
-                }
-                else
-                {
-                    out << nl << v << " = " << stream << ".readDouble();";
-                }
-                break;
-            }
-            case Builtin::KindString:
-            {
-                if (optional)
-                {
-                    out << nl << v << " = " << stream << ".readStringOpt(" << tag << ");";
-                }
-                else
-                {
-                    out << nl << v << " = " << stream << ".readString();";
-                }
-                break;
-            }
-            case Builtin::KindValue:
-            {
-                assert(!optional); // Optional classes are disallowed by the parser.
-                out << nl << stream << ".readValue(" << v << ", 'Ice.Value');";
-                break;
-            }
-            case Builtin::KindObjectProxy:
-            {
-                if (optional)
-                {
-                    out << nl << v << " = " << stream << ".readProxyOpt(" << tag << ");";
-                }
-                else
-                {
-                    out << nl << v << " = " << stream << ".readProxy();";
-                }
-                break;
+                out << "();";
             }
         }
         return;
@@ -3252,17 +2998,16 @@ CodeVisitor::unmarshal(
         const TypePtr content = seq->type();
         const BuiltinPtr b = dynamic_pointer_cast<Builtin>(content);
 
-        if (b && b->kind() <= Builtin::KindString)
+        if (b && b->isSimpleType())
         {
-            static const char* builtinTable[] = {"Byte", "Bool", "Short", "Int", "Long", "Float", "Double", "String"};
-            out << nl << v << " = " << stream << ".read" << builtinTable[b->kind()] << "Seq";
+            out << nl << v << " = " << stream << ".read" << builtinTable[static_cast<size_t>(b->kind())];
             if (optional)
             {
-                out << "Opt(" << tag << ");";
+                out << "SeqOpt(" << tag << ");";
             }
             else
             {
-                out << "();";
+                out << "Seq();";
             }
             return;
         }

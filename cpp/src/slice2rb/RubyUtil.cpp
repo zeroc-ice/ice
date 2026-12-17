@@ -836,59 +836,19 @@ Slice::Ruby::CodeVisitor::writeType(const TypePtr& p)
     BuiltinPtr builtin = dynamic_pointer_cast<Builtin>(p);
     if (builtin)
     {
-        switch (builtin->kind())
-        {
-            case Builtin::KindBool:
-            {
-                _out << "Ice::T_bool";
-                break;
-            }
-            case Builtin::KindByte:
-            {
-                _out << "Ice::T_byte";
-                break;
-            }
-            case Builtin::KindShort:
-            {
-                _out << "Ice::T_short";
-                break;
-            }
-            case Builtin::KindInt:
-            {
-                _out << "Ice::T_int";
-                break;
-            }
-            case Builtin::KindLong:
-            {
-                _out << "Ice::T_long";
-                break;
-            }
-            case Builtin::KindFloat:
-            {
-                _out << "Ice::T_float";
-                break;
-            }
-            case Builtin::KindDouble:
-            {
-                _out << "Ice::T_double";
-                break;
-            }
-            case Builtin::KindString:
-            {
-                _out << "Ice::T_string";
-                break;
-            }
-            case Builtin::KindValue:
-            {
-                _out << "Ice::T_Value";
-                break;
-            }
-            case Builtin::KindObjectProxy:
-            {
-                _out << "Ice::T_ObjectPrx";
-                break;
-            }
-        }
+        static const char* builtinTable[] = {
+            "Ice::T_byte",
+            "Ice::T_bool",
+            "Ice::T_short",
+            "Ice::T_int",
+            "Ice::T_long",
+            "Ice::T_float",
+            "Ice::T_double",
+            "Ice::T_string",
+            "Ice::T_ObjectPrx",
+            "Ice::T_Value"};
+
+        _out << builtinTable[static_cast<size_t>(builtin->kind())];
         return;
     }
 
@@ -913,28 +873,28 @@ Slice::Ruby::CodeVisitor::getInitializer(const DataMemberPtr& m)
     {
         switch (builtin->kind())
         {
-            case Builtin::KindBool:
+            case Builtin::Kind::Bool:
             {
                 return "false";
             }
-            case Builtin::KindByte:
-            case Builtin::KindShort:
-            case Builtin::KindInt:
-            case Builtin::KindLong:
+            case Builtin::Kind::Byte:
+            case Builtin::Kind::Short:
+            case Builtin::Kind::Int:
+            case Builtin::Kind::Long:
             {
                 return "0";
             }
-            case Builtin::KindFloat:
-            case Builtin::KindDouble:
+            case Builtin::Kind::Float:
+            case Builtin::Kind::Double:
             {
                 return "0.0";
             }
-            case Builtin::KindString:
+            case Builtin::Kind::String:
             {
                 return "''";
             }
-            case Builtin::KindValue:
-            case Builtin::KindObjectProxy:
+            case Builtin::Kind::Value:
+            case Builtin::Kind::ObjectProxy:
             {
                 return "nil";
             }
@@ -967,31 +927,17 @@ Slice::Ruby::CodeVisitor::writeConstantValue(
     }
     else if (BuiltinPtr b = dynamic_pointer_cast<Builtin>(type))
     {
-        switch (b->kind())
+        assert(b->isSimpleType());
+        if (b->kind() == Builtin::Kind::String)
         {
-            case Builtin::KindBool:
-            case Builtin::KindByte:
-            case Builtin::KindShort:
-            case Builtin::KindInt:
-            case Builtin::KindFloat:
-            case Builtin::KindDouble:
-            case Builtin::KindLong:
-            {
-                _out << value;
-                break;
-            }
-            case Builtin::KindString:
-            {
-                // RubyUCN available in Ruby 1.9 or greater
-                // Escape '#' so that '#{', '#@', and '#$' are not interpreted as interpolation in the
-                // double-quoted Ruby string literal.
-                _out << "\"" << toStringLiteral(value, "\a\b\f\n\r\t\v\x20\x1b", "#", EC6UCN, 0) << "\"";
-                break;
-            }
-
-            case Builtin::KindValue:
-            case Builtin::KindObjectProxy:
-                assert(false);
+            // RubyUCN available in Ruby 1.9 or greater
+            // Escape '#' so that '#{', '#@', and '#$' are not interpreted as interpolation in the
+            // double-quoted Ruby string literal.
+            _out << "\"" << toStringLiteral(value, "\a\b\f\n\r\t\v\x20\x1b", "#", EC6UCN, 0) << "\"";
+        }
+        else
+        {
+            _out << value;
         }
     }
     else if (EnumPtr en = dynamic_pointer_cast<Enum>(type))

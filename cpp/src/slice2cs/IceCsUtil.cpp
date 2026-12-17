@@ -53,7 +53,7 @@ Slice::Csharp::typeToString(const TypePtr& type, const string& ns, bool optional
     BuiltinPtr builtin = dynamic_pointer_cast<Builtin>(type);
     if (builtin)
     {
-        return builtinTable[builtin->kind()];
+        return builtinTable[static_cast<size_t>(builtin->kind())];
     }
 
     ClassDeclPtr cl = dynamic_pointer_cast<ClassDecl>(type);
@@ -164,19 +164,7 @@ Slice::Csharp::isValueType(const TypePtr& type)
     BuiltinPtr builtin = dynamic_pointer_cast<Builtin>(type);
     if (builtin)
     {
-        switch (builtin->kind())
-        {
-            case Builtin::KindString:
-            case Builtin::KindObjectProxy:
-            case Builtin::KindValue:
-            {
-                return false;
-            }
-            default:
-            {
-                return true;
-            }
-        }
+        return !builtin->isVariableLength();
     }
     StructPtr s = dynamic_pointer_cast<Struct>(type);
     if (s)
@@ -211,7 +199,7 @@ Slice::Csharp::isMappedToNonNullableReference(const DataMemberPtr& p)
     BuiltinPtr builtin = dynamic_pointer_cast<Builtin>(type);
     if (builtin)
     {
-        return builtin->kind() == Builtin::KindString;
+        return builtin->kind() == Builtin::Kind::String;
     }
 
     StructPtr st = dynamic_pointer_cast<Struct>(type);
@@ -259,125 +247,23 @@ Slice::Csharp::writeMarshalUnmarshalCode(
         stream = marshal ? "ostr" : "istr";
     }
 
+    // 'Value' kinds are handled by the 'isClassType' check below.
     BuiltinPtr builtin = dynamic_pointer_cast<Builtin>(type);
-    if (builtin)
+    if (builtin && builtin->kind() != Builtin::Kind::Value)
     {
-        switch (builtin->kind())
+        static const char* builtinTable[] =
+            {"Byte", "Bool", "Short", "Int", "Long", "Float", "Double", "String", "Proxy"};
+
+        auto kindSuffix = builtinTable[static_cast<size_t>(builtin->kind())];
+        if (marshal)
         {
-            case Builtin::KindByte:
-            {
-                if (marshal)
-                {
-                    out << nl << stream << ".writeByte(" << param << ");";
-                }
-                else
-                {
-                    out << nl << param << " = " << stream << ".readByte()" << ';';
-                }
-                return;
-            }
-            case Builtin::KindBool:
-            {
-                if (marshal)
-                {
-                    out << nl << stream << ".writeBool(" << param << ");";
-                }
-                else
-                {
-                    out << nl << param << " = " << stream << ".readBool()" << ';';
-                }
-                return;
-            }
-            case Builtin::KindShort:
-            {
-                if (marshal)
-                {
-                    out << nl << stream << ".writeShort(" << param << ");";
-                }
-                else
-                {
-                    out << nl << param << " = " << stream << ".readShort()" << ';';
-                }
-                return;
-            }
-            case Builtin::KindInt:
-            {
-                if (marshal)
-                {
-                    out << nl << stream << ".writeInt(" << param << ");";
-                }
-                else
-                {
-                    out << nl << param << " = " << stream << ".readInt()" << ';';
-                }
-                return;
-            }
-            case Builtin::KindLong:
-            {
-                if (marshal)
-                {
-                    out << nl << stream << ".writeLong(" << param << ");";
-                }
-                else
-                {
-                    out << nl << param << " = " << stream << ".readLong()" << ';';
-                }
-                return;
-            }
-            case Builtin::KindFloat:
-            {
-                if (marshal)
-                {
-                    out << nl << stream << ".writeFloat(" << param << ");";
-                }
-                else
-                {
-                    out << nl << param << " = " << stream << ".readFloat()" << ';';
-                }
-                return;
-            }
-            case Builtin::KindDouble:
-            {
-                if (marshal)
-                {
-                    out << nl << stream << ".writeDouble(" << param << ");";
-                }
-                else
-                {
-                    out << nl << param << " = " << stream << ".readDouble()" << ';';
-                }
-                return;
-            }
-            case Builtin::KindString:
-            {
-                if (marshal)
-                {
-                    out << nl << stream << ".writeString(" << param << ");";
-                }
-                else
-                {
-                    out << nl << param << " = " << stream << ".readString()" << ';';
-                }
-                return;
-            }
-            case Builtin::KindValue:
-            {
-                // Handled by isClassType below.
-                break;
-            }
-            case Builtin::KindObjectProxy:
-            {
-                if (marshal)
-                {
-                    out << nl << stream << ".writeProxy(" << param << ");";
-                }
-                else
-                {
-                    out << nl << param << " = " << stream << ".readProxy()" << ';';
-                }
-                return;
-            }
+            out << nl << stream << ".write" << kindSuffix << "(" << param << ");";
         }
+        else
+        {
+            out << nl << param << " = " << stream << ".read" << kindSuffix << "()" << ';';
+        }
+        return;
     }
 
     InterfaceDeclPtr prx = dynamic_pointer_cast<InterfaceDecl>(type);
@@ -488,122 +374,20 @@ Slice::Csharp::writeOptionalMarshalUnmarshalCode(
     BuiltinPtr builtin = dynamic_pointer_cast<Builtin>(type);
     if (builtin)
     {
-        switch (builtin->kind())
+        // Unreachable because we reject all class types at the start of the function.
+        assert(builtin->kind() != Builtin::Kind::Value);
+
+        static const char* builtinTable[] =
+            {"Byte", "Bool", "Short", "Int", "Long", "Float", "Double", "String", "Proxy"};
+
+        auto kindSuffix = builtinTable[static_cast<size_t>(builtin->kind())];
+        if (marshal)
         {
-            case Builtin::KindByte:
-            {
-                if (marshal)
-                {
-                    out << nl << stream << ".writeByte(" << tag << ", " << param << ");";
-                }
-                else
-                {
-                    out << nl << param << " = " << stream << ".readByte(" << tag << ");";
-                }
-                break;
-            }
-            case Builtin::KindBool:
-            {
-                if (marshal)
-                {
-                    out << nl << stream << ".writeBool(" << tag << ", " << param << ");";
-                }
-                else
-                {
-                    out << nl << param << " = " << stream << ".readBool(" << tag << ");";
-                }
-                break;
-            }
-            case Builtin::KindShort:
-            {
-                if (marshal)
-                {
-                    out << nl << stream << ".writeShort(" << tag << ", " << param << ");";
-                }
-                else
-                {
-                    out << nl << param << " = " << stream << ".readShort(" << tag << ");";
-                }
-                break;
-            }
-            case Builtin::KindInt:
-            {
-                if (marshal)
-                {
-                    out << nl << stream << ".writeInt(" << tag << ", " << param << ");";
-                }
-                else
-                {
-                    out << nl << param << " = " << stream << ".readInt(" << tag << ");";
-                }
-                break;
-            }
-            case Builtin::KindLong:
-            {
-                if (marshal)
-                {
-                    out << nl << stream << ".writeLong(" << tag << ", " << param << ");";
-                }
-                else
-                {
-                    out << nl << param << " = " << stream << ".readLong(" << tag << ");";
-                }
-                break;
-            }
-            case Builtin::KindFloat:
-            {
-                if (marshal)
-                {
-                    out << nl << stream << ".writeFloat(" << tag << ", " << param << ");";
-                }
-                else
-                {
-                    out << nl << param << " = " << stream << ".readFloat(" << tag << ");";
-                }
-                break;
-            }
-            case Builtin::KindDouble:
-            {
-                if (marshal)
-                {
-                    out << nl << stream << ".writeDouble(" << tag << ", " << param << ");";
-                }
-                else
-                {
-                    out << nl << param << " = " << stream << ".readDouble(" << tag << ");";
-                }
-                break;
-            }
-            case Builtin::KindString:
-            {
-                if (marshal)
-                {
-                    out << nl << stream << ".writeString(" << tag << ", " << param << ");";
-                }
-                else
-                {
-                    out << nl << param << " = " << stream << ".readString(" << tag << ");";
-                }
-                break;
-            }
-            case Builtin::KindObjectProxy:
-            {
-                string typeS = typeToString(type, ns);
-                if (marshal)
-                {
-                    out << nl << stream << ".writeProxy(" << tag << ", " << param << ");";
-                }
-                else
-                {
-                    out << nl << param << " = " << stream << ".readProxy(" << tag << ");";
-                }
-                break;
-            }
-            case Builtin::KindValue:
-            {
-                // Unreachable because we reject all class types at the start of the function.
-                assert(false);
-            }
+            out << nl << stream << ".write" << kindSuffix << "(" << tag << ", " << param << ");";
+        }
+        else
+        {
+            out << nl << param << " = " << stream << ".read" << kindSuffix << "(" << tag << ");";
         }
         return;
     }
@@ -849,186 +633,180 @@ Slice::Csharp::writeSequenceMarshalUnmarshalCode(
 
     if (builtin)
     {
-        Builtin::Kind kind = builtin->kind();
-        switch (kind)
+        if (!builtin->isSimpleType())
         {
-            case Builtin::KindValue:
-            case Builtin::KindObjectProxy:
+            Builtin::Kind kind = builtin->kind();
+            if (marshal)
             {
-                if (marshal)
+                out << nl << "if (" << param << " is null)";
+                out << sb;
+                out << nl << stream << ".writeSize(0);";
+                out << eb;
+                out << nl << "else";
+                out << sb;
+                out << nl << stream << ".writeSize(" << param << '.' << limitID << ");";
+                if (isGeneric && !isList)
                 {
-                    out << nl << "if (" << param << " is null)";
-                    out << sb;
-                    out << nl << stream << ".writeSize(0);";
-                    out << eb;
-                    out << nl << "else";
-                    out << sb;
-                    out << nl << stream << ".writeSize(" << param << '.' << limitID << ");";
-                    if (isGeneric && !isList)
-                    {
-                        if (isStack)
-                        {
-                            //
-                            // If the collection is a stack, write in top-to-bottom order. Stacks
-                            // cannot contain Ice.Value.
-                            //
-                            out << nl << "Ice.ObjectPrx?[] " << param << "_tmp = " << param << ".ToArray();";
-                            out << nl << "for (int ix = 0; ix < " << param << "_tmp.Length; ++ix)";
-                            out << sb;
-                            out << nl << stream << ".writeProxy(" << param << "_tmp[ix]);";
-                            out << eb;
-                        }
-                        else
-                        {
-                            out << nl << "global::System.Collections.Generic.IEnumerator<" << typeS << "> e = " << param
-                                << ".GetEnumerator();";
-                            out << nl << "while (e.MoveNext())";
-                            out << sb;
-                            string func = (kind == Builtin::KindValue) ? "writeValue" : "writeProxy";
-                            out << nl << stream << '.' << func << "(e.Current);";
-                            out << eb;
-                        }
-                    }
-                    else
-                    {
-                        out << nl << "for (int ix = 0; ix < " << param << '.' << limitID << "; ++ix)";
-                        out << sb;
-                        string func = (kind == Builtin::KindValue) ? "writeValue" : "writeProxy";
-                        out << nl << stream << '.' << func << '(' << param << "[ix]);";
-                        out << eb;
-                    }
-                    out << eb;
-                }
-                else
-                {
-                    out << nl << "int " << param << "_lenx = " << stream << ".readAndCheckSeqSize("
-                        << static_cast<unsigned>(type->minWireSize()) << ");";
-                    if (!isStack)
-                    {
-                        out << nl << param << " = new ";
-                    }
-                    if (kind == Builtin::KindValue)
-                    {
-                        string patcherName;
-                        if (isArray)
-                        {
-                            patcherName = "Ice.Internal.Patcher.arrayReadValue";
-                            out << "Ice.Value?[" << param << "_lenx];";
-                        }
-                        else if (isCustom)
-                        {
-                            patcherName = "Ice.Internal.Patcher.customSeqReadValue";
-                            out << "global::" << genericType << "<Ice.Value?>();";
-                        }
-                        else
-                        {
-                            patcherName = "Ice.Internal.Patcher.listReadValue";
-                            out << "global::System.Collections.Generic." << genericType << "<Ice.Value?>(" << param
-                                << "_lenx);";
-                        }
-                        out << nl << "for (int ix = 0; ix < " << param << "_lenx; ++ix)";
-                        out << sb;
-                        out << nl << stream << ".readValue(" << patcherName << "<Ice.Value>(" << param << ", ix));";
-                    }
-                    else
-                    {
-                        if (isStack)
-                        {
-                            out << nl << "Ice.ObjectPrx?[] " << param << "_tmp = new Ice.ObjectPrx?[" << param
-                                << "_lenx];";
-                        }
-                        else if (isArray)
-                        {
-                            out << "Ice.ObjectPrx?[" << param << "_lenx];";
-                        }
-                        else if (isCustom)
-                        {
-                            out << "global::" << genericType << "<Ice.ObjectPrx?>();";
-                        }
-                        else
-                        {
-                            out << "global::System.Collections.Generic." << genericType << "<Ice.ObjectPrx?>(";
-                            if (!isLinkedList)
-                            {
-                                out << param << "_lenx";
-                            }
-                            out << ");";
-                        }
-
-                        out << nl << "for (int ix = 0; ix < " << param << "_lenx; ++ix)";
-                        out << sb;
-                        if (isArray || isStack)
-                        {
-                            string v = isArray ? param : param + "_tmp";
-                            out << nl << v << "[ix] = " << stream << ".readProxy();";
-                        }
-                        else
-                        {
-                            out << nl << "Ice.ObjectPrx? val = " << stream << ".readProxy();";
-                            out << nl << param << "." << addMethod << "(val);";
-                        }
-                    }
-                    out << eb;
-
                     if (isStack)
                     {
-                        out << nl << "global::System.Array.Reverse(" << param << "_tmp);";
-                        out << nl << param << " = new global::System.Collections.Generic." << genericType << "<"
-                            << typeS << ">(" << param << "_tmp);";
-                    }
-                }
-                break;
-            }
-            default:
-            {
-                string func = typeS;
-                func[0] = static_cast<char>(toupper(static_cast<unsigned char>(typeS[0])));
-                if (marshal)
-                {
-                    // TODO: we have to pass "param!" because the comparison with null suggests it can be null.
-                    // Note that the write method called also accepts nulls too even though its signature is
-                    // non-nullable.
-                    if (isArray)
-                    {
-                        out << nl << stream << ".write" << func << "Seq(" << param << ");";
-                    }
-                    else if (isCustom)
-                    {
-                        out << nl << stream << ".write" << func << "Seq(" << param << " == null ? 0 : " << param
-                            << ".Count, " << param << "!);";
+                        //
+                        // If the collection is a stack, write in top-to-bottom order. Stacks
+                        // cannot contain Ice.Value.
+                        //
+                        out << nl << "Ice.ObjectPrx?[] " << param << "_tmp = " << param << ".ToArray();";
+                        out << nl << "for (int ix = 0; ix < " << param << "_tmp.Length; ++ix)";
+                        out << sb;
+                        out << nl << stream << ".writeProxy(" << param << "_tmp[ix]);";
+                        out << eb;
                     }
                     else
                     {
-                        assert(isGeneric);
-                        out << nl << stream << ".write" << func << "Seq(" << param << " == null ? 0 : " << param
-                            << ".Count, " << param << "!);";
+                        out << nl << "global::System.Collections.Generic.IEnumerator<" << typeS << "> e = " << param
+                            << ".GetEnumerator();";
+                        out << nl << "while (e.MoveNext())";
+                        out << sb;
+                        string func = (kind == Builtin::Kind::Value) ? "writeValue" : "writeProxy";
+                        out << nl << stream << '.' << func << "(e.Current);";
+                        out << eb;
                     }
                 }
                 else
                 {
+                    out << nl << "for (int ix = 0; ix < " << param << '.' << limitID << "; ++ix)";
+                    out << sb;
+                    string func = (kind == Builtin::Kind::Value) ? "writeValue" : "writeProxy";
+                    out << nl << stream << '.' << func << '(' << param << "[ix]);";
+                    out << eb;
+                }
+                out << eb;
+            }
+            else
+            {
+                out << nl << "int " << param << "_lenx = " << stream << ".readAndCheckSeqSize("
+                    << static_cast<unsigned>(type->minWireSize()) << ");";
+                if (!isStack)
+                {
+                    out << nl << param << " = new ";
+                }
+                if (kind == Builtin::Kind::Value)
+                {
+                    string patcherName;
                     if (isArray)
                     {
-                        out << nl << param << " = " << stream << ".read" << func << "Seq();";
+                        patcherName = "Ice.Internal.Patcher.arrayReadValue";
+                        out << "Ice.Value?[" << param << "_lenx];";
                     }
                     else if (isCustom)
                     {
-                        out << sb;
-                        out << nl << param << " = new "
-                            << "global::" << genericType << "<" << typeToString(type, ns) << ">();";
-                        out << nl << "int szx = " << stream << ".readSize();";
-                        out << nl << "for (int ix = 0; ix < szx; ++ix)";
-                        out << sb;
-                        out << nl << param << ".Add(" << stream << ".read" << func << "());";
-                        out << eb;
-                        out << eb;
+                        patcherName = "Ice.Internal.Patcher.customSeqReadValue";
+                        out << "global::" << genericType << "<Ice.Value?>();";
                     }
                     else
                     {
-                        assert(isGeneric);
-                        out << nl << stream << ".read" << func << "Seq(out " << param << ");";
+                        patcherName = "Ice.Internal.Patcher.listReadValue";
+                        out << "global::System.Collections.Generic." << genericType << "<Ice.Value?>(" << param
+                            << "_lenx);";
+                    }
+                    out << nl << "for (int ix = 0; ix < " << param << "_lenx; ++ix)";
+                    out << sb;
+                    out << nl << stream << ".readValue(" << patcherName << "<Ice.Value>(" << param << ", ix));";
+                }
+                else
+                {
+                    if (isStack)
+                    {
+                        out << nl << "Ice.ObjectPrx?[] " << param << "_tmp = new Ice.ObjectPrx?[" << param
+                            << "_lenx];";
+                    }
+                    else if (isArray)
+                    {
+                        out << "Ice.ObjectPrx?[" << param << "_lenx];";
+                    }
+                    else if (isCustom)
+                    {
+                        out << "global::" << genericType << "<Ice.ObjectPrx?>();";
+                    }
+                    else
+                    {
+                        out << "global::System.Collections.Generic." << genericType << "<Ice.ObjectPrx?>(";
+                        if (!isLinkedList)
+                        {
+                            out << param << "_lenx";
+                        }
+                        out << ");";
+                    }
+
+                    out << nl << "for (int ix = 0; ix < " << param << "_lenx; ++ix)";
+                    out << sb;
+                    if (isArray || isStack)
+                    {
+                        string v = isArray ? param : param + "_tmp";
+                        out << nl << v << "[ix] = " << stream << ".readProxy();";
+                    }
+                    else
+                    {
+                        out << nl << "Ice.ObjectPrx? val = " << stream << ".readProxy();";
+                        out << nl << param << "." << addMethod << "(val);";
                     }
                 }
-                break;
+                out << eb;
+
+                if (isStack)
+                {
+                    out << nl << "global::System.Array.Reverse(" << param << "_tmp);";
+                    out << nl << param << " = new global::System.Collections.Generic." << genericType << "<"
+                        << typeS << ">(" << param << "_tmp);";
+                }
+            }
+        }
+        else
+        {
+            string func = typeS;
+            func[0] = static_cast<char>(toupper(static_cast<unsigned char>(typeS[0])));
+            if (marshal)
+            {
+                // TODO: we have to pass "param!" because the comparison with null suggests it can be null.
+                // Note that the write method called also accepts nulls too even though its signature is
+                // non-nullable.
+                if (isArray)
+                {
+                    out << nl << stream << ".write" << func << "Seq(" << param << ");";
+                }
+                else if (isCustom)
+                {
+                    out << nl << stream << ".write" << func << "Seq(" << param << " == null ? 0 : " << param
+                        << ".Count, " << param << "!);";
+                }
+                else
+                {
+                    assert(isGeneric);
+                    out << nl << stream << ".write" << func << "Seq(" << param << " == null ? 0 : " << param
+                        << ".Count, " << param << "!);";
+                }
+            }
+            else
+            {
+                if (isArray)
+                {
+                    out << nl << param << " = " << stream << ".read" << func << "Seq();";
+                }
+                else if (isCustom)
+                {
+                    out << sb;
+                    out << nl << param << " = new "
+                        << "global::" << genericType << "<" << typeToString(type, ns) << ">();";
+                    out << nl << "int szx = " << stream << ".readSize();";
+                    out << nl << "for (int ix = 0; ix < szx; ++ix)";
+                    out << sb;
+                    out << nl << param << ".Add(" << stream << ".read" << func << "());";
+                    out << eb;
+                    out << eb;
+                }
+                else
+                {
+                    assert(isGeneric);
+                    out << nl << stream << ".read" << func << "Seq(out " << param << ");";
+                }
             }
         }
         return;
@@ -1427,94 +1205,80 @@ Slice::Csharp::writeOptionalSequenceMarshalUnmarshalCode(
     BuiltinPtr builtin = dynamic_pointer_cast<Builtin>(type);
     if (builtin)
     {
-        switch (builtin->kind())
+        if (builtin->isSimpleType())
         {
-            case Builtin::KindByte:
-            case Builtin::KindBool:
-            case Builtin::KindShort:
-            case Builtin::KindInt:
-            case Builtin::KindFloat:
-            case Builtin::KindLong:
-            case Builtin::KindDouble:
-            case Builtin::KindString:
-            {
-                string func = typeS;
-                func[0] = static_cast<char>(toupper(static_cast<unsigned char>(typeS[0])));
+            string func = typeS;
+            func[0] = static_cast<char>(toupper(static_cast<unsigned char>(typeS[0])));
 
-                if (marshal)
+            if (marshal)
+            {
+                if (isArray)
                 {
-                    if (isArray)
-                    {
-                        out << nl << stream << ".write" << func << "Seq(" << tag << ", " << param << ");";
-                    }
-                    else
-                    {
-                        out << nl << "if (" << param << " is not null)";
-                        out << sb;
-                        out << nl << stream << ".write" << func << "Seq(" << tag << ", " << param << ".Count, " << param
-                            << ");";
-                        out << eb;
-                    }
+                    out << nl << stream << ".write" << func << "Seq(" << tag << ", " << param << ");";
                 }
                 else
                 {
-                    if (isArray)
-                    {
-                        out << nl << param << " = " << stream << ".read" << func << "Seq(" << tag << ");";
-                    }
-                    else
-                    {
-                        out << nl << "if (" << stream << ".readOptional(" << tag << ", " << getOptionalFormat(seq)
-                            << "))";
-                        out << sb;
-                        if (builtin->isVariableLength())
-                        {
-                            out << nl << stream << ".skip(4);";
-                        }
-                        else if (builtin->kind() != Builtin::KindByte && builtin->kind() != Builtin::KindBool)
-                        {
-                            out << nl << stream << ".skipSize();";
-                        }
-                        writeSequenceMarshalUnmarshalCode(out, seq, ns, param, marshal, true, stream);
-                        out << eb;
-                        out << nl << "else";
-                        out << sb;
-                        out << nl << param << " = null;";
-                        out << eb;
-                    }
-                }
-                break;
-            }
-
-            case Builtin::KindValue:
-            case Builtin::KindObjectProxy:
-            {
-                if (marshal)
-                {
-                    out << nl << "if (" << param << " is not null && " << stream << ".writeOptional(" << tag << ", "
-                        << getOptionalFormat(seq) << "))";
+                    out << nl << "if (" << param << " is not null)";
                     out << sb;
-                    out << nl << "int pos = " << stream << ".startSize();";
-                    writeSequenceMarshalUnmarshalCode(out, seq, ns, param, marshal, true, stream);
-                    out << nl << stream << ".endSize(pos);";
+                    out << nl << stream << ".write" << func << "Seq(" << tag << ", " << param << ".Count, " << param
+                        << ");";
                     out << eb;
                 }
+            }
+            else
+            {
+                if (isArray)
+                {
+                    out << nl << param << " = " << stream << ".read" << func << "Seq(" << tag << ");";
+                }
                 else
                 {
-                    out << nl << "if (" << stream << ".readOptional(" << tag << ", " << getOptionalFormat(seq) << "))";
+                    out << nl << "if (" << stream << ".readOptional(" << tag << ", " << getOptionalFormat(seq)
+                        << "))";
                     out << sb;
-                    out << nl << stream << ".skip(4);";
-                    string tmp = "tmpVal";
-                    out << nl << seqS << ' ' << tmp << ';';
-                    writeSequenceMarshalUnmarshalCode(out, seq, ns, tmp, marshal, true, stream);
-                    out << nl << param << " = " << tmp << ";";
+                    if (builtin->isVariableLength())
+                    {
+                        out << nl << stream << ".skip(4);";
+                    }
+                    else if (builtin->kind() != Builtin::Kind::Byte && builtin->kind() != Builtin::Kind::Bool)
+                    {
+                        out << nl << stream << ".skipSize();";
+                    }
+                    writeSequenceMarshalUnmarshalCode(out, seq, ns, param, marshal, true, stream);
                     out << eb;
                     out << nl << "else";
                     out << sb;
                     out << nl << param << " = null;";
                     out << eb;
                 }
-                break;
+            }
+        }
+        else
+        {
+            if (marshal)
+            {
+                out << nl << "if (" << param << " is not null && " << stream << ".writeOptional(" << tag << ", "
+                    << getOptionalFormat(seq) << "))";
+                out << sb;
+                out << nl << "int pos = " << stream << ".startSize();";
+                writeSequenceMarshalUnmarshalCode(out, seq, ns, param, marshal, true, stream);
+                out << nl << stream << ".endSize(pos);";
+                out << eb;
+            }
+            else
+            {
+                out << nl << "if (" << stream << ".readOptional(" << tag << ", " << getOptionalFormat(seq) << "))";
+                out << sb;
+                out << nl << stream << ".skip(4);";
+                string tmp = "tmpVal";
+                out << nl << seqS << ' ' << tmp << ';';
+                writeSequenceMarshalUnmarshalCode(out, seq, ns, tmp, marshal, true, stream);
+                out << nl << param << " = " << tmp << ";";
+                out << eb;
+                out << nl << "else";
+                out << sb;
+                out << nl << param << " = null;";
+                out << eb;
             }
         }
 
@@ -1768,16 +1532,16 @@ Slice::Csharp::iceLinkFormatter(const string& rawLink, const ContainedPtr& sourc
     if (auto builtinTarget = dynamic_pointer_cast<Builtin>(target))
     {
         string typeS = typeToString(builtinTarget, "");
-        if (builtinTarget->kind() == Builtin::KindObjectProxy || builtinTarget->kind() == Builtin::KindValue)
+        if (builtinTarget->isSimpleType())
+        {
+            // All other builtin types correspond to C# language keywords.
+            result << "langword=\"" << typeS << "\"";
+        }
+        else
         {
             // Remove trailing '?':
             typeS.pop_back();
             result << "cref=\"" << typeS << "\"";
-        }
-        else
-        {
-            // All other builtin types correspond to C# language keywords.
-            result << "langword=\"" << typeS << "\"";
         }
     }
     else if (auto contained = dynamic_pointer_cast<Contained>(target))

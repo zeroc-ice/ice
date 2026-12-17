@@ -541,23 +541,23 @@ Slice::Swift::getValue(const string& swiftModule, const TypePtr& type)
     {
         switch (builtin->kind())
         {
-            case Builtin::KindBool:
+            case Builtin::Kind::Bool:
             {
                 return "false";
             }
-            case Builtin::KindByte:
-            case Builtin::KindShort:
-            case Builtin::KindInt:
-            case Builtin::KindLong:
+            case Builtin::Kind::Byte:
+            case Builtin::Kind::Short:
+            case Builtin::Kind::Int:
+            case Builtin::Kind::Long:
             {
                 return "0";
             }
-            case Builtin::KindFloat:
-            case Builtin::KindDouble:
+            case Builtin::Kind::Float:
+            case Builtin::Kind::Double:
             {
                 return "0.0";
             }
-            case Builtin::KindString:
+            case Builtin::Kind::String:
             {
                 return "\"\"";
             }
@@ -615,7 +615,7 @@ Slice::Swift::writeConstantValue(
         {
             BuiltinPtr bp = dynamic_pointer_cast<Builtin>(type);
             EnumPtr ep = dynamic_pointer_cast<Enum>(type);
-            if (bp && bp->kind() == Builtin::KindString)
+            if (bp && bp->kind() == Builtin::Kind::String)
             {
                 out << "\"";
                 out << toStringLiteral(value, "\n\r\t", "", EC6UCN, 0);
@@ -672,7 +672,7 @@ Slice::Swift::typeToString(const TypePtr& type, const ContainedPtr& usedBy, bool
 
     if (auto builtin = dynamic_pointer_cast<Builtin>(type))
     {
-        t = getUnqualified(builtinTable[builtin->kind()], currentModule);
+        t = getUnqualified(builtinTable[static_cast<size_t>(builtin->kind())], currentModule);
     }
     else
     {
@@ -746,18 +746,7 @@ Slice::Swift::isNullableType(const TypePtr& type)
     BuiltinPtr builtin = dynamic_pointer_cast<Builtin>(type);
     if (builtin)
     {
-        switch (builtin->kind())
-        {
-            case Builtin::KindObjectProxy:
-            case Builtin::KindValue:
-            {
-                return true;
-            }
-            default:
-            {
-                return false;
-            }
-        }
+        return !builtin->isSimpleType();
     }
 
     return dynamic_pointer_cast<ClassDecl>(type) || dynamic_pointer_cast<InterfaceDecl>(type);
@@ -901,11 +890,7 @@ Slice::Swift::usesMarshalHelper(const TypePtr& type)
     if (seq)
     {
         BuiltinPtr builtin = dynamic_pointer_cast<Builtin>(seq->type());
-        if (builtin)
-        {
-            return builtin->kind() > Builtin::KindString;
-        }
-        return true;
+        return !(builtin && builtin->isSimpleType());
     }
     return dynamic_pointer_cast<Dictionary>(type) != nullptr;
 }
@@ -946,34 +931,27 @@ Slice::Swift::writeMarshalUnmarshalCode(
     BuiltinPtr builtin = dynamic_pointer_cast<Builtin>(type);
     if (builtin)
     {
-        switch (builtin->kind())
+        if (marshal)
         {
-            case Builtin::KindByte:
-            case Builtin::KindBool:
-            case Builtin::KindShort:
-            case Builtin::KindInt:
-            case Builtin::KindLong:
-            case Builtin::KindFloat:
-            case Builtin::KindDouble:
-            case Builtin::KindString:
+            out << nl << stream << ".write(" << args << ")";
+        }
+        else
+        {
+            switch (builtin->kind())
             {
-                if (marshal)
-                {
-                    out << nl << stream << ".write(" << args << ")";
-                }
-                else
+                case Builtin::Kind::Byte:
+                case Builtin::Kind::Bool:
+                case Builtin::Kind::Short:
+                case Builtin::Kind::Int:
+                case Builtin::Kind::Long:
+                case Builtin::Kind::Float:
+                case Builtin::Kind::Double:
+                case Builtin::Kind::String:
                 {
                     out << nl << param << " = try " << stream << ".read(" << args << ")";
+                    break;
                 }
-                break;
-            }
-            case Builtin::KindObjectProxy:
-            {
-                if (marshal)
-                {
-                    out << nl << stream << ".write(" << args << ")";
-                }
-                else
+                case Builtin::Kind::ObjectProxy:
                 {
                     if (tag >= 0)
                     {
@@ -982,24 +960,13 @@ Slice::Swift::writeMarshalUnmarshalCode(
                     args += getUnqualified("Ice.ObjectPrx", swiftModule) + ".self";
 
                     out << nl << param << " = try " << stream << ".read(" << args << ")";
+                    break;
                 }
-                break;
-            }
-            case Builtin::KindValue:
-            {
-                if (marshal)
-                {
-                    out << nl << stream << ".write(" << args << ")";
-                }
-                else
+                case Builtin::Kind::Value:
                 {
                     out << nl << "try " << stream << ".read(" << args << ") { " << param << " = $0 }";
+                    break;
                 }
-                break;
-            }
-            default:
-            {
-                break;
             }
         }
     }
@@ -1087,7 +1054,7 @@ Slice::Swift::writeMarshalUnmarshalCode(
     if (seq)
     {
         BuiltinPtr seqBuiltin = dynamic_pointer_cast<Builtin>(seq->type());
-        if (seqBuiltin && seqBuiltin->kind() <= Builtin::KindString)
+        if (seqBuiltin && seqBuiltin->isSimpleType())
         {
             if (marshal)
             {

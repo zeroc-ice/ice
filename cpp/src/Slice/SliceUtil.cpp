@@ -503,7 +503,7 @@ Slice::isProxyType(const TypePtr& type)
 {
     if (auto builtin = dynamic_pointer_cast<Builtin>(type))
     {
-        return builtin->kind() == Builtin::KindObjectProxy;
+        return builtin->kind() == Builtin::Kind::ObjectProxy;
     }
     else if (dynamic_pointer_cast<InterfaceDecl>(type))
     {

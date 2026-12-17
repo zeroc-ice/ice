@@ -3367,7 +3367,7 @@ yyreduce:
   case 129: /* type: "Object keyword" '*'  */
 #line 1430 "src/Slice/Grammar.y"
 {
-    yyval = currentUnit->createBuiltin(Builtin::KindObjectProxy);
+    yyval = currentUnit->createBuiltin(Builtin::Kind::ObjectProxy);
 }
 #line 3373 "src/Slice/Grammar.cpp"
     break;
@@ -3541,7 +3541,7 @@ yyreduce:
   case 139: /* const_initializer: "integer literal"  */
 #line 1584 "src/Slice/Grammar.y"
 {
-    BuiltinPtr type = currentUnit->createBuiltin(Builtin::KindLong);
+    BuiltinPtr type = currentUnit->createBuiltin(Builtin::Kind::Long);
     auto intVal = dynamic_pointer_cast<IntegerTok>(yyvsp[0]);
     ostringstream sstr;
     sstr << intVal->v;
@@ -3554,7 +3554,7 @@ yyreduce:
   case 140: /* const_initializer: "floating-point literal"  */
 #line 1593 "src/Slice/Grammar.y"
 {
-    BuiltinPtr type = currentUnit->createBuiltin(Builtin::KindDouble);
+    BuiltinPtr type = currentUnit->createBuiltin(Builtin::Kind::Double);
     auto floatVal = dynamic_pointer_cast<FloatingTok>(yyvsp[0]);
     ostringstream sstr;
     sstr << floatVal->v;
@@ -3606,7 +3606,7 @@ yyreduce:
   case 142: /* const_initializer: "string literal"  */
 #line 1637 "src/Slice/Grammar.y"
 {
-    BuiltinPtr type = currentUnit->createBuiltin(Builtin::KindString);
+    BuiltinPtr type = currentUnit->createBuiltin(Builtin::Kind::String);
     auto literal = dynamic_pointer_cast<StringTok>(yyvsp[0]);
     auto def = make_shared<ConstDefTok>(type, literal->v);
     yyval = def;
@@ -3617,7 +3617,7 @@ yyreduce:
   case 143: /* const_initializer: "false keyword"  */
 #line 1644 "src/Slice/Grammar.y"
 {
-    BuiltinPtr type = currentUnit->createBuiltin(Builtin::KindBool);
+    BuiltinPtr type = currentUnit->createBuiltin(Builtin::Kind::Bool);
     auto literal = dynamic_pointer_cast<StringTok>(yyvsp[0]);
     auto def = make_shared<ConstDefTok>(type, "false");
     yyval = def;
@@ -3628,7 +3628,7 @@ yyreduce:
   case 144: /* const_initializer: "true keyword"  */
 #line 1651 "src/Slice/Grammar.y"
 {
-    BuiltinPtr type = currentUnit->createBuiltin(Builtin::KindBool);
+    BuiltinPtr type = currentUnit->createBuiltin(Builtin::Kind::Bool);
     auto literal = dynamic_pointer_cast<StringTok>(yyvsp[0]);
     auto def = make_shared<ConstDefTok>(type, "true");
     yyval = def;

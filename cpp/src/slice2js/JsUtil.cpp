@@ -120,7 +120,7 @@ Slice::JavaScript::typeToJsString(const TypePtr& type, bool definition)
     BuiltinPtr builtin = dynamic_pointer_cast<Builtin>(type);
     if (builtin)
     {
-        return javaScriptBuiltinTable[builtin->kind()];
+        return javaScriptBuiltinTable[static_cast<size_t>(builtin->kind())];
     }
 
     ClassDeclPtr cl = dynamic_pointer_cast<ClassDecl>(type);
@@ -141,7 +141,7 @@ Slice::JavaScript::typeToJsString(const TypePtr& type, bool definition)
         if (seq)
         {
             builtin = dynamic_pointer_cast<Builtin>(seq->type());
-            if (builtin && builtin->kind() == Builtin::KindByte)
+            if (builtin && builtin->kind() == Builtin::Kind::Byte)
             {
                 return "Uint8Array";
             }
@@ -157,7 +157,7 @@ Slice::JavaScript::typeToJsString(const TypePtr& type, bool definition)
             const TypePtr keyType = d->keyType();
             builtin = dynamic_pointer_cast<Builtin>(keyType);
             ostringstream os;
-            if ((builtin && builtin->kind() == Builtin::KindLong) || dynamic_pointer_cast<Struct>(keyType))
+            if ((builtin && builtin->kind() == Builtin::Kind::Long) || dynamic_pointer_cast<Struct>(keyType))
             {
                 os << "Ice.HashMap";
             }
@@ -188,125 +188,23 @@ Slice::JavaScript::writeMarshalUnmarshalCode(
 {
     string stream = marshal ? "ostr" : "istr";
 
+    // 'Value' kinds are handled by the 'isClassType' check below.
     BuiltinPtr builtin = dynamic_pointer_cast<Builtin>(type);
-    if (builtin)
+    if (builtin && builtin->kind() != Builtin::Kind::Value)
     {
-        switch (builtin->kind())
+        static const char* builtinTable[] =
+            {"Byte", "Bool", "Short", "Int", "Long", "Float", "Double", "String", "Proxy"};
+
+        auto kindSuffix = builtinTable[static_cast<size_t>(builtin->kind())];
+        if (marshal)
         {
-            case Builtin::KindByte:
-            {
-                if (marshal)
-                {
-                    out << nl << stream << ".writeByte(" << param << ");";
-                }
-                else
-                {
-                    out << nl << param << " = " << stream << ".readByte()" << ';';
-                }
-                return;
-            }
-            case Builtin::KindBool:
-            {
-                if (marshal)
-                {
-                    out << nl << stream << ".writeBool(" << param << ");";
-                }
-                else
-                {
-                    out << nl << param << " = " << stream << ".readBool()" << ';';
-                }
-                return;
-            }
-            case Builtin::KindShort:
-            {
-                if (marshal)
-                {
-                    out << nl << stream << ".writeShort(" << param << ");";
-                }
-                else
-                {
-                    out << nl << param << " = " << stream << ".readShort()" << ';';
-                }
-                return;
-            }
-            case Builtin::KindInt:
-            {
-                if (marshal)
-                {
-                    out << nl << stream << ".writeInt(" << param << ");";
-                }
-                else
-                {
-                    out << nl << param << " = " << stream << ".readInt()" << ';';
-                }
-                return;
-            }
-            case Builtin::KindLong:
-            {
-                if (marshal)
-                {
-                    out << nl << stream << ".writeLong(" << param << ");";
-                }
-                else
-                {
-                    out << nl << param << " = " << stream << ".readLong()" << ';';
-                }
-                return;
-            }
-            case Builtin::KindFloat:
-            {
-                if (marshal)
-                {
-                    out << nl << stream << ".writeFloat(" << param << ");";
-                }
-                else
-                {
-                    out << nl << param << " = " << stream << ".readFloat()" << ';';
-                }
-                return;
-            }
-            case Builtin::KindDouble:
-            {
-                if (marshal)
-                {
-                    out << nl << stream << ".writeDouble(" << param << ");";
-                }
-                else
-                {
-                    out << nl << param << " = " << stream << ".readDouble()" << ';';
-                }
-                return;
-            }
-            case Builtin::KindString:
-            {
-                if (marshal)
-                {
-                    out << nl << stream << ".writeString(" << param << ");";
-                }
-                else
-                {
-                    out << nl << param << " = " << stream << ".readString()" << ';';
-                }
-                return;
-            }
-            case Builtin::KindValue:
-            {
-                // Handled by isClassType below.
-                break;
-            }
-            case Builtin::KindObjectProxy:
-            {
-                if (marshal)
-                {
-                    out << nl << stream << ".writeProxy(" << param << ");";
-                }
-                else
-                {
-                    out << nl << param << " = " << stream << ".readProxy();";
-                }
-                return;
-            }
+            out << nl << stream << ".write" << kindSuffix << "(" << param << ");";
         }
+        else
+        {
+            out << nl << param << " = " << stream << ".read" << kindSuffix << "();";
+        }
+        return;
     }
 
     if (dynamic_pointer_cast<Enum>(type))
@@ -426,49 +324,19 @@ Slice::JavaScript::getHelper(const TypePtr& type, const string& currentJsModule)
     BuiltinPtr builtin = dynamic_pointer_cast<Builtin>(type);
     if (builtin)
     {
-        switch (builtin->kind())
-        {
-            case Builtin::KindByte:
-            {
-                return "Ice.ByteHelper";
-            }
-            case Builtin::KindBool:
-            {
-                return "Ice.BoolHelper";
-            }
-            case Builtin::KindShort:
-            {
-                return "Ice.ShortHelper";
-            }
-            case Builtin::KindInt:
-            {
-                return "Ice.IntHelper";
-            }
-            case Builtin::KindLong:
-            {
-                return "Ice.LongHelper";
-            }
-            case Builtin::KindFloat:
-            {
-                return "Ice.FloatHelper";
-            }
-            case Builtin::KindDouble:
-            {
-                return "Ice.DoubleHelper";
-            }
-            case Builtin::KindString:
-            {
-                return "Ice.StringHelper";
-            }
-            case Builtin::KindValue:
-            {
-                return "Ice.ObjectHelper";
-            }
-            case Builtin::KindObjectProxy:
-            {
-                return "Ice.ObjectPrx";
-            }
-        }
+        static const char* builtinTable[] = {
+            "Ice.ByteHelper",
+            "Ice.BoolHelper",
+            "Ice.ShortHelper",
+            "Ice.IntHelper",
+            "Ice.LongHelper",
+            "Ice.FloatHelper",
+            "Ice.DoubleHelper",
+            "Ice.StringHelper",
+            "Ice.ObjectPrx",
+            "Ice.ObjectHelper"
+        };
+        return builtinTable[static_cast<size_t>(builtin->kind())];
     }
 
     if (dynamic_pointer_cast<Enum>(type))
