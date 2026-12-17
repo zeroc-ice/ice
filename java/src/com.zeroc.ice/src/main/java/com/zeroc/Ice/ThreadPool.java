@@ -282,7 +282,7 @@ final class ThreadPool implements Executor {
                         thread.setState(ThreadState.ThreadStateIdle);
                     }
                     return;
-                } catch (Exception ex) {
+                } catch (Throwable ex) {
                     String s = "exception in `" + _prefix + "':\n" + Ex.toString(ex) + "\nevent handler: "
                         + current._handler.toString();
                     _instance.initializationData().logger.error(s);
