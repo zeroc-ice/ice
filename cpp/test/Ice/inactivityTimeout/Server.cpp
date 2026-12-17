@@ -19,6 +19,8 @@ Server::run(int argc, char** argv)
     // We configure a low idle timeout to make sure we send heartbeats frequently. It's the sending
     // of the heartbeats that schedules the inactivity timer task.
     initData.properties->setProperty("Ice.Connection.Server.IdleTimeout", "1");
+    // A heartbeat delayed by a busy machine must not abort the connection.
+    initData.properties->setProperty("Ice.Connection.Server.EnableIdleCheck", "0");
     initData.properties->setProperty("TestAdapter.Connection.InactivityTimeout", "5");
     initData.properties->setProperty("TestAdapter3s.Connection.InactivityTimeout", "3");
 

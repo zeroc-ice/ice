@@ -19,6 +19,8 @@ Client::run(int argc, char** argv)
     // We configure a low idle timeout to make sure we send heartbeats frequently. It's the sending
     // of the heartbeats that schedules the inactivity timer task.
     initData.properties->setProperty("Ice.Connection.Client.IdleTimeout", "1");
+    // A heartbeat delayed by a busy machine must not abort the connection.
+    initData.properties->setProperty("Ice.Connection.Client.EnableIdleCheck", "0");
     initData.properties->setProperty("Ice.Connection.Client.InactivityTimeout", "3");
     Ice::CommunicatorHolder communicator = initialize(initData);
 

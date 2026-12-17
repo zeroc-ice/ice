@@ -11,6 +11,8 @@ public class Server : global::Test.TestHelper
         // We configure a low idle timeout to make sure we send heartbeats frequently. It's the sending of the
         // heartbeats that schedules the inactivity timer.
         properties.setProperty("Ice.Connection.Server.IdleTimeout", "1");
+        // A heartbeat delayed by a busy machine must not abort the connection.
+        properties.setProperty("Ice.Connection.Server.EnableIdleCheck", "0");
         properties.setProperty("TestAdapter.Connection.InactivityTimeout", "5");
         properties.setProperty("TestAdapter3s.Connection.InactivityTimeout", "3");
 
