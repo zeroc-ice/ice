@@ -134,7 +134,8 @@ jobs:
         working-directory: ./coverage-reports
         run: |
           foreach ($report in "cpp", "slice") {
-            aws s3 sync $report "s3://$env:AWS_S3_CODE_BUCKET/ice/main/coverage/$report/windows" --delete --exclude Summary.txt
+            aws s3 sync $report "s3://$env:AWS_S3_CODE_BUCKET/ice/main/coverage/$report/windows" --delete `
+              --exclude Summary.txt
             if ($LASTEXITCODE -ne 0) { throw "syncing the $report report failed" }
           }
         env:

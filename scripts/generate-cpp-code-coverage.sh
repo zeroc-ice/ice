@@ -116,19 +116,16 @@ if [ "$(uname)" = Darwin ]; then
     (cd ../swift && LLVM_PROFILE_FILE="$profiles/iceimpl/%m.profraw" python3 allTests.py --all)
 fi
 
-# Writes the report $1 from its coverage data, leaving out the files that match $ignore. The other arguments are the
-# objects and the source directories, as llvm-cov takes them: the first object as a plain argument, and the others with
-# -object. Clang also instruments third-party headers that aren't system headers, such as those of Homebrew, Python,
-# Ruby, and PHP, so each report keeps only its own source directories.
+# Writes the report $1 from its coverage data. The other arguments select the objects, with -object, and the source
+# directories, with -sources. Clang also instruments third-party headers that aren't system headers, such as those of
+# Homebrew, Python, Ruby, and PHP, so each report keeps only its own source directories.
 write_report() {
     report=$1
     shift
     echo "Generating the $report coverage report..."
     llvm_profdata merge -o "$profiles/$report.profdata" "$profiles/$report"/*.profraw
-    llvm_cov show "$@" -instr-profile="$profiles/$report.profdata" -format=html -ignore-filename-regex="$ignore" \
-        -output-dir="coverage/$report/html"
-    llvm_cov report "$@" -instr-profile="$profiles/$report.profdata" -ignore-filename-regex="$ignore" \
-        > "coverage/$report/report.txt"
+    llvm_cov show -instr-profile="$profiles/$report.profdata" -format=html -output-dir="coverage/$report/html" "$@"
+    llvm_cov report -instr-profile="$profiles/$report.profdata" "$@" > "coverage/$report/report.txt"
 }
 
 # Each library once, through its versioned file rather than its symlinks, the executables in bin but the Slice
@@ -140,28 +137,21 @@ for object in lib/lib*.dylib lib/*/lib*.so* bin/* $(find test -path '*/build/*' 
         bin/slice2*) continue ;;
     esac
     if [ -f "$object" ] && [ ! -L "$object" ] && [ -x "$object" ]; then
-        if [ $# -eq 0 ]; then
-            set -- "$object"
-        else
-            set -- "$@" -object "$object"
-        fi
+        set -- "$@" -object "$object"
     fi
 done
-ignore="^${PWD}/(test|.*/generated|src/Slice|src/slice2[a-z]+)/"
-write_report cpp "$@" "$PWD"
+write_report cpp "$@" -ignore-filename-regex="^${PWD}/(test|.*/generated|src/Slice|src/slice2[a-z]+)/" -sources "$PWD"
 
-# The other reports leave out only the generated code. The Slice compilers also compile some of the Ice sources, which
-# the Slice report leaves out.
-ignore="^${PWD}/.*/generated/"
-write_report slice bin/slice2cpp -object bin/slice2cs -object bin/slice2java -object bin/slice2js \
+# The Slice compilers also compile some of the Ice sources, which the Slice report leaves out.
+write_report slice -object bin/slice2cpp -object bin/slice2cs -object bin/slice2java -object bin/slice2js \
     -object bin/slice2matlab -object bin/slice2php -object bin/slice2py -object bin/slice2rb -object bin/slice2swift \
-    "$PWD/src/Slice" "$PWD"/src/slice2*
+    -sources "$PWD/src/Slice" "$PWD"/src/slice2*
 
 root=$(cd .. && pwd)
-write_report icepy ../python/python/IcePy*.so "$root/python/modules"
-write_report iceruby ../ruby/ruby/IceRuby.* "$root/ruby/src"
-write_report icephp ../php/lib/ice.so "$root/php/src"
+write_report icepy -object ../python/python/IcePy*.so -sources "$root/python/modules"
+write_report iceruby -object ../ruby/ruby/IceRuby.* -sources "$root/ruby/src"
+write_report icephp -object ../php/lib/ice.so -sources "$root/php/src"
 if [ "$(uname)" = Darwin ]; then
-    write_report iceimpl ../swift/test/.build/debug/TestDriver "$root/swift/src/IceImpl"
+    write_report iceimpl -object ../swift/test/.build/debug/TestDriver -sources "$root/swift/src/IceImpl"
 fi
 echo "Coverage reports generated in coverage/<report>/html/index.html"
