@@ -892,8 +892,11 @@ data_member
     {
         currentUnit->currentContainer()->checkHasChangedMeaning(def->name, def->nameSpan, dm);
         addReference(dm, def->typeSpan, def->type);
+        // The initializer holds the definition it names, except an enumerator it could not resolve, which the
+        // data member holds. The data member holds no definition for an invalid default value.
+        SyntaxTreeBasePtr valueDefinition = value->v ? value->v : dm->defaultValueType();
         // The type of a literal is a built-in type, which the literal does not name.
-        addReference(dm, @3, dynamic_pointer_cast<Contained>(dm->defaultValueType()));
+        addReference(dm, @3, dynamic_pointer_cast<Contained>(valueDefinition));
     }
     $$ = dm;
 }
