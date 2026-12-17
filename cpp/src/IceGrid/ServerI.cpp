@@ -1963,7 +1963,7 @@ ServerI::updateImpl(const shared_ptr<InternalServerDescriptor>& descriptor)
                 {
                     servant = make_shared<ServerAdapterI>(
                         _node,
-                        this,
+                        shared_from_this(),
                         _id,
                         adapter->createProxy<AdapterPrx>(id),
                         adpt->id,

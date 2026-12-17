@@ -13,7 +13,13 @@ namespace IceGrid
     class ServerAdapterI : public Adapter
     {
     public:
-        ServerAdapterI(const std::shared_ptr<NodeI>&, ServerI*, std::string, AdapterPrx, std::string, bool);
+        ServerAdapterI(
+            const std::shared_ptr<NodeI>&,
+            const std::shared_ptr<ServerI>&,
+            std::string,
+            AdapterPrx,
+            std::string,
+            bool);
         ~ServerAdapterI() override;
 
         void activateAsync(
@@ -34,11 +40,17 @@ namespace IceGrid
         [[nodiscard]] AdapterPrx getProxy() const;
 
     private:
+        // Returns the server that owns this adapter. Throws ObjectNotExistException if this server no longer exists.
+        [[nodiscard]] std::shared_ptr<ServerI> getServer() const;
+
         const std::shared_ptr<NodeI> _node;
         const AdapterPrx _this;
         const std::string _serverId;
         const std::string _id;
-        ServerI* _server;
+
+        // The server owns this adapter and can be destroyed while this adapter is still dispatching a request. Each
+        // operation must call getServer() and hold on to the result for as long as it uses the server.
+        const std::weak_ptr<ServerI> _server;
 
         std::optional<Ice::ObjectPrx> _proxy;
         bool _enabled;
