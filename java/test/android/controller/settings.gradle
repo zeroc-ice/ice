@@ -1,4 +1,11 @@
 pluginManagement {
     includeBuild "../../../tools/slice-tools"
+
+    repositories {
+        // The Plugin Portal redirects to Maven Central, which rate-limits shared CI runners, so Google's mirror of
+        // Maven Central comes first.
+        maven { url = 'https://maven-central.storage-download.googleapis.com/maven2/' }
+        gradlePluginPortal()
+    }
 }
 rootProject.name = "controller"

@@ -6,7 +6,8 @@
 # Source this file in publish scripts that deploy to Maven repositories.
 #
 # Sets the REPO_ID and SOURCE_URL variables based on the release quality,
-# generates ~/.m2/settings.xml with credentials, and imports the GPG signing key.
+# generates ~/.m2/settings.xml with credentials and Google's Maven Central mirror,
+# and imports the GPG signing key.
 #
 # Required environment variables:
 #   CHANNEL         - The release channel (e.g., 3.9)
@@ -39,7 +40,8 @@ setup_maven() {
         ;;
     esac
 
-    # Generate Maven settings.xml
+    # Generate Maven settings.xml. Maven Central rate-limits shared CI runners, so Maven resolves plugins from
+    # Google's mirror of it first. Maven Central still serves what the mirror doesn't have yet.
     mkdir -p ~/.m2
     cat > ~/.m2/settings.xml <<EOF
 <?xml version="1.0" encoding="UTF-8"?>
@@ -53,6 +55,20 @@ setup_maven() {
       <password>${MAVEN_PASSWORD}</password>
     </server>
   </servers>
+  <profiles>
+    <profile>
+      <id>google-maven-central-mirror</id>
+      <pluginRepositories>
+        <pluginRepository>
+          <id>google-maven-central-mirror</id>
+          <url>https://maven-central.storage-download.googleapis.com/maven2/</url>
+        </pluginRepository>
+      </pluginRepositories>
+    </profile>
+  </profiles>
+  <activeProfiles>
+    <activeProfile>google-maven-central-mirror</activeProfile>
+  </activeProfiles>
 </settings>
 EOF
 

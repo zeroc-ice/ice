@@ -47,8 +47,8 @@ In order of exposure:
 - **IceBridge**: accepts client connections and opens a separate connection to the target for each of them. It relays
   each request's payload without unmarshaling it, but it processes each request's protocol fields, queues requests until
   the outgoing connection is established, and implements the `Router` and `RouterFinder` interfaces.
-- **IceGrid registry and nodes**: the client-facing locator and query interfaces, session and admin session creation,
-  replica and node sessions between registries and nodes.
+- **IceGrid registry**: the client-facing locator and query interfaces, and session and admin session creation
+  through the `Registry` interface.
 - **IceStorm and DataStorm**: publishers and subscribers send data and control messages to the service or to each
   other. DataStorm nodes also accept multicast discovery messages by default (`DataStorm.Node.Multicast.Enabled`).
 - **IceDiscovery and IceLocatorDiscovery**, in C++, C# and Java: multicast requests and replies from anyone on the
@@ -66,6 +66,23 @@ In order of exposure:
   facets (`Ice.Admin`) can change properties and shut down the process. These are code-execution or full-control
   privileges by design; something only reachable with them is not a vulnerability unless a less privileged party can
   reach it.
+- **The callers of Glacier2 session managers and permissions verifiers**: a `Glacier2::SessionManager` or
+  `Glacier2::SSLSessionManager` is called only by Glacier2 routers; a `Glacier2::PermissionsVerifier` or
+  `Glacier2::SSLPermissionsVerifier` only by Glacier2 routers and IceGrid registries. The operator makes the endpoints
+  of these objects accessible only to their callers. This includes the session managers of the IceGrid registry
+  (`IceGrid.Registry.SessionManager.Endpoints` and `IceGrid.Registry.AdminSessionManager.Endpoints`): they create a
+  session for the user ID or certificate they are given, with no check of their own, because the router has already
+  authenticated the user. A problem that needs a hostile caller of one of these objects, or a hostile `SessionControl`
+  object given to a session manager, is hardening and not a vulnerability.
+- **The callers of the IceGrid registry's server and internal endpoints, and of the IceGrid nodes' endpoints**: the
+  servers of a deployment use the registry's server endpoints (`IceGrid.Registry.Server.Endpoints`) to register the
+  endpoints of their object adapters; nodes and registry replicas use its internal endpoints
+  (`IceGrid.Registry.Internal.Endpoints`); registries use the endpoints of each node (`IceGrid.Node.Endpoints`). The
+  operator makes these endpoints accessible only to these components: a caller of the server endpoints can register
+  its own endpoints for the object adapters of a server, a caller of a node's endpoints can deploy and run an
+  executable of its choice, and the internal endpoints give access to functionality meant only for nodes and registry
+  replicas. A problem that needs a hostile caller of one of these endpoints, or a hostile reply from a registry or a
+  node, is hardening and not a vulnerability.
 - **Local files and the local machine**: IceGrid and IceStorm databases (LMDB), certificates and key stores on disk,
   log files.
 

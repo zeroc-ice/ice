@@ -2227,6 +2227,10 @@ public sealed class InputStream
                     {
                         readPendingValues();
                     }
+                    else if (_patchMap != null && _patchMap.Count > 0)
+                    {
+                        throw new MarshalException("Received a user exception with an unexpected class reference.");
+                    }
                     throw userEx;
 
                     // Never reached.

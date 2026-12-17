@@ -1100,6 +1100,32 @@ allTests(Test::TestHelper* helper, const CustomSliceLoaderPtr& customSliceLoader
     }
     cout << "ok" << endl;
 
+    cout << "testing class reference in an exception without class instances... " << flush;
+    {
+        // A 1.0 exception with usesClasses false: no instance follows the slice that references instance 1.
+        Ice::OutputStream out(communicator, Ice::Encoding_1_0);
+        out.write(false);
+        out.write(string{"::Test::MyException"});
+        out.write(int32_t{8}); // the size of the slice: this size and the class reference
+        out.write(int32_t{-1});
+        out.finished(data);
+
+        Ice::InputStream in(communicator, Ice::Encoding_1_0, data);
+        try
+        {
+            in.throwException();
+            test(false);
+        }
+        catch (const MyException&)
+        {
+            test(false);
+        }
+        catch (const Ice::MarshalException&)
+        {
+        }
+    }
+    cout << "ok" << endl;
+
     cout << "testing class instance index validation... " << flush;
     {
         // The 1.1 encoding gives index 2 to the first instance, so no instance has this index yet.
