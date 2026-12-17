@@ -939,6 +939,7 @@ IcePHP::PrimitiveInfo::unmarshal(Ice::InputStream* is, const UnmarshalCallbackPt
                                  const CommunicatorInfoPtr&, zval* target, void* closure, bool)
 {
     zval zv;
+    ZVAL_UNDEF(&zv);
     AutoDestroy destroy(&zv);
 
     switch(kind)
@@ -1111,6 +1112,7 @@ IcePHP::EnumInfo::unmarshal(Ice::InputStream* is, const UnmarshalCallbackPtr& cb
                             const CommunicatorInfoPtr&, zval* target, void* closure, bool)
 {
     zval zv;
+    ZVAL_UNDEF(&zv);
     AutoDestroy destroy(&zv);
 
     const Ice::Int val = is->readEnum(maxValue);
@@ -2789,6 +2791,7 @@ IcePHP::ProxyInfo::unmarshal(Ice::InputStream* is, const UnmarshalCallbackPtr& c
                              const CommunicatorInfoPtr& comm, zval* target, void* closure, bool optional)
 {
     zval zv;
+    ZVAL_UNDEF(&zv);
     AutoDestroy destroy(&zv);
 
     if(optional)
