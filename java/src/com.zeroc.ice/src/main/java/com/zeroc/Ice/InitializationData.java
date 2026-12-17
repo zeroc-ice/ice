@@ -107,8 +107,8 @@ public final class InitializationData implements Cloneable {
     public SliceLoader sliceLoader;
 
     /**
-     * The filter for the Java objects that the communicator deserializes when it unmarshals a Slice type with the
-     * {@code java:serializable} metadata. This filter decides which classes, and which graph depth, number of
+     * The filter for the Java objects that the communicator deserializes when it unmarshals a {@code sequence<byte>}
+     * with the {@code java:serializable} metadata. This filter decides which classes, and which graph depth, number of
      * references and array lengths, are accepted; the Ice runtime applies it in addition to the JVM-wide filter.
      * Unmarshaling data that the filter rejects throws {@link MarshalException}. A class for which the filter returns
      * {@code UNDECIDED} is accepted: a filter created from a pattern must end with {@code !*} to reject the classes it
