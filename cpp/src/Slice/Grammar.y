@@ -1033,6 +1033,10 @@ throws
     if (op)
     {
         op->setExceptionList(el->v, @5); // Dummy
+        for (const auto& reference : el->references)
+        {
+            op->addReference(reference.span, reference.definition);
+        }
     }
 }
 ;

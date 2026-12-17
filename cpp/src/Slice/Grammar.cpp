@@ -747,17 +747,17 @@ static const yytype_int16 yyrline[] =
      507,   516,   530,   543,   549,   560,   579,   594,   605,   604,
      631,   637,   649,   672,   684,   697,   696,   734,   763,   772,
      775,   783,   792,   795,   799,   807,   852,   905,   921,   928,
-     938,   942,   951,   983,   982,  1020,  1019,  1043,  1049,  1061,
-    1075,  1074,  1112,  1123,  1134,  1139,  1149,  1153,  1162,  1171,
-    1174,  1178,  1186,  1197,  1213,  1224,  1241,  1256,  1281,  1280,
-    1305,  1306,  1310,  1319,  1331,  1348,  1354,  1370,  1382,  1396,
-    1404,  1418,  1419,  1425,  1426,  1432,  1436,  1445,  1448,  1456,
-    1457,  1458,  1459,  1460,  1461,  1462,  1463,  1464,  1465,  1470,
-    1474,  1479,  1484,  1497,  1501,  1588,  1594,  1602,  1612,  1627,
-    1636,  1645,  1680,  1687,  1694,  1706,  1730,  1735,  1743,  1755,
-    1756,  1768,  1769,  1770,  1771,  1772,  1773,  1774,  1775,  1776,
-    1777,  1778,  1779,  1780,  1781,  1782,  1783,  1784,  1785,  1786,
-    1787,  1788,  1789,  1790,  1791,  1792,  1793,  1794
+     938,   942,   951,   983,   982,  1020,  1019,  1047,  1053,  1065,
+    1079,  1078,  1116,  1127,  1138,  1143,  1153,  1157,  1166,  1175,
+    1178,  1182,  1190,  1201,  1217,  1228,  1245,  1260,  1285,  1284,
+    1309,  1310,  1314,  1323,  1335,  1352,  1358,  1374,  1386,  1400,
+    1408,  1422,  1423,  1429,  1430,  1436,  1440,  1449,  1452,  1460,
+    1461,  1462,  1463,  1464,  1465,  1466,  1467,  1468,  1469,  1474,
+    1478,  1483,  1488,  1501,  1505,  1592,  1598,  1606,  1616,  1631,
+    1640,  1649,  1684,  1691,  1698,  1710,  1734,  1739,  1747,  1759,
+    1760,  1772,  1773,  1774,  1775,  1776,  1777,  1778,  1779,  1780,
+    1781,  1782,  1783,  1784,  1785,  1786,  1787,  1788,  1789,  1790,
+    1791,  1792,  1793,  1794,  1795,  1796,  1797,  1798
 };
 #endif
 
@@ -2879,34 +2879,38 @@ yyreduce:
     if (op)
     {
         op->setExceptionList(el->v, (yylsp[0])); // Dummy
+        for (const auto& reference : el->references)
+        {
+            op->addReference(reference.span, reference.definition);
+        }
     }
 }
-#line 2885 "src/Slice/Grammar.cpp"
+#line 2889 "src/Slice/Grammar.cpp"
     break;
 
   case 77: /* interface_id: "interface keyword" "identifier"  */
-#line 1044 "src/Slice/Grammar.y"
+#line 1048 "src/Slice/Grammar.y"
 {
     // The span of an interface ID is its identifier's, like its value.
     yyval = yyvsp[0];
     (yyloc) = (yylsp[0]);
 }
-#line 2895 "src/Slice/Grammar.cpp"
+#line 2899 "src/Slice/Grammar.cpp"
     break;
 
   case 78: /* interface_id: "interface keyword" keyword  */
-#line 1050 "src/Slice/Grammar.y"
+#line 1054 "src/Slice/Grammar.y"
 {
     auto ident = dynamic_pointer_cast<StringTok>(yyvsp[0]);
     currentUnit->error((yylsp[0]), "keyword '" + ident->v + "' cannot be used as interface name");
     yyval = yyvsp[0]; // Dummy
     (yyloc) = (yylsp[0]);
 }
-#line 2906 "src/Slice/Grammar.cpp"
+#line 2910 "src/Slice/Grammar.cpp"
     break;
 
   case 79: /* interface_decl: interface_id  */
-#line 1062 "src/Slice/Grammar.y"
+#line 1066 "src/Slice/Grammar.y"
 {
     auto ident = dynamic_pointer_cast<StringTok>(yyvsp[0]);
     auto cont = currentUnit->currentContainer();
@@ -2914,11 +2918,11 @@ yyreduce:
     cont->checkHasChangedMeaning(ident->v, (yylsp[0]), cl);
     yyval = cl;
 }
-#line 2918 "src/Slice/Grammar.cpp"
+#line 2922 "src/Slice/Grammar.cpp"
     break;
 
   case 80: /* @8: %empty  */
-#line 1075 "src/Slice/Grammar.y"
+#line 1079 "src/Slice/Grammar.y"
 {
     auto ident = dynamic_pointer_cast<StringTok>(yyvsp[-1]);
     ContainerPtr cont = currentUnit->currentContainer();
@@ -2939,11 +2943,11 @@ yyreduce:
         yyval = nullptr;
     }
 }
-#line 2943 "src/Slice/Grammar.cpp"
+#line 2947 "src/Slice/Grammar.cpp"
     break;
 
   case 81: /* interface_def: interface_id interface_extends @8 '{' operations '}'  */
-#line 1096 "src/Slice/Grammar.y"
+#line 1100 "src/Slice/Grammar.y"
 {
     if (yyvsp[-3])
     {
@@ -2955,11 +2959,11 @@ yyreduce:
         yyval = nullptr;
     }
 }
-#line 2959 "src/Slice/Grammar.cpp"
+#line 2963 "src/Slice/Grammar.cpp"
     break;
 
   case 82: /* interface_list: interface_list ',' scoped_name  */
-#line 1113 "src/Slice/Grammar.y"
+#line 1117 "src/Slice/Grammar.y"
 {
     auto interfaces = dynamic_pointer_cast<InterfaceListTok>(yyvsp[-2]);
     auto scoped = dynamic_pointer_cast<StringTok>(yyvsp[0]);
@@ -2970,11 +2974,11 @@ yyreduce:
     }
     yyval = interfaces;
 }
-#line 2974 "src/Slice/Grammar.cpp"
+#line 2978 "src/Slice/Grammar.cpp"
     break;
 
   case 83: /* interface_list: scoped_name  */
-#line 1124 "src/Slice/Grammar.y"
+#line 1128 "src/Slice/Grammar.y"
 {
     auto interfaces = make_shared<InterfaceListTok>();
     auto scoped = dynamic_pointer_cast<StringTok>(yyvsp[0]);
@@ -2985,45 +2989,45 @@ yyreduce:
     }
     yyval = interfaces;
 }
-#line 2989 "src/Slice/Grammar.cpp"
+#line 2993 "src/Slice/Grammar.cpp"
     break;
 
   case 84: /* interface_list: "Object keyword"  */
-#line 1135 "src/Slice/Grammar.y"
+#line 1139 "src/Slice/Grammar.y"
 {
     currentUnit->error((yylsp[0]), "illegal inheritance from type Object");
     yyval = make_shared<InterfaceListTok>(); // Dummy
 }
-#line 2998 "src/Slice/Grammar.cpp"
+#line 3002 "src/Slice/Grammar.cpp"
     break;
 
   case 85: /* interface_list: "Value keyword"  */
-#line 1140 "src/Slice/Grammar.y"
+#line 1144 "src/Slice/Grammar.y"
 {
     currentUnit->error((yylsp[0]), "illegal inheritance from type Value");
     yyval = make_shared<InterfaceListTok>(); // Dummy
 }
-#line 3007 "src/Slice/Grammar.cpp"
+#line 3011 "src/Slice/Grammar.cpp"
     break;
 
   case 86: /* interface_extends: extends interface_list  */
-#line 1150 "src/Slice/Grammar.y"
+#line 1154 "src/Slice/Grammar.y"
 {
     yyval = yyvsp[0];
 }
-#line 3015 "src/Slice/Grammar.cpp"
+#line 3019 "src/Slice/Grammar.cpp"
     break;
 
   case 87: /* interface_extends: %empty  */
-#line 1154 "src/Slice/Grammar.y"
+#line 1158 "src/Slice/Grammar.y"
 {
     yyval = make_shared<InterfaceListTok>();
 }
-#line 3023 "src/Slice/Grammar.cpp"
+#line 3027 "src/Slice/Grammar.cpp"
     break;
 
   case 88: /* operations: metadata operation ';' operations  */
-#line 1163 "src/Slice/Grammar.y"
+#line 1167 "src/Slice/Grammar.y"
 {
     auto metadata = dynamic_pointer_cast<MetadataListTok>(yyvsp[-3]);
     auto contained = dynamic_pointer_cast<Contained>(yyvsp[-2]);
@@ -3032,33 +3036,33 @@ yyreduce:
         contained->appendMetadata(std::move(metadata->v));
     }
 }
-#line 3036 "src/Slice/Grammar.cpp"
+#line 3040 "src/Slice/Grammar.cpp"
     break;
 
   case 89: /* operations: error ';' operations  */
-#line 1172 "src/Slice/Grammar.y"
+#line 1176 "src/Slice/Grammar.y"
 {
 }
-#line 3043 "src/Slice/Grammar.cpp"
+#line 3047 "src/Slice/Grammar.cpp"
     break;
 
   case 90: /* operations: metadata operation  */
-#line 1175 "src/Slice/Grammar.y"
+#line 1179 "src/Slice/Grammar.y"
 {
     currentUnit->error(endOf((yylsp[0])), "';' missing after definition");
 }
-#line 3051 "src/Slice/Grammar.cpp"
+#line 3055 "src/Slice/Grammar.cpp"
     break;
 
   case 91: /* operations: %empty  */
-#line 1179 "src/Slice/Grammar.y"
+#line 1183 "src/Slice/Grammar.y"
 {
 }
-#line 3058 "src/Slice/Grammar.cpp"
+#line 3062 "src/Slice/Grammar.cpp"
     break;
 
   case 92: /* exception_list: exception_list ',' exception  */
-#line 1187 "src/Slice/Grammar.y"
+#line 1191 "src/Slice/Grammar.y"
 {
     auto exceptionList = dynamic_pointer_cast<ExceptionListTok>(yyvsp[-2]);
     auto exception = dynamic_pointer_cast<Exception>(yyvsp[0]);
@@ -3069,11 +3073,11 @@ yyreduce:
     }
     yyval = exceptionList;
 }
-#line 3073 "src/Slice/Grammar.cpp"
+#line 3077 "src/Slice/Grammar.cpp"
     break;
 
   case 93: /* exception_list: exception  */
-#line 1198 "src/Slice/Grammar.y"
+#line 1202 "src/Slice/Grammar.y"
 {
     auto exceptionList = make_shared<ExceptionListTok>();
     auto exception = dynamic_pointer_cast<Exception>(yyvsp[0]);
@@ -3084,11 +3088,11 @@ yyreduce:
     }
     yyval = exceptionList;
 }
-#line 3088 "src/Slice/Grammar.cpp"
+#line 3092 "src/Slice/Grammar.cpp"
     break;
 
   case 94: /* exception: scoped_name  */
-#line 1214 "src/Slice/Grammar.y"
+#line 1218 "src/Slice/Grammar.y"
 {
     auto scoped = dynamic_pointer_cast<StringTok>(yyvsp[0]);
     ContainerPtr cont = currentUnit->currentContainer();
@@ -3099,11 +3103,11 @@ yyreduce:
     }
     yyval = exception;
 }
-#line 3103 "src/Slice/Grammar.cpp"
+#line 3107 "src/Slice/Grammar.cpp"
     break;
 
   case 95: /* exception: keyword  */
-#line 1225 "src/Slice/Grammar.y"
+#line 1229 "src/Slice/Grammar.y"
 {
     auto ident = dynamic_pointer_cast<StringTok>(yyvsp[0]);
     currentUnit->error((yylsp[0]), "keyword '" + ident->v + "' cannot be used as a name");
@@ -3115,11 +3119,11 @@ yyreduce:
     }
     yyval = exception;
 }
-#line 3119 "src/Slice/Grammar.cpp"
+#line 3123 "src/Slice/Grammar.cpp"
     break;
 
   case 96: /* sequence_def: "sequence keyword" '<' metadata type '>' definition_name  */
-#line 1242 "src/Slice/Grammar.y"
+#line 1246 "src/Slice/Grammar.y"
 {
     auto ident = dynamic_pointer_cast<StringTok>(yyvsp[0]);
     auto metadata = dynamic_pointer_cast<MetadataListTok>(yyvsp[-3]);
@@ -3129,11 +3133,11 @@ yyreduce:
     addReference(sequence, (yylsp[-2]), type);
     yyval = sequence;
 }
-#line 3133 "src/Slice/Grammar.cpp"
+#line 3137 "src/Slice/Grammar.cpp"
     break;
 
   case 97: /* dictionary_def: "dictionary keyword" '<' metadata type ',' metadata type '>' definition_name  */
-#line 1257 "src/Slice/Grammar.y"
+#line 1261 "src/Slice/Grammar.y"
 {
     auto ident = dynamic_pointer_cast<StringTok>(yyvsp[0]);
     auto keyMetadata = dynamic_pointer_cast<MetadataListTok>(yyvsp[-6]);
@@ -3152,11 +3156,11 @@ yyreduce:
     addReference(dictionary, (yylsp[-2]), valueType);
     yyval = dictionary;
 }
-#line 3156 "src/Slice/Grammar.cpp"
+#line 3160 "src/Slice/Grammar.cpp"
     break;
 
   case 98: /* @9: %empty  */
-#line 1281 "src/Slice/Grammar.y"
+#line 1285 "src/Slice/Grammar.y"
 {
     auto ident = dynamic_pointer_cast<StringTok>(yyvsp[0]);
     ContainerPtr cont = currentUnit->currentContainer();
@@ -3165,11 +3169,11 @@ yyreduce:
     currentUnit->pushContainer(en);
     yyval = en;
 }
-#line 3169 "src/Slice/Grammar.cpp"
+#line 3173 "src/Slice/Grammar.cpp"
     break;
 
   case 99: /* enum_def: "enum keyword" definition_name @9 '{' enumerators '}'  */
-#line 1290 "src/Slice/Grammar.y"
+#line 1294 "src/Slice/Grammar.y"
 {
     auto en = dynamic_pointer_cast<Enum>(yyvsp[-3]);
     auto enumerators = dynamic_pointer_cast<EnumeratorListTok>(yyvsp[-1]);
@@ -3180,27 +3184,27 @@ yyreduce:
     currentUnit->popContainer();
     yyval = en;
 }
-#line 3184 "src/Slice/Grammar.cpp"
+#line 3188 "src/Slice/Grammar.cpp"
     break;
 
   case 101: /* enumerators: enumerator_list ','  */
-#line 1307 "src/Slice/Grammar.y"
+#line 1311 "src/Slice/Grammar.y"
 {
     yyval = yyvsp[-1];
 }
-#line 3192 "src/Slice/Grammar.cpp"
+#line 3196 "src/Slice/Grammar.cpp"
     break;
 
   case 102: /* enumerators: %empty  */
-#line 1311 "src/Slice/Grammar.y"
+#line 1315 "src/Slice/Grammar.y"
 {
     yyval = make_shared<EnumeratorListTok>(); // Empty list
 }
-#line 3200 "src/Slice/Grammar.cpp"
+#line 3204 "src/Slice/Grammar.cpp"
     break;
 
   case 103: /* enumerator_list: enumerator_list ',' metadata enumerator  */
-#line 1320 "src/Slice/Grammar.y"
+#line 1324 "src/Slice/Grammar.y"
 {
     auto enumeratorList = dynamic_pointer_cast<EnumeratorListTok>(yyvsp[-3]);
     auto metadata = dynamic_pointer_cast<MetadataListTok>(yyvsp[-1]);
@@ -3212,11 +3216,11 @@ yyreduce:
     enumeratorList->v.push_back(enumerator);
     yyval = enumeratorList;
 }
-#line 3216 "src/Slice/Grammar.cpp"
+#line 3220 "src/Slice/Grammar.cpp"
     break;
 
   case 104: /* enumerator_list: metadata enumerator  */
-#line 1332 "src/Slice/Grammar.y"
+#line 1336 "src/Slice/Grammar.y"
 {
     auto enumeratorList = make_shared<EnumeratorListTok>();
     auto metadata = dynamic_pointer_cast<MetadataListTok>(yyvsp[-1]);
@@ -3228,21 +3232,21 @@ yyreduce:
     enumeratorList->v.push_back(enumerator);
     yyval = enumeratorList;
 }
-#line 3232 "src/Slice/Grammar.cpp"
+#line 3236 "src/Slice/Grammar.cpp"
     break;
 
   case 105: /* enumerator: "identifier"  */
-#line 1349 "src/Slice/Grammar.y"
+#line 1353 "src/Slice/Grammar.y"
 {
     auto ident = dynamic_pointer_cast<StringTok>(yyvsp[0]);
     EnumPtr cont = dynamic_pointer_cast<Enum>(currentUnit->currentContainer());
     yyval = cont->createEnumerator(ident->v, (yylsp[0]), nullopt);
 }
-#line 3242 "src/Slice/Grammar.cpp"
+#line 3246 "src/Slice/Grammar.cpp"
     break;
 
   case 106: /* enumerator: "identifier" '=' integer_constant  */
-#line 1355 "src/Slice/Grammar.y"
+#line 1359 "src/Slice/Grammar.y"
 {
     auto ident = dynamic_pointer_cast<StringTok>(yyvsp[-2]);
     EnumPtr cont = dynamic_pointer_cast<Enum>(currentUnit->currentContainer());
@@ -3258,22 +3262,22 @@ yyreduce:
         yyval = cont->createEnumerator(ident->v, (yylsp[-2]), nullopt); // Dummy
     }
 }
-#line 3262 "src/Slice/Grammar.cpp"
+#line 3266 "src/Slice/Grammar.cpp"
     break;
 
   case 107: /* enumerator: keyword  */
-#line 1371 "src/Slice/Grammar.y"
+#line 1375 "src/Slice/Grammar.y"
 {
     auto ident = dynamic_pointer_cast<StringTok>(yyvsp[0]);
     EnumPtr cont = dynamic_pointer_cast<Enum>(currentUnit->currentContainer());
     currentUnit->error((yylsp[0]), "keyword '" + ident->v + "' cannot be used as enumerator");
     yyval = cont->createEnumerator(ident->v, (yylsp[0]), nullopt); // Dummy
 }
-#line 3273 "src/Slice/Grammar.cpp"
+#line 3277 "src/Slice/Grammar.cpp"
     break;
 
   case 108: /* parameter: optional_type_id  */
-#line 1383 "src/Slice/Grammar.y"
+#line 1387 "src/Slice/Grammar.y"
 {
     auto tsp = dynamic_pointer_cast<OptionalDefTok>(yyvsp[0]);
     ParameterPtr param;
@@ -3287,11 +3291,11 @@ yyreduce:
     }
     yyval = param;
 }
-#line 3291 "src/Slice/Grammar.cpp"
+#line 3295 "src/Slice/Grammar.cpp"
     break;
 
   case 109: /* parameter: "out keyword" parameter  */
-#line 1397 "src/Slice/Grammar.y"
+#line 1401 "src/Slice/Grammar.y"
 {
     if (auto param = dynamic_pointer_cast<Parameter>(yyvsp[0]))
     {
@@ -3299,11 +3303,11 @@ yyreduce:
     }
     yyval = yyvsp[0];
 }
-#line 3303 "src/Slice/Grammar.cpp"
+#line 3307 "src/Slice/Grammar.cpp"
     break;
 
   case 110: /* parameter: local_metadata parameter  */
-#line 1405 "src/Slice/Grammar.y"
+#line 1409 "src/Slice/Grammar.y"
 {
     if (auto param = dynamic_pointer_cast<Parameter>(yyvsp[0]))
     {
@@ -3312,127 +3316,127 @@ yyreduce:
     }
     yyval = yyvsp[0];
 }
-#line 3316 "src/Slice/Grammar.cpp"
+#line 3320 "src/Slice/Grammar.cpp"
     break;
 
   case 115: /* throws: "throws keyword" exception_list  */
-#line 1433 "src/Slice/Grammar.y"
+#line 1437 "src/Slice/Grammar.y"
 {
     yyval = yyvsp[0];
 }
-#line 3324 "src/Slice/Grammar.cpp"
+#line 3328 "src/Slice/Grammar.cpp"
     break;
 
   case 116: /* throws: %empty  */
-#line 1437 "src/Slice/Grammar.y"
+#line 1441 "src/Slice/Grammar.y"
 {
     yyval = make_shared<ExceptionListTok>();
 }
-#line 3332 "src/Slice/Grammar.cpp"
+#line 3336 "src/Slice/Grammar.cpp"
     break;
 
   case 117: /* scoped_name: "identifier"  */
-#line 1446 "src/Slice/Grammar.y"
+#line 1450 "src/Slice/Grammar.y"
 {
 }
-#line 3339 "src/Slice/Grammar.cpp"
+#line 3343 "src/Slice/Grammar.cpp"
     break;
 
   case 118: /* scoped_name: "scoped identifier"  */
-#line 1449 "src/Slice/Grammar.y"
+#line 1453 "src/Slice/Grammar.y"
 {
 }
-#line 3346 "src/Slice/Grammar.cpp"
+#line 3350 "src/Slice/Grammar.cpp"
     break;
 
   case 119: /* builtin: "bool keyword"  */
-#line 1456 "src/Slice/Grammar.y"
+#line 1460 "src/Slice/Grammar.y"
            {}
-#line 3352 "src/Slice/Grammar.cpp"
+#line 3356 "src/Slice/Grammar.cpp"
     break;
 
   case 120: /* builtin: "byte keyword"  */
-#line 1457 "src/Slice/Grammar.y"
+#line 1461 "src/Slice/Grammar.y"
            {}
-#line 3358 "src/Slice/Grammar.cpp"
+#line 3362 "src/Slice/Grammar.cpp"
     break;
 
   case 121: /* builtin: "short keyword"  */
-#line 1458 "src/Slice/Grammar.y"
+#line 1462 "src/Slice/Grammar.y"
             {}
-#line 3364 "src/Slice/Grammar.cpp"
+#line 3368 "src/Slice/Grammar.cpp"
     break;
 
   case 122: /* builtin: "int keyword"  */
-#line 1459 "src/Slice/Grammar.y"
+#line 1463 "src/Slice/Grammar.y"
           {}
-#line 3370 "src/Slice/Grammar.cpp"
+#line 3374 "src/Slice/Grammar.cpp"
     break;
 
   case 123: /* builtin: "long keyword"  */
-#line 1460 "src/Slice/Grammar.y"
+#line 1464 "src/Slice/Grammar.y"
            {}
-#line 3376 "src/Slice/Grammar.cpp"
+#line 3380 "src/Slice/Grammar.cpp"
     break;
 
   case 124: /* builtin: "float keyword"  */
-#line 1461 "src/Slice/Grammar.y"
+#line 1465 "src/Slice/Grammar.y"
             {}
-#line 3382 "src/Slice/Grammar.cpp"
+#line 3386 "src/Slice/Grammar.cpp"
     break;
 
   case 125: /* builtin: "double keyword"  */
-#line 1462 "src/Slice/Grammar.y"
+#line 1466 "src/Slice/Grammar.y"
              {}
-#line 3388 "src/Slice/Grammar.cpp"
+#line 3392 "src/Slice/Grammar.cpp"
     break;
 
   case 126: /* builtin: "string keyword"  */
-#line 1463 "src/Slice/Grammar.y"
+#line 1467 "src/Slice/Grammar.y"
              {}
-#line 3394 "src/Slice/Grammar.cpp"
+#line 3398 "src/Slice/Grammar.cpp"
     break;
 
   case 127: /* builtin: "Object keyword"  */
-#line 1464 "src/Slice/Grammar.y"
+#line 1468 "src/Slice/Grammar.y"
              {}
-#line 3400 "src/Slice/Grammar.cpp"
+#line 3404 "src/Slice/Grammar.cpp"
     break;
 
   case 128: /* builtin: "Value keyword"  */
-#line 1465 "src/Slice/Grammar.y"
+#line 1469 "src/Slice/Grammar.y"
             {}
-#line 3406 "src/Slice/Grammar.cpp"
+#line 3410 "src/Slice/Grammar.cpp"
     break;
 
   case 129: /* type: "Object keyword" '*'  */
-#line 1471 "src/Slice/Grammar.y"
+#line 1475 "src/Slice/Grammar.y"
 {
     yyval = currentUnit->createBuiltin(Builtin::KindObjectProxy);
 }
-#line 3414 "src/Slice/Grammar.cpp"
+#line 3418 "src/Slice/Grammar.cpp"
     break;
 
   case 130: /* type: builtin  */
-#line 1475 "src/Slice/Grammar.y"
+#line 1479 "src/Slice/Grammar.y"
 {
     auto typeName = dynamic_pointer_cast<StringTok>(yyvsp[0]);
     yyval = currentUnit->createBuiltin(Builtin::kindFromString(typeName->v).value());
 }
-#line 3423 "src/Slice/Grammar.cpp"
+#line 3427 "src/Slice/Grammar.cpp"
     break;
 
   case 131: /* type: scoped_name  */
-#line 1480 "src/Slice/Grammar.y"
+#line 1484 "src/Slice/Grammar.y"
 {
     auto scoped = dynamic_pointer_cast<StringTok>(yyvsp[0]);
     yyval = lookupTypeByName(scoped->v, (yylsp[0]), false);
 }
-#line 3432 "src/Slice/Grammar.cpp"
+#line 3436 "src/Slice/Grammar.cpp"
     break;
 
   case 132: /* type: scoped_name '*'  */
-#line 1485 "src/Slice/Grammar.y"
+#line 1489 "src/Slice/Grammar.y"
 {
     auto scoped = dynamic_pointer_cast<StringTok>(yyvsp[-1]);
     yyval = lookupTypeByName(scoped->v, (yylsp[-1]), true);
@@ -3440,19 +3444,19 @@ yyreduce:
     // The span of a proxy type is its interface name's, without the '*'.
     (yyloc) = (yylsp[-1]);
 }
-#line 3444 "src/Slice/Grammar.cpp"
+#line 3448 "src/Slice/Grammar.cpp"
     break;
 
   case 133: /* integer_constant: "integer literal"  */
-#line 1498 "src/Slice/Grammar.y"
+#line 1502 "src/Slice/Grammar.y"
 {
     yyval = yyvsp[0];
 }
-#line 3452 "src/Slice/Grammar.cpp"
+#line 3456 "src/Slice/Grammar.cpp"
     break;
 
   case 134: /* integer_constant: scoped_name  */
-#line 1502 "src/Slice/Grammar.y"
+#line 1506 "src/Slice/Grammar.y"
 {
     auto scoped = dynamic_pointer_cast<StringTok>(yyvsp[0]);
     ContainerPtr cont = currentUnit->currentContainer();
@@ -3534,28 +3538,28 @@ yyreduce:
         yyval = nullptr;
     }
 }
-#line 3538 "src/Slice/Grammar.cpp"
+#line 3542 "src/Slice/Grammar.cpp"
     break;
 
   case 135: /* string_literal: "string literal" string_literal  */
-#line 1589 "src/Slice/Grammar.y"
+#line 1593 "src/Slice/Grammar.y"
 {
     auto str1 = dynamic_pointer_cast<StringTok>(yyvsp[-1]);
     auto str2 = dynamic_pointer_cast<StringTok>(yyvsp[0]);
     str1->v += str2->v;
 }
-#line 3548 "src/Slice/Grammar.cpp"
+#line 3552 "src/Slice/Grammar.cpp"
     break;
 
   case 136: /* string_literal: "string literal"  */
-#line 1595 "src/Slice/Grammar.y"
+#line 1599 "src/Slice/Grammar.y"
 {
 }
-#line 3555 "src/Slice/Grammar.cpp"
+#line 3559 "src/Slice/Grammar.cpp"
     break;
 
   case 137: /* metadata_list: metadata_list ',' string_literal  */
-#line 1603 "src/Slice/Grammar.y"
+#line 1607 "src/Slice/Grammar.y"
 {
     auto str = dynamic_pointer_cast<StringTok>(yyvsp[0]);
     auto metadataList = dynamic_pointer_cast<MetadataListTok>(yyvsp[-2]);
@@ -3565,11 +3569,11 @@ yyreduce:
 
     yyval = metadataList;
 }
-#line 3569 "src/Slice/Grammar.cpp"
+#line 3573 "src/Slice/Grammar.cpp"
     break;
 
   case 138: /* metadata_list: string_literal  */
-#line 1613 "src/Slice/Grammar.y"
+#line 1617 "src/Slice/Grammar.y"
 {
     auto str = dynamic_pointer_cast<StringTok>(yyvsp[0]);
     auto metadataList = make_shared<MetadataListTok>();
@@ -3579,11 +3583,11 @@ yyreduce:
 
     yyval = metadataList;
 }
-#line 3583 "src/Slice/Grammar.cpp"
+#line 3587 "src/Slice/Grammar.cpp"
     break;
 
   case 139: /* const_initializer: "integer literal"  */
-#line 1628 "src/Slice/Grammar.y"
+#line 1632 "src/Slice/Grammar.y"
 {
     BuiltinPtr type = currentUnit->createBuiltin(Builtin::KindLong);
     auto intVal = dynamic_pointer_cast<IntegerTok>(yyvsp[0]);
@@ -3592,11 +3596,11 @@ yyreduce:
     auto def = make_shared<ConstDefTok>(type, sstr.str());
     yyval = def;
 }
-#line 3596 "src/Slice/Grammar.cpp"
+#line 3600 "src/Slice/Grammar.cpp"
     break;
 
   case 140: /* const_initializer: "floating-point literal"  */
-#line 1637 "src/Slice/Grammar.y"
+#line 1641 "src/Slice/Grammar.y"
 {
     BuiltinPtr type = currentUnit->createBuiltin(Builtin::KindDouble);
     auto floatVal = dynamic_pointer_cast<FloatingTok>(yyvsp[0]);
@@ -3605,11 +3609,11 @@ yyreduce:
     auto def = make_shared<ConstDefTok>(type, sstr.str());
     yyval = def;
 }
-#line 3609 "src/Slice/Grammar.cpp"
+#line 3613 "src/Slice/Grammar.cpp"
     break;
 
   case 141: /* const_initializer: scoped_name  */
-#line 1646 "src/Slice/Grammar.y"
+#line 1650 "src/Slice/Grammar.y"
 {
     auto scoped = dynamic_pointer_cast<StringTok>(yyvsp[0]);
     ConstDefTokPtr def;
@@ -3644,44 +3648,44 @@ yyreduce:
     }
     yyval = def;
 }
-#line 3648 "src/Slice/Grammar.cpp"
+#line 3652 "src/Slice/Grammar.cpp"
     break;
 
   case 142: /* const_initializer: "string literal"  */
-#line 1681 "src/Slice/Grammar.y"
+#line 1685 "src/Slice/Grammar.y"
 {
     BuiltinPtr type = currentUnit->createBuiltin(Builtin::KindString);
     auto literal = dynamic_pointer_cast<StringTok>(yyvsp[0]);
     auto def = make_shared<ConstDefTok>(type, literal->v);
     yyval = def;
 }
-#line 3659 "src/Slice/Grammar.cpp"
+#line 3663 "src/Slice/Grammar.cpp"
     break;
 
   case 143: /* const_initializer: "false keyword"  */
-#line 1688 "src/Slice/Grammar.y"
+#line 1692 "src/Slice/Grammar.y"
 {
     BuiltinPtr type = currentUnit->createBuiltin(Builtin::KindBool);
     auto literal = dynamic_pointer_cast<StringTok>(yyvsp[0]);
     auto def = make_shared<ConstDefTok>(type, "false");
     yyval = def;
 }
-#line 3670 "src/Slice/Grammar.cpp"
+#line 3674 "src/Slice/Grammar.cpp"
     break;
 
   case 144: /* const_initializer: "true keyword"  */
-#line 1695 "src/Slice/Grammar.y"
+#line 1699 "src/Slice/Grammar.y"
 {
     BuiltinPtr type = currentUnit->createBuiltin(Builtin::KindBool);
     auto literal = dynamic_pointer_cast<StringTok>(yyvsp[0]);
     auto def = make_shared<ConstDefTok>(type, "true");
     yyval = def;
 }
-#line 3681 "src/Slice/Grammar.cpp"
+#line 3685 "src/Slice/Grammar.cpp"
     break;
 
   case 145: /* const_def: "const keyword" metadata type definition_name '=' const_initializer  */
-#line 1707 "src/Slice/Grammar.y"
+#line 1711 "src/Slice/Grammar.y"
 {
     auto metadata = dynamic_pointer_cast<MetadataListTok>(yyvsp[-4]);
     auto const_type = dynamic_pointer_cast<Type>(yyvsp[-3]);
@@ -3700,20 +3704,20 @@ yyreduce:
     addReference(constant, (yylsp[0]), dynamic_pointer_cast<Contained>(constant->valueType()));
     yyval = constant;
 }
-#line 3704 "src/Slice/Grammar.cpp"
+#line 3708 "src/Slice/Grammar.cpp"
     break;
 
   case 146: /* unscoped_definition_name: "identifier"  */
-#line 1731 "src/Slice/Grammar.y"
+#line 1735 "src/Slice/Grammar.y"
 {
     // All good, this is a valid identifier.
     yyval = yyvsp[0];
 }
-#line 3713 "src/Slice/Grammar.cpp"
+#line 3717 "src/Slice/Grammar.cpp"
     break;
 
   case 147: /* unscoped_definition_name: keyword  */
-#line 1736 "src/Slice/Grammar.y"
+#line 1740 "src/Slice/Grammar.y"
 {
     // If an un-escaped keyword was used as an identifier, we emit an error,
     // but continue along, pretending like the user escaped the keyword.
@@ -3721,201 +3725,201 @@ yyreduce:
     currentUnit->error((yylsp[0]), "keyword '" + ident->v + "' cannot be used as a name");
     yyval = ident;
 }
-#line 3725 "src/Slice/Grammar.cpp"
+#line 3729 "src/Slice/Grammar.cpp"
     break;
 
   case 148: /* unscoped_definition_name: %empty  */
-#line 1744 "src/Slice/Grammar.y"
+#line 1748 "src/Slice/Grammar.y"
 {
     // If the user forgot to give a name to a Slice definition, we emit an error,
     // but continue along, returning an empty string instead of an identifier.
     currentUnit->error((yyloc), "missing name");
     yyval = make_shared<StringTok>();
 }
-#line 3736 "src/Slice/Grammar.cpp"
+#line 3740 "src/Slice/Grammar.cpp"
     break;
 
   case 149: /* definition_name: unscoped_definition_name  */
-#line 1755 "src/Slice/Grammar.y"
+#line 1759 "src/Slice/Grammar.y"
                            {}
-#line 3742 "src/Slice/Grammar.cpp"
+#line 3746 "src/Slice/Grammar.cpp"
     break;
 
   case 150: /* definition_name: "scoped identifier"  */
-#line 1757 "src/Slice/Grammar.y"
+#line 1761 "src/Slice/Grammar.y"
 {
     // Report the bad identifier, but continue anyways for recovery purposes.
     auto ident = dynamic_pointer_cast<StringTok>(yyvsp[0]);
     currentUnit->error((yylsp[0]), "definition names cannot be scoped: '" + (ident->v) + "'");
     yyval = ident;
 }
-#line 3753 "src/Slice/Grammar.cpp"
+#line 3757 "src/Slice/Grammar.cpp"
     break;
 
   case 151: /* keyword: "module keyword"  */
-#line 1768 "src/Slice/Grammar.y"
+#line 1772 "src/Slice/Grammar.y"
              {}
-#line 3759 "src/Slice/Grammar.cpp"
+#line 3763 "src/Slice/Grammar.cpp"
     break;
 
   case 152: /* keyword: "class keyword"  */
-#line 1769 "src/Slice/Grammar.y"
+#line 1773 "src/Slice/Grammar.y"
             {}
-#line 3765 "src/Slice/Grammar.cpp"
+#line 3769 "src/Slice/Grammar.cpp"
     break;
 
   case 153: /* keyword: "interface keyword"  */
-#line 1770 "src/Slice/Grammar.y"
+#line 1774 "src/Slice/Grammar.y"
                 {}
-#line 3771 "src/Slice/Grammar.cpp"
+#line 3775 "src/Slice/Grammar.cpp"
     break;
 
   case 154: /* keyword: "exception keyword"  */
-#line 1771 "src/Slice/Grammar.y"
+#line 1775 "src/Slice/Grammar.y"
                 {}
-#line 3777 "src/Slice/Grammar.cpp"
+#line 3781 "src/Slice/Grammar.cpp"
     break;
 
   case 155: /* keyword: "struct keyword"  */
-#line 1772 "src/Slice/Grammar.y"
+#line 1776 "src/Slice/Grammar.y"
              {}
-#line 3783 "src/Slice/Grammar.cpp"
+#line 3787 "src/Slice/Grammar.cpp"
     break;
 
   case 156: /* keyword: "sequence keyword"  */
-#line 1773 "src/Slice/Grammar.y"
+#line 1777 "src/Slice/Grammar.y"
                {}
-#line 3789 "src/Slice/Grammar.cpp"
+#line 3793 "src/Slice/Grammar.cpp"
     break;
 
   case 157: /* keyword: "dictionary keyword"  */
-#line 1774 "src/Slice/Grammar.y"
+#line 1778 "src/Slice/Grammar.y"
                  {}
-#line 3795 "src/Slice/Grammar.cpp"
+#line 3799 "src/Slice/Grammar.cpp"
     break;
 
   case 158: /* keyword: "enum keyword"  */
-#line 1775 "src/Slice/Grammar.y"
+#line 1779 "src/Slice/Grammar.y"
            {}
-#line 3801 "src/Slice/Grammar.cpp"
+#line 3805 "src/Slice/Grammar.cpp"
     break;
 
   case 159: /* keyword: "out keyword"  */
-#line 1776 "src/Slice/Grammar.y"
+#line 1780 "src/Slice/Grammar.y"
           {}
-#line 3807 "src/Slice/Grammar.cpp"
+#line 3811 "src/Slice/Grammar.cpp"
     break;
 
   case 160: /* keyword: "extends keyword"  */
-#line 1777 "src/Slice/Grammar.y"
+#line 1781 "src/Slice/Grammar.y"
               {}
-#line 3813 "src/Slice/Grammar.cpp"
+#line 3817 "src/Slice/Grammar.cpp"
     break;
 
   case 161: /* keyword: "throws keyword"  */
-#line 1778 "src/Slice/Grammar.y"
+#line 1782 "src/Slice/Grammar.y"
              {}
-#line 3819 "src/Slice/Grammar.cpp"
+#line 3823 "src/Slice/Grammar.cpp"
     break;
 
   case 162: /* keyword: "void keyword"  */
-#line 1779 "src/Slice/Grammar.y"
+#line 1783 "src/Slice/Grammar.y"
            {}
-#line 3825 "src/Slice/Grammar.cpp"
+#line 3829 "src/Slice/Grammar.cpp"
     break;
 
   case 163: /* keyword: "bool keyword"  */
-#line 1780 "src/Slice/Grammar.y"
+#line 1784 "src/Slice/Grammar.y"
            {}
-#line 3831 "src/Slice/Grammar.cpp"
+#line 3835 "src/Slice/Grammar.cpp"
     break;
 
   case 164: /* keyword: "byte keyword"  */
-#line 1781 "src/Slice/Grammar.y"
+#line 1785 "src/Slice/Grammar.y"
            {}
-#line 3837 "src/Slice/Grammar.cpp"
+#line 3841 "src/Slice/Grammar.cpp"
     break;
 
   case 165: /* keyword: "short keyword"  */
-#line 1782 "src/Slice/Grammar.y"
+#line 1786 "src/Slice/Grammar.y"
             {}
-#line 3843 "src/Slice/Grammar.cpp"
+#line 3847 "src/Slice/Grammar.cpp"
     break;
 
   case 166: /* keyword: "int keyword"  */
-#line 1783 "src/Slice/Grammar.y"
+#line 1787 "src/Slice/Grammar.y"
           {}
-#line 3849 "src/Slice/Grammar.cpp"
+#line 3853 "src/Slice/Grammar.cpp"
     break;
 
   case 167: /* keyword: "long keyword"  */
-#line 1784 "src/Slice/Grammar.y"
+#line 1788 "src/Slice/Grammar.y"
            {}
-#line 3855 "src/Slice/Grammar.cpp"
+#line 3859 "src/Slice/Grammar.cpp"
     break;
 
   case 168: /* keyword: "float keyword"  */
-#line 1785 "src/Slice/Grammar.y"
+#line 1789 "src/Slice/Grammar.y"
             {}
-#line 3861 "src/Slice/Grammar.cpp"
+#line 3865 "src/Slice/Grammar.cpp"
     break;
 
   case 169: /* keyword: "double keyword"  */
-#line 1786 "src/Slice/Grammar.y"
+#line 1790 "src/Slice/Grammar.y"
              {}
-#line 3867 "src/Slice/Grammar.cpp"
+#line 3871 "src/Slice/Grammar.cpp"
     break;
 
   case 170: /* keyword: "string keyword"  */
-#line 1787 "src/Slice/Grammar.y"
+#line 1791 "src/Slice/Grammar.y"
              {}
-#line 3873 "src/Slice/Grammar.cpp"
+#line 3877 "src/Slice/Grammar.cpp"
     break;
 
   case 171: /* keyword: "Object keyword"  */
-#line 1788 "src/Slice/Grammar.y"
+#line 1792 "src/Slice/Grammar.y"
              {}
-#line 3879 "src/Slice/Grammar.cpp"
+#line 3883 "src/Slice/Grammar.cpp"
     break;
 
   case 172: /* keyword: "const keyword"  */
-#line 1789 "src/Slice/Grammar.y"
+#line 1793 "src/Slice/Grammar.y"
             {}
-#line 3885 "src/Slice/Grammar.cpp"
+#line 3889 "src/Slice/Grammar.cpp"
     break;
 
   case 173: /* keyword: "false keyword"  */
-#line 1790 "src/Slice/Grammar.y"
+#line 1794 "src/Slice/Grammar.y"
             {}
-#line 3891 "src/Slice/Grammar.cpp"
+#line 3895 "src/Slice/Grammar.cpp"
     break;
 
   case 174: /* keyword: "true keyword"  */
-#line 1791 "src/Slice/Grammar.y"
+#line 1795 "src/Slice/Grammar.y"
            {}
-#line 3897 "src/Slice/Grammar.cpp"
+#line 3901 "src/Slice/Grammar.cpp"
     break;
 
   case 175: /* keyword: "idempotent keyword"  */
-#line 1792 "src/Slice/Grammar.y"
+#line 1796 "src/Slice/Grammar.y"
                  {}
-#line 3903 "src/Slice/Grammar.cpp"
+#line 3907 "src/Slice/Grammar.cpp"
     break;
 
   case 176: /* keyword: "optional keyword"  */
-#line 1793 "src/Slice/Grammar.y"
+#line 1797 "src/Slice/Grammar.y"
                {}
-#line 3909 "src/Slice/Grammar.cpp"
+#line 3913 "src/Slice/Grammar.cpp"
     break;
 
   case 177: /* keyword: "Value keyword"  */
-#line 1794 "src/Slice/Grammar.y"
+#line 1798 "src/Slice/Grammar.y"
             {}
-#line 3915 "src/Slice/Grammar.cpp"
+#line 3919 "src/Slice/Grammar.cpp"
     break;
 
 
-#line 3919 "src/Slice/Grammar.cpp"
+#line 3923 "src/Slice/Grammar.cpp"
 
       default: break;
     }
@@ -4144,7 +4148,7 @@ yyreturnlab:
   return yyresult;
 }
 
-#line 1797 "src/Slice/Grammar.y"
+#line 1801 "src/Slice/Grammar.y"
 
 
 // NOLINTEND
