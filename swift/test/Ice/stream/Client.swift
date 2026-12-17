@@ -605,6 +605,24 @@ public class Client: TestHelperI, @unchecked Sendable {
         }
         writer.writeLine("ok")
 
+        writer.write("testing class reference in an exception without class instances... ")
+        do {
+            // A 1.0 exception with usesClasses false: no instance follows the slice that references instance 1.
+            outS = Ice.OutputStream(encoding: Ice.Encoding_1_0, format: .compactFormat)
+            outS.write(false)
+            outS.write("::Test::MyException")
+            outS.write(Int32(8))  // the size of the slice: this size and the class reference
+            outS.write(Int32(-1))
+            let data = outS.finished()
+
+            inS = Ice.InputStream(communicator: communicator, encoding: Ice.Encoding_1_0, bytes: data)
+            do {
+                try inS.throwException()
+                try test(false)
+            } catch is Ice.MarshalException {}
+        }
+        writer.writeLine("ok")
+
         writer.write("testing class instance index validation... ")
         do {
             // The 1.1 encoding gives index 2 to the first instance, so no instance has this index yet.

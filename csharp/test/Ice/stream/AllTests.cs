@@ -1012,6 +1012,29 @@ public class AllTests : global::Test.AllTests
 
         output.WriteLine("ok");
 
+        output.Write("testing class reference in an exception without class instances... ");
+        output.Flush();
+        {
+            // A 1.0 exception with usesClasses false: no instance follows the slice that references instance 1.
+            outS = new Ice.OutputStream(Ice.Util.Encoding_1_0);
+            outS.writeBool(false);
+            outS.writeString("::Test::MyException");
+            outS.writeInt(8); // the size of the slice: this size and the class reference
+            outS.writeInt(-1);
+            byte[] data = outS.finished();
+            inS = new Ice.InputStream(communicator, Ice.Util.Encoding_1_0, data);
+            try
+            {
+                inS.throwException();
+                test(false);
+            }
+            catch (Ice.MarshalException)
+            {
+            }
+        }
+
+        output.WriteLine("ok");
+
         output.Write("testing class instance index validation... ");
         output.Flush();
         {

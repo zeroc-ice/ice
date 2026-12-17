@@ -72,6 +72,8 @@ classdef (Hidden) EncapsDecoder10 < IceInternal.EncapsDecoder
                     ex = ex.iceRead(obj.is);
                     if usesClasses
                         obj.readPendingValues();
+                    elseif obj.patchMap.numEntries > 0
+                        throw(Ice.MarshalException('received a user exception with an unexpected class reference'));
                     end
                     ex = ex.icePostUnmarshal();
                     throw(ex);

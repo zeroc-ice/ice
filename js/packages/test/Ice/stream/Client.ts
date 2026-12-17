@@ -691,6 +691,24 @@ export class Client extends TestHelper {
         }
         out.writeLine("ok");
 
+        out.write("testing class reference in an exception without class instances... ");
+        {
+            // A 1.0 exception with usesClasses false: no instance follows the slice that references instance 1.
+            const outS = new Ice.OutputStream(Ice.Encoding_1_0);
+            outS.writeBool(false);
+            outS.writeString("::Test::MyException");
+            outS.writeInt(8); // the size of the slice: this size and the class reference
+            outS.writeInt(-1);
+            const inS = new Ice.InputStream(communicator, Ice.Encoding_1_0, outS.finished());
+            try {
+                inS.throwException();
+                test(false);
+            } catch (ex) {
+                test(ex instanceof Ice.MarshalException);
+            }
+        }
+        out.writeLine("ok");
+
         out.write("testing class instance index validation... ");
         {
             // The 1.1 encoding gives index 2 to the first instance, so no instance has this index yet.

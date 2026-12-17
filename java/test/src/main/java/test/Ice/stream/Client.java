@@ -727,6 +727,28 @@ public class Client extends TestHelper {
 
             printWriter.println("ok");
 
+            printWriter.print("testing class reference in an exception without class instances... ");
+            printWriter.flush();
+            {
+                // A 1.0 exception with usesClasses false: no instance follows the slice that references instance 1.
+                out = new OutputStream(Util.Encoding_1_0);
+                out.writeBool(false);
+                out.writeString("::Test::MyException");
+                out.writeInt(8); // the size of the slice: this size and the class reference
+                out.writeInt(-1);
+                byte[] data = out.finished();
+                in = new InputStream(communicator, Util.Encoding_1_0, data);
+                try {
+                    in.throwException();
+                    test(false);
+                } catch (MarshalException ex) {
+                } catch (UserException ex) {
+                    test(false);
+                }
+            }
+
+            printWriter.println("ok");
+
             printWriter.print("testing class instance index validation... ");
             printWriter.flush();
             {

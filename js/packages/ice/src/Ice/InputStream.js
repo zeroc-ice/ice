@@ -232,6 +232,8 @@ class EncapsDecoder10 extends EncapsDecoder {
                 userEx._read(this._stream);
                 if (usesClasses) {
                     this.readPendingValues();
+                } else if (this._patchMap !== null && this._patchMap.size !== 0) {
+                    throw new MarshalException("received a user exception with an unexpected class reference");
                 }
                 throw userEx;
 
