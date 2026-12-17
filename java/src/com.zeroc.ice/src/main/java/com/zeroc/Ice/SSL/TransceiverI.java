@@ -110,7 +110,8 @@ final class TransceiverI implements Transceiver {
 
     @Override
     public void close() {
-        if (_engine != null) {
+        // _netOutput is null when initialize failed after it created the engine: no handshake message was sent.
+        if (_engine != null && _netOutput != null) {
             try {
                 // Send the close_notify message.
                 _engine.closeOutbound();
