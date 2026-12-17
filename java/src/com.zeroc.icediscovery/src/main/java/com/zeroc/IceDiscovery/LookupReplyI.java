@@ -13,11 +13,13 @@ class LookupReplyI implements LookupReply {
 
     @Override
     public void foundObjectById(Identity id, ObjectPrx proxy, Current current) {
+        ObjectPrx.checkNotNull(proxy, current);
         _lookup.foundObject(id, current.id.name, proxy);
     }
 
     @Override
     public void foundAdapterById(String adapterId, ObjectPrx proxy, boolean isReplicaGroup, Current current) {
+        ObjectPrx.checkNotNull(proxy, current);
         _lookup.foundAdapter(adapterId, current.id.name, proxy, isReplicaGroup);
     }
 
