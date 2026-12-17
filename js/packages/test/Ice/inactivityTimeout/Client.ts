@@ -94,7 +94,9 @@ export class Client extends TestHelper {
             // We configure a low idle timeout to make sure we send heartbeats frequently. It's the sending of the
             // heartbeats that schedules the inactivity timer task.
             properties.setProperty("Ice.Connection.Client.IdleTimeout", "1");
-            // A heartbeat delayed by a busy machine must not abort the connection.
+            // The idle check aborts a connection that reads nothing for the duration of the idle timeout. We disable
+            // this check because this test needs only the heartbeats, and a busy machine can delay a heartbeat long
+            // enough to trip the check.
             properties.setProperty("Ice.Connection.Client.EnableIdleCheck", "0");
             properties.setProperty("Ice.Connection.Client.InactivityTimeout", "3");
             [communicator] = this.initialize(properties);
