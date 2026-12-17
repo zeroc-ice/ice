@@ -583,6 +583,11 @@ LookupReplyI::LookupReplyI(const LookupIPtr& lookup) : _lookup(lookup)
 void
 LookupReplyI::foundObjectById(Identity id, shared_ptr<ObjectPrx> proxy, const Current& current)
 {
+    if(!proxy)
+    {
+        // A lookup reply carries the proxy that was found: ignore a reply without one.
+        return;
+    }
     _lookup->foundObject(id, current.id.name, proxy);
 }
 
@@ -590,12 +595,22 @@ void
 LookupReplyI::foundAdapterById(string adapterId, shared_ptr<ObjectPrx> proxy, bool isReplicaGroup,
                                const Current& current)
 {
+    if(!proxy)
+    {
+        // A lookup reply carries the proxy that was found: ignore a reply without one.
+        return;
+    }
     _lookup->foundAdapter(adapterId, current.id.name, proxy, isReplicaGroup);
 }
 #else
 void
 LookupReplyI::foundObjectById(const Identity& id, const ObjectPrxPtr& proxy, const Current& current)
 {
+    if(!proxy)
+    {
+        // A lookup reply carries the proxy that was found: ignore a reply without one.
+        return;
+    }
     _lookup->foundObject(id, current.id.name, proxy);
 }
 
@@ -603,6 +618,11 @@ void
 LookupReplyI::foundAdapterById(const string& adapterId, const ObjectPrxPtr& proxy, bool isReplicaGroup,
                                const Current& current)
 {
+    if(!proxy)
+    {
+        // A lookup reply carries the proxy that was found: ignore a reply without one.
+        return;
+    }
     _lookup->foundAdapter(adapterId, current.id.name, proxy, isReplicaGroup);
 }
 #endif

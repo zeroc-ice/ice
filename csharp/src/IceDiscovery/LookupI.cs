@@ -564,11 +564,21 @@ namespace IceDiscovery
 
         public override void foundObjectById(Ice.Identity id, Ice.ObjectPrx proxy, Ice.Current c)
         {
+            if(proxy == null)
+            {
+                // A lookup reply carries the proxy that was found: ignore a reply without one.
+                return;
+            }
             _lookup.foundObject(id, c.id.name, proxy);
         }
 
         public override void foundAdapterById(string adapterId, Ice.ObjectPrx proxy, bool isReplicaGroup, Ice.Current c)
         {
+            if(proxy == null)
+            {
+                // A lookup reply carries the proxy that was found: ignore a reply without one.
+                return;
+            }
             _lookup.foundAdapter(adapterId, c.id.name, proxy, isReplicaGroup);
         }
 

@@ -14,6 +14,11 @@ class LookupReplyI implements LookupReply
     @Override
     public void foundObjectById(com.zeroc.Ice.Identity id, com.zeroc.Ice.ObjectPrx proxy, com.zeroc.Ice.Current current)
     {
+        if(proxy == null)
+        {
+            // A lookup reply carries the proxy that was found: ignore a reply without one.
+            return;
+        }
         _lookup.foundObject(id, current.id.name, proxy);
     }
 
@@ -21,6 +26,11 @@ class LookupReplyI implements LookupReply
     public void foundAdapterById(String adapterId, com.zeroc.Ice.ObjectPrx proxy, boolean isReplicaGroup,
                                  com.zeroc.Ice.Current current)
     {
+        if(proxy == null)
+        {
+            // A lookup reply carries the proxy that was found: ignore a reply without one.
+            return;
+        }
         _lookup.foundAdapter(adapterId, current.id.name, proxy, isReplicaGroup);
     }
 
