@@ -104,14 +104,17 @@ them.
   facets (`Ice.Admin`) can change properties and shut down the process. These are code-execution or full-control
   privileges by design; something only reachable with them is not a vulnerability unless an untrusted party can reach
   it.
-- **The back end of a Glacier2 router**: the servers the router forwards requests to, which call back their clients
-  through the router's server endpoints (`Glacier2.Server.Endpoints`), and the session managers and permissions
-  verifiers. A `Glacier2::SessionManager` or `Glacier2::SSLSessionManager` is called only by Glacier2 routers; a
-  `Glacier2::PermissionsVerifier` or `Glacier2::SSLPermissionsVerifier` only by Glacier2 routers and IceGrid
-  registries. This includes the session managers of the IceGrid registry (`IceGrid.Registry.SessionManager.Endpoints`
-  and `IceGrid.Registry.AdminSessionManager.Endpoints`): they create a session for the user ID or certificate they are
-  given, with no check of their own, because the router has already authenticated the user. The `SessionControl`
-  object given to a session manager is trusted too.
+- **The servers behind a Glacier2 router**: the router forwards the requests of its clients to these servers, and
+  they call back the clients through the router's server endpoints (`Glacier2.Server.Endpoints`).
+- **The callers of Glacier2 session managers**: a `Glacier2::SessionManager` or `Glacier2::SSLSessionManager` is
+  called only by Glacier2 routers, and the `SessionControl` object it is given is trusted too. This includes the
+  session managers of the IceGrid registry (`IceGrid.Registry.SessionManager.Endpoints` and
+  `IceGrid.Registry.AdminSessionManager.Endpoints`): they create a session for the user ID or certificate they are
+  given, with no check of their own, because the router has already authenticated the user.
+- **The callers of permissions verifiers**: a `Glacier2::PermissionsVerifier` or `Glacier2::SSLPermissionsVerifier`
+  is called only by Glacier2 routers and IceGrid registries. The credentials it checks (a user ID and a password, or
+  the certificates of a TLS connection) are not trusted, however: they come from the client that creates the
+  session.
 - **The callers of the IceGrid registry's server and internal endpoints, and of the IceGrid nodes' endpoints**: the
   servers of a deployment use the registry's server endpoints (`IceGrid.Registry.Server.Endpoints`) to register the
   endpoints of their object adapters; nodes and registry replicas use its internal endpoints
