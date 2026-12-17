@@ -48,7 +48,8 @@ case "$1" in
         echo "use, but not the test code itself."
         echo "The script builds the current working directory and these extensions with code coverage instrumentation,"
         echo "runs every Slice compiler on every Slice file, runs the tests of C++ and of these language mappings, and"
-        echo "generates the report in coverage/html. It needs the Python, Ruby, and PHP toolchains, and on macOS Swift's."
+        echo "generates the report in coverage/html. It needs the Python, Ruby, and PHP toolchains, and on macOS the Swift"
+        echo "toolchain."
         echo ""
         echo "example:"
         echo "  cd cpp && ../scripts/generate-cpp-code-coverage.sh"
@@ -119,15 +120,23 @@ set --
 for object in lib/lib*.dylib lib/*/lib*.so* bin/* $(find test -path '*/build/*' -type f) \
     ../python/python/IcePy*.so ../ruby/ruby/IceRuby.* ../php/lib/ice.so ../swift/test/.build/debug/TestDriver; do
     if [ -f "$object" ] && [ ! -L "$object" ] && [ -x "$object" ]; then
-        set -- "$@" -object "$object"
+        # llvm-cov takes the first object as a plain argument, and the others with -object.
+        if [ $# -eq 0 ]; then
+            set -- "$object"
+        else
+            set -- "$@" -object "$object"
+        fi
     fi
 done
 
 echo "Generating coverage report..."
-# Clang instruments the Homebrew headers too, since they aren't system headers.
-ignore="^(/opt/homebrew|${PWD}/(test|.*/generated))/"
+# Clang also instruments third-party headers that aren't system headers, such as those of Homebrew, Python, Ruby, and
+# PHP, so the report keeps only the files under the repository root. It leaves out the test code, the generated code,
+# and the copies of the C++ headers that the Swift build unpacks from the xcframeworks.
+root=$(cd .. && pwd)
+ignore="^(${PWD}/(test|.*/generated)|${root}/swift/test/\.build)/"
 llvm_cov show "$@" -instr-profile=coverage/default.profdata -format=html -ignore-filename-regex="$ignore" \
-    -output-dir=coverage/html
-llvm_cov report "$@" -instr-profile=coverage/default.profdata -ignore-filename-regex="$ignore" \
+    -output-dir=coverage/html "$root"
+llvm_cov report "$@" -instr-profile=coverage/default.profdata -ignore-filename-regex="$ignore" "$root" \
     > coverage/report.txt
 echo "Coverage report generated in coverage/html/index.html"
