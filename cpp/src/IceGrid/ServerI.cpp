@@ -2003,14 +2003,23 @@ ServerI::terminated(const string& msg, int status)
 void
 ServerI::shutdown()
 {
-    Lock sync(*this);
-    assert(_state == ServerI::Inactive);
-    assert(!_destroy);
-    assert(!_stop);
-    assert(!_load);
-    assert(!_patch);
-    assert(!_start);
-    _timerTask = 0;
+    ServerAdapterDict adpts;
+    {
+        Lock sync(*this);
+        assert(_state == ServerI::Inactive);
+        assert(!_destroy);
+        assert(!_stop);
+        assert(!_load);
+        assert(!_patch);
+        assert(!_start);
+        _timerTask = 0;
+        adpts = _adapters;
+    }
+
+    for(ServerAdapterDict::const_iterator p = adpts.begin(); p != adpts.end(); ++p)
+    {
+        p->second->detachServer();
+    }
 }
 
 void

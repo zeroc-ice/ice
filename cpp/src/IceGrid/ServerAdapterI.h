@@ -15,18 +15,23 @@ class NodeI;
 typedef IceUtil::Handle<NodeI> NodeIPtr;
 
 class ServerI;
+typedef IceUtil::Handle<ServerI> ServerIPtr;
 
 class ServerAdapterI : public Adapter, public IceUtil::Mutex
 {
 public:
 
-    ServerAdapterI(const NodeIPtr&, ServerI*, const std::string&, const AdapterPrx&, const std::string&, bool);
+    ServerAdapterI(const NodeIPtr&, const ServerIPtr&, const std::string&, const AdapterPrx&, const std::string&, bool);
     virtual ~ServerAdapterI();
 
     virtual void activate_async(const AMD_Adapter_activatePtr& cb, const Ice::Current&);
     virtual Ice::ObjectPrx getDirectProxy(const Ice::Current&) const;
     virtual void setDirectProxy(const ::Ice::ObjectPrx&, const ::Ice::Current&);
     void destroy();
+
+    // Releases the server. The operations of this adapter throw ObjectNotExistException afterwards.
+    void detachServer();
+
     void updateEnabled();
     void clear();
     void activationFailed(const std::string&);
@@ -41,7 +46,10 @@ private:
     const std::string _serverId;
     const std::string _id;
     const std::string _replicaId;
-    ServerI* _server;
+
+    // The server and this adapter reference each other: the server calls detachServer to break this cycle when it
+    // no longer needs this adapter. Null once detached. Protected by the mutex.
+    ServerIPtr _server;
 
     Ice::ObjectPrx _proxy;
     bool _enabled;
