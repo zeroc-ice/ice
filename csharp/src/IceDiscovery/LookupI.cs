@@ -569,11 +569,17 @@ internal class LookupReplyI : LookupReplyDisp_
 {
     public LookupReplyI(LookupI lookup) => _lookup = lookup;
 
-    public override void foundObjectById(Ice.Identity id, Ice.ObjectPrx proxy, Ice.Current c) =>
+    public override void foundObjectById(Ice.Identity id, Ice.ObjectPrx proxy, Ice.Current c)
+    {
+        Ice.ObjectPrx.checkNotNull(proxy, c);
         _lookup.foundObject(id, c.id.name, proxy);
+    }
 
-    public override void foundAdapterById(string adapterId, Ice.ObjectPrx proxy, bool isReplicaGroup, Ice.Current c) =>
+    public override void foundAdapterById(string adapterId, Ice.ObjectPrx proxy, bool isReplicaGroup, Ice.Current c)
+    {
+        Ice.ObjectPrx.checkNotNull(proxy, c);
         _lookup.foundAdapter(adapterId, c.id.name, proxy, isReplicaGroup);
+    }
 
     private readonly LookupI _lookup;
 }
