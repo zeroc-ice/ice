@@ -810,7 +810,12 @@ public:
         {
             throwUnmarshalOutOfBoundsException(__FILE__, __LINE__);
         }
-        v = (0 != *i++);
+        const Byte value = *i++;
+        if(value > 1)
+        {
+            IceInternal::Ex::throwMarshalException(__FILE__, __LINE__, "invalid bool value");
+        }
+        v = value == 1;
     }
 
     /**

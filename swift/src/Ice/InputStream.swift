@@ -515,6 +515,20 @@ public extension InputStream {
     /// - returns: `Bool` - The boolean value read from the stream.
     func read() throws -> Bool {
         let value: UInt8 = try read()
+        return try InputStream.decodeBool(value)
+    }
+
+    /// Decodes a boolean value.
+    ///
+    /// - parameter value: `UInt8` - The encoded value.
+    ///
+    /// - returns: `Bool` - The boolean value.
+    ///
+    /// - throws: `MarshalException` when the encoded value is not 0 or 1.
+    private static func decodeBool(_ value: UInt8) throws -> Bool {
+        guard value <= 1 else {
+            throw MarshalException(reason: "invalid bool value")
+        }
         return value == 1
     }
 
@@ -536,18 +550,9 @@ public extension InputStream {
     func read() throws -> [Bool] {
         let sz = try readAndCheckSeqSize(minSize: 1)
 
-        if sz == 0 {
-            return [Bool]()
-        } else if MemoryLayout<Bool>.size == 1, MemoryLayout<Bool>.stride == 1 {
-            // Copy directly from bytes to array
-            var a = [Bool](repeating: false, count: sz)
-            pos += a.withUnsafeMutableBufferPointer { buf in
-                self.data.copyBytes(to: buf, from: self.pos ..< self.pos + sz)
-            }
-            return a
-        } else {
-            fatalError("Unsupported Bool memory layout")
-        }
+        let a = try data[pos ..< pos + sz].map(InputStream.decodeBool)
+        pos += sz
+        return a
     }
 
     /// Reads an optional sequence of boolean value from the stream.
