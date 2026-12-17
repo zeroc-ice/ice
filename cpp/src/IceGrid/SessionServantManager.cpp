@@ -126,8 +126,16 @@ SessionServantManager::setSessionControl(
     auto p = _sessions.find(session);
     assert(p != _sessions.end());
 
+    optional<Glacier2::IdentitySetPrx> identitySet = ctl->identities();
+    if (!identitySet)
+    {
+        // The Slice definition of SessionControl says this proxy is never null, and the generated code does not
+        // enforce it.
+        throw Ice::MarshalException{__FILE__, __LINE__, "SessionControl::identities returned a null proxy"};
+    }
+
     p->second.sessionControl = ctl;
-    p->second.identitySet = ctl->identities();
+    p->second.identitySet = std::move(identitySet);
 
     //
     // Allow invocations on the session servants and the given objects.
@@ -139,7 +147,12 @@ SessionServantManager::setSessionControl(
     // Allow invocations on server admin objects.
     if (!p->second.category.empty() && _serverAdminRouter)
     {
-        ctl->categories()->add(Ice::StringSeq{_serverAdminCategory});
+        optional<Glacier2::StringSetPrx> categories = ctl->categories();
+        if (!categories)
+        {
+            throw Ice::MarshalException{__FILE__, __LINE__, "SessionControl::categories returned a null proxy"};
+        }
+        categories->add(Ice::StringSeq{_serverAdminCategory});
     }
 }
 
