@@ -1718,11 +1718,8 @@ const_def
         value->valueAsString,
         @6);
     addReference(constant, @3, const_type);
-    if (constant)
-    {
-        // The type of a literal is a built-in type, which the literal does not name.
-        addReference(constant, @6, dynamic_pointer_cast<Contained>(constant->valueType()));
-    }
+    // The type of a literal is a built-in type, which the literal does not name.
+    addReference(constant, @6, dynamic_pointer_cast<Contained>(constant->valueType()));
     $$ = constant;
 }
 ;
@@ -1830,7 +1827,7 @@ namespace
 
     void addReference(const ContainedPtr& element, const SourceSpan& span, const SyntaxTreeBasePtr& definition)
     {
-        if (element && definition)
+        if (definition)
         {
             element->addReference(span, definition);
         }
