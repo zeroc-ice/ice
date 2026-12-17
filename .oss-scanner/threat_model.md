@@ -23,10 +23,15 @@ Ice has two trust domains:
 
 - **Untrusted**: a party that may be hostile.
 - **Trusted**: a party that runs no hostile code. Trusted parties can have different levels of access, such as
-  administrator or not, and they can be misconfigured or have bugs.
+  administrator or not.
 
 A vulnerability is a problem that an untrusted party can cause. A problem that needs a hostile party in the trusted
 domain, whether that party sends a request or a reply, is hardening and not a vulnerability.
+
+The trusted domain can still have bugs, and they are worth reporting: a bug in the code of a service, or a
+misconfiguration that leads to a crash or another failure. The report says what a trusted party does, or how it is
+misconfigured, to cause the problem. Severity does not depend on whether a problem is a vulnerability: a simple
+misconfiguration in the trusted domain that leads to a crash is a high-severity bug, and not a vulnerability.
 
 ## The untrusted domain
 
@@ -161,13 +166,13 @@ unmarshaling bug.
 
 ## How we rate severity
 
-Rate by what an untrusted peer can do:
+Rate a problem by what it leads to, whether or not it is a vulnerability:
 
 - **Critical**: remote code execution; memory corruption (out-of-bounds write, use-after-free, double free); an
   out-of-bounds read whose content reaches the attacker; a Glacier2 filter or session bypass; TLS certificate
   verification that accepts a certificate it should reject.
 - **High**: a crash of any Ice process, in any language, triggered by a crafted message, including an out-of-bounds
-  read that only crashes.
+  read that only crashes, or by a simple misconfiguration in the trusted domain.
 - **Medium**: resource exhaustion that small input can cause and that `Ice.MessageSizeMax` and the other configured
   limits do not bound.
 - **Low**: denial of service that needs a large amount of traffic or a misconfigured limit; problems confined to the
