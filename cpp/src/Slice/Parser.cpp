@@ -515,6 +515,7 @@ Slice::Builtin::minWireSize() const
         case Kind::Value:
             return 1; // at least one byte (to marshal an index instead of an instance).
     }
+    throw logic_error("invalid builtin kind");
 }
 
 string
@@ -540,6 +541,7 @@ Slice::Builtin::getOptionalFormat() const
         case Kind::Value:
             throw logic_error("called 'getOptionalFormat' on a Value type");
     }
+    throw logic_error("invalid builtin kind");
 }
 
 bool
@@ -2082,6 +2084,8 @@ Slice::Container::validateConstant(
                 }
                 break;
             }
+            default:
+                break;
         }
     }
 

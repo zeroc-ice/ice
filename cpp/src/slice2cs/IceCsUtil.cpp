@@ -715,8 +715,7 @@ Slice::Csharp::writeSequenceMarshalUnmarshalCode(
                 {
                     if (isStack)
                     {
-                        out << nl << "Ice.ObjectPrx?[] " << param << "_tmp = new Ice.ObjectPrx?[" << param
-                            << "_lenx];";
+                        out << nl << "Ice.ObjectPrx?[] " << param << "_tmp = new Ice.ObjectPrx?[" << param << "_lenx];";
                     }
                     else if (isArray)
                     {
@@ -754,8 +753,8 @@ Slice::Csharp::writeSequenceMarshalUnmarshalCode(
                 if (isStack)
                 {
                     out << nl << "global::System.Array.Reverse(" << param << "_tmp);";
-                    out << nl << param << " = new global::System.Collections.Generic." << genericType << "<"
-                        << typeS << ">(" << param << "_tmp);";
+                    out << nl << param << " = new global::System.Collections.Generic." << genericType << "<" << typeS
+                        << ">(" << param << "_tmp);";
                 }
             }
         }
@@ -1233,8 +1232,7 @@ Slice::Csharp::writeOptionalSequenceMarshalUnmarshalCode(
                 }
                 else
                 {
-                    out << nl << "if (" << stream << ".readOptional(" << tag << ", " << getOptionalFormat(seq)
-                        << "))";
+                    out << nl << "if (" << stream << ".readOptional(" << tag << ", " << getOptionalFormat(seq) << "))";
                     out << sb;
                     if (builtin->isVariableLength())
                     {

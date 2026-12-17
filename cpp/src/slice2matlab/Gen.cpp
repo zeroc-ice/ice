@@ -2861,7 +2861,7 @@ CodeVisitor::marshal(
 
         if (b && b->isSimpleType())
         {
-            auto kindSuffix = builtinTable[static_cast<size_t>(builtin->kind())];
+            auto kindSuffix = builtinTable[static_cast<size_t>(b->kind())];
             if (optional)
             {
                 out << nl << stream << ".write" << kindSuffix << "Seq" << "Opt(" << tag << ", " << v << ");";

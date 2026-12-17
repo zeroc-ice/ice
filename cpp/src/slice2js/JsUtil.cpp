@@ -334,8 +334,7 @@ Slice::JavaScript::getHelper(const TypePtr& type, const string& currentJsModule)
             "Ice.DoubleHelper",
             "Ice.StringHelper",
             "Ice.ObjectPrx",
-            "Ice.ObjectHelper"
-        };
+            "Ice.ObjectHelper"};
         return builtinTable[static_cast<size_t>(builtin->kind())];
     }
 
