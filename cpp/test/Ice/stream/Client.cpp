@@ -328,6 +328,53 @@ allTests(Test::TestHelper* helper, const CustomSliceLoaderPtr& customSliceLoader
     }
 
     {
+        // A bool encoded as a byte other than 0 or 1 is rejected.
+        for (byte invalid : {byte{2}, byte{0xff}})
+        {
+            data = {invalid};
+            Ice::InputStream in(communicator, data);
+            try
+            {
+                bool v;
+                in.read(v);
+                test(false);
+            }
+            catch (const Ice::MarshalException&)
+            {
+            }
+
+            data = {byte{3}, byte{0}, byte{1}, invalid};
+            Ice::InputStream in2(communicator, data);
+            try
+            {
+                Ice::BoolSeq arr;
+                in2.read(arr);
+                test(false);
+            }
+            catch (const Ice::MarshalException&)
+            {
+            }
+
+            Ice::InputStream in3(communicator, data);
+            try
+            {
+                pair<const bool*, const bool*> arr;
+                in3.read(arr);
+                test(false);
+            }
+            catch (const Ice::MarshalException&)
+            {
+            }
+        }
+
+        data = {byte{2}, byte{0}, byte{1}};
+        Ice::InputStream in(communicator, data);
+        pair<const bool*, const bool*> arr;
+        in.read(arr);
+        test(arr.second - arr.first == 2 && !arr.first[0] && arr.first[1]);
+    }
+
+    {
         Ice::ByteSeq arr;
         arr.push_back(byte{0x01});
         arr.push_back(byte{0x11});

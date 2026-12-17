@@ -481,7 +481,15 @@ namespace Ice
             {
                 throwUnmarshalOutOfBoundsException(__FILE__, __LINE__);
             }
-            v = (std::byte{0} != *i++);
+            const std::byte value = *i++;
+            if (value > std::byte{1})
+            {
+                IceInternal::Ex::throwMarshalException(
+                    __FILE__,
+                    __LINE__,
+                    std::to_string(static_cast<int>(value)) + " is not a valid bool value");
+            }
+            v = value == std::byte{1};
         }
 
         /// Reads a sequence of boolean values from the stream.

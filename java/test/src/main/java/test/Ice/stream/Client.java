@@ -322,6 +322,25 @@ public class Client extends TestHelper {
             }
 
             {
+                // A bool encoded as a byte other than 0 or 1 is rejected.
+                for (byte invalid : new byte[]{2, (byte) 0xff}) {
+                    in = new InputStream(communicator, new byte[]{invalid});
+                    try {
+                        in.readBool();
+                        test(false);
+                    } catch (MarshalException ex) {
+                    }
+
+                    in = new InputStream(communicator, new byte[]{3, 0, 1, invalid});
+                    try {
+                        in.readBoolSeq();
+                        test(false);
+                    } catch (MarshalException ex) {
+                    }
+                }
+            }
+
+            {
                 final byte[] arr = {(byte) 0x01, (byte) 0x11, (byte) 0x12, (byte) 0x22};
                 out = new OutputStream(communicator);
                 out.writeByteSeq(arr);
