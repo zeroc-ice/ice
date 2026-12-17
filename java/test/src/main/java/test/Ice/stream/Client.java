@@ -417,21 +417,12 @@ public class Client extends TestHelper {
                         test(!Unlisted.deserialized);
                     }
 
-                    // A rejected class is not initialized, including when only the class loader of the Ice classes
-                    // finds it. Unloaded has the serialized form of Unlisted, and a name of the same length.
-                    byte[] unloaded =
-                        new String(unlisted, StandardCharsets.ISO_8859_1)
-                            .replace("Serialize.Unlisted", "Serialize.Unloaded")
-                            .getBytes(StandardCharsets.ISO_8859_1);
-                    test(!Arrays.equals(unloaded, unlisted));
-                    in = new InputStream(filterCommunicator, unloaded);
+                    // Verify that findClass does not initialize the class it finds when it falls back to Class.forName.
+                    // We clear the context class loader because findClass tries it before this fallback.
                     ClassLoader contextClassLoader = Thread.currentThread().getContextClassLoader();
                     Thread.currentThread().setContextClassLoader(null);
                     try {
-                        in.readSerializable(Serializable.class);
-                        test(false);
-                    } catch (MarshalException ex) {
-                        test(ex.getCause() instanceof InvalidClassException);
+                        test(Util.findClass("test.Ice.stream.Serialize.Unloaded", null) != null);
                         test(System.getProperty("test.Ice.stream.Serialize.Unloaded.initialized") == null);
                     } finally {
                         Thread.currentThread().setContextClassLoader(contextClassLoader);
