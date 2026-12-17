@@ -1827,6 +1827,7 @@ namespace
 
     void addReference(const ContainedPtr& element, const SourceSpan& span, const SyntaxTreeBasePtr& definition)
     {
+        // A name that did not resolve, a missing base, and a literal have no definition.
         if (definition)
         {
             element->addReference(span, definition);
