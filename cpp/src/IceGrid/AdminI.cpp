@@ -56,8 +56,7 @@ namespace
             }
             catch (const Ice::Exception&)
             {
-                handleException(current_exception());
-                throw; // keep compiler happy
+                handleException(current_exception(), _id, _node);
             }
         }
 
@@ -68,11 +67,13 @@ namespace
                 std::forward<Func>(f),
                 _proxy,
                 std::move(response),
-                [this, exception = std::move(exception)](exception_ptr ex)
+                // This ServerProxyWrapper can be destroyed before the invocation completes, so the callback holds
+                // copies of its ID and node name.
+                [id = _id, node = _node, exception = std::move(exception)](exception_ptr ex)
                 {
                     try
                     {
-                        handleException(ex);
+                        handleException(ex, id, node);
                     }
                     catch (...)
                     {
@@ -89,7 +90,9 @@ namespace
 
         ServerPrx* operator->() { return &_proxy; }
 
-        void handleException(exception_ptr ex) const
+        // Throws the exception the Admin operation returns to its caller, for an exception thrown by an invocation
+        // on the server proxy.
+        [[noreturn]] static void handleException(exception_ptr ex, const string& id, const string& node)
         {
             try
             {
@@ -101,11 +104,11 @@ namespace
             }
             catch (const Ice::ObjectNotExistException&)
             {
-                throw ServerNotExistException(_id);
+                throw ServerNotExistException(id);
             }
             catch (const Ice::LocalException& e)
             {
-                throw NodeUnreachableException(_node, e.what());
+                throw NodeUnreachableException(node, e.what());
             }
         }
 
