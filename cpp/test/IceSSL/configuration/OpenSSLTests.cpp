@@ -13,6 +13,7 @@
 #include "TestI.h"
 
 #include <algorithm>
+#include <atomic>
 #include <memory>
 #include <optional>
 #include <string>
@@ -23,6 +24,8 @@ using namespace Ice::SSL;
 using namespace Test;
 
 #ifdef ICE_USE_OPENSSL
+
+#    include <openssl/x509v3.h>
 
 const string password = "password"; // NOLINT(cert-err58-cpp)
 
@@ -795,6 +798,241 @@ serverHotCertificateReload(Test::TestHelper* helper, const string& testDir)
     cout << "ok" << endl;
 }
 
+/// Adds an X.509 v3 extension to a certificate, or to a CRL when @p certificate is null.
+/// @param issuer The certificate of the issuer, the source of the authority key identifier.
+void
+addExtension(X509* issuer, X509* certificate, X509_CRL* crl, int nid, const char* value)
+{
+    X509V3_CTX context;
+    X509V3_set_ctx(&context, issuer, certificate, nullptr, crl, 0);
+    X509_EXTENSION* extension = X509V3_EXT_conf_nid(nullptr, &context, nid, value);
+    test(extension);
+    if (certificate)
+    {
+        X509_add_ext(certificate, extension, -1);
+    }
+    else
+    {
+        X509_CRL_add_ext(crl, extension, -1);
+    }
+    X509_EXTENSION_free(extension);
+}
+
+/// Creates a certificate. The caller owns the certificate.
+/// @param commonName The common name of the certificate's subject.
+/// @param key The key pair of the certificate.
+/// @param issuer The certificate of the issuer, or null for a self-signed certificate.
+/// @param issuerKey The key pair of the issuer, or null for a self-signed certificate.
+/// @param ca When true, the certificate is a CA certificate.
+/// @param expired When true, the certificate expired one hour ago. Otherwise, it expires in one hour.
+X509*
+createCertificate(const char* commonName, EVP_PKEY* key, X509* issuer, EVP_PKEY* issuerKey, bool ca, bool expired)
+{
+    static long serialNumber = 0;
+
+    X509* certificate = X509_new();
+    X509_set_version(certificate, X509_VERSION_3);
+    ASN1_INTEGER* serial = ASN1_INTEGER_new();
+    ASN1_INTEGER_set(serial, ++serialNumber);
+    X509_set_serialNumber(certificate, serial);
+    ASN1_INTEGER_free(serial);
+    X509_gmtime_adj(X509_getm_notBefore(certificate), -7200);
+    X509_gmtime_adj(X509_getm_notAfter(certificate), expired ? -3600 : 3600);
+    X509_NAME* subject = X509_NAME_new();
+    X509_NAME_add_entry_by_txt(
+        subject,
+        "CN",
+        MBSTRING_ASC,
+        reinterpret_cast<const unsigned char*>(commonName),
+        -1,
+        -1,
+        0);
+    X509_set_subject_name(certificate, subject);
+    X509_set_issuer_name(certificate, issuer ? X509_get_subject_name(issuer) : subject);
+    X509_NAME_free(subject);
+    X509_set_pubkey(certificate, key);
+
+    addExtension(issuer ? issuer : certificate, certificate, nullptr, NID_subject_key_identifier, "hash");
+    addExtension(issuer ? issuer : certificate, certificate, nullptr, NID_authority_key_identifier, "keyid:always");
+    if (ca)
+    {
+        addExtension(issuer ? issuer : certificate, certificate, nullptr, NID_basic_constraints, "critical,CA:TRUE");
+    }
+    test(X509_sign(certificate, issuerKey ? issuerKey : key, EVP_sha256()) > 0);
+    return certificate;
+}
+
+/// The SSL contexts of a server that checks the CRL of its client's CA, and of a client of this server. The caller
+/// owns both contexts.
+struct CRLCheckContexts
+{
+    SSL_CTX* server;
+    SSL_CTX* client;
+};
+
+/// Creates the SSL contexts of a server and a client where the CRL of the client's CA is not signed with the key of
+/// the CA certificate, but with the key of a second certificate that carries the CA's name. The client sends this
+/// CRL signer certificate with its own certificate. The server enables X509_V_FLAG_EXTENDED_CRL_SUPPORT, and OpenSSL
+/// validates the path of the CRL signer certificate while it verifies the client's certificate.
+/// @param testDir The directory of the test certificates.
+/// @param crlSignerExpired When true, the CRL signer certificate is expired and its path validation fails.
+CRLCheckContexts
+createCRLCheckContexts(const string& testDir, bool crlSignerExpired)
+{
+    const char* caName = "CRL Check CA";
+    EVP_PKEY* caKey = EVP_EC_gen("P-256");
+    X509* caCertificate = createCertificate(caName, caKey, nullptr, nullptr, true, false);
+
+    EVP_PKEY* crlSignerKey = EVP_EC_gen("P-256");
+    X509* crlSignerCertificate = createCertificate(caName, crlSignerKey, caCertificate, caKey, false, crlSignerExpired);
+
+    EVP_PKEY* clientKey = EVP_EC_gen("P-256");
+    X509* clientCertificate = createCertificate("CRL Check Client", clientKey, caCertificate, caKey, false, false);
+
+    // An empty CRL: the client's certificate is not revoked.
+    X509_CRL* crl = X509_CRL_new();
+    X509_CRL_set_version(crl, X509_CRL_VERSION_2);
+    X509_CRL_set_issuer_name(crl, X509_get_subject_name(crlSignerCertificate));
+    ASN1_TIME* lastUpdate = X509_gmtime_adj(nullptr, -3600);
+    ASN1_TIME* nextUpdate = X509_gmtime_adj(nullptr, 3600);
+    X509_CRL_set1_lastUpdate(crl, lastUpdate);
+    X509_CRL_set1_nextUpdate(crl, nextUpdate);
+    ASN1_TIME_free(lastUpdate);
+    ASN1_TIME_free(nextUpdate);
+    addExtension(crlSignerCertificate, nullptr, crl, NID_authority_key_identifier, "keyid:always");
+    test(X509_CRL_sign(crl, crlSignerKey, EVP_sha256()) > 0);
+
+    const string serverCertFile = testDir + "/ca1/server_cert.pem";
+    const string serverKeyFile = testDir + "/ca1/server_key.pem";
+    SSL_CTX* serverSSLContext = SSL_CTX_new(TLS_method());
+    SSL_CTX_use_certificate_chain_file(serverSSLContext, serverCertFile.c_str());
+    SSL_CTX_use_PrivateKey_file(serverSSLContext, serverKeyFile.c_str(), SSL_FILETYPE_PEM);
+    SSL_CTX_set_default_passwd_cb(serverSSLContext, passwordCallback);
+    SSL_CTX_set_verify(serverSSLContext, SSL_VERIFY_PEER | SSL_VERIFY_FAIL_IF_NO_PEER_CERT, nullptr);
+    X509_STORE* store = SSL_CTX_get_cert_store(serverSSLContext);
+    X509_STORE_add_cert(store, caCertificate);
+    // OpenSSL reads the extensions of a CRL when it decodes the CRL: the store needs a decoded copy to see the
+    // authority key identifier.
+    X509_CRL* decodedCRL = X509_CRL_dup(crl);
+    X509_STORE_add_crl(store, decodedCRL);
+    X509_CRL_free(decodedCRL);
+    X509_STORE_set_flags(store, X509_V_FLAG_CRL_CHECK | X509_V_FLAG_EXTENDED_CRL_SUPPORT);
+
+    const string clientCAFile = testDir + "/ca1/ca1_cert.pem";
+    SSL_CTX* clientSSLContext = SSL_CTX_new(TLS_method());
+    SSL_CTX_use_certificate(clientSSLContext, clientCertificate);
+    SSL_CTX_use_PrivateKey(clientSSLContext, clientKey);
+    SSL_CTX_add1_chain_cert(clientSSLContext, crlSignerCertificate);
+    SSL_CTX_load_verify_file(clientSSLContext, clientCAFile.c_str());
+
+    // The contexts hold their own references.
+    X509_CRL_free(crl);
+    X509_free(clientCertificate);
+    EVP_PKEY_free(clientKey);
+    X509_free(crlSignerCertificate);
+    EVP_PKEY_free(crlSignerKey);
+    X509_free(caCertificate);
+    EVP_PKEY_free(caKey);
+
+    return CRLCheckContexts{.server = serverSSLContext, .client = clientSSLContext};
+}
+
+void
+serverValidatesClientUsingCRLSignerCertificate(Test::TestHelper* helper, const string& testDir)
+{
+    cout << "server validates client certificate using a CRL signed with another key of the CA... " << flush;
+
+    auto [serverSSLContext, clientSSLContext] = createCRLCheckContexts(testDir, false);
+    try
+    {
+        Ice::SSL::ServerAuthenticationOptions serverAuthenticationOptions{
+            .serverSSLContextSelectionCallback = [serverSSLContext = serverSSLContext](const string&)
+            {
+                SSL_CTX_up_ref(serverSSLContext);
+                return serverSSLContext;
+            }};
+        Ice::CommunicatorHolder serverCommunicator(createServer(serverAuthenticationOptions, helper));
+
+        Ice::SSL::ClientAuthenticationOptions clientAuthenticationOptions{
+            .clientSSLContextSelectionCallback = [clientSSLContext = clientSSLContext](const string&)
+            {
+                SSL_CTX_up_ref(clientSSLContext);
+                return clientSSLContext;
+            }};
+        Ice::CommunicatorHolder clientCommunicator(createClient(clientAuthenticationOptions));
+
+        ServerPrx obj(clientCommunicator.communicator(), "server:" + helper->getTestEndpoint(20, "ssl"));
+        obj->ice_ping();
+    }
+    catch (...)
+    {
+        SSL_CTX_free(serverSSLContext);
+        SSL_CTX_free(clientSSLContext);
+        throw;
+    }
+    SSL_CTX_free(serverSSLContext);
+    SSL_CTX_free(clientSSLContext);
+    cout << "ok" << endl;
+}
+
+void
+serverRejectsClientUsingExpiredCRLSignerCertificate(Test::TestHelper* helper, const string& testDir)
+{
+    cout << "server rejects client certificate using a CRL signed with an expired certificate... " << flush;
+
+    auto [serverSSLContext, clientSSLContext] = createCRLCheckContexts(testDir, true);
+    atomic<int> verificationError = X509_V_OK;
+    try
+    {
+        Ice::SSL::ServerAuthenticationOptions serverAuthenticationOptions{
+            .serverSSLContextSelectionCallback =
+                [serverSSLContext = serverSSLContext](const string&)
+            {
+                SSL_CTX_up_ref(serverSSLContext);
+                return serverSSLContext;
+            },
+            .clientCertificateValidationCallback =
+                [&verificationError](bool verified, X509_STORE_CTX* ctx, const Ice::SSL::ConnectionInfoPtr&)
+            {
+                if (!verified)
+                {
+                    verificationError = X509_STORE_CTX_get_error(ctx);
+                }
+                return verified;
+            }};
+        Ice::CommunicatorHolder serverCommunicator(createServer(serverAuthenticationOptions, helper));
+
+        Ice::SSL::ClientAuthenticationOptions clientAuthenticationOptions{
+            .clientSSLContextSelectionCallback = [clientSSLContext = clientSSLContext](const string&)
+            {
+                SSL_CTX_up_ref(clientSSLContext);
+                return clientSSLContext;
+            }};
+        Ice::CommunicatorHolder clientCommunicator(createClient(clientAuthenticationOptions));
+
+        ServerPrx obj(clientCommunicator.communicator(), "server:" + helper->getTestEndpoint(20, "ssl"));
+        try
+        {
+            obj->ice_ping();
+            test(false);
+        }
+        catch (const Ice::ConnectionLostException&)
+        {
+            // Expected
+        }
+        test(verificationError == X509_V_ERR_CRL_PATH_VALIDATION_ERROR);
+    }
+    catch (...)
+    {
+        SSL_CTX_free(serverSSLContext);
+        SSL_CTX_free(clientSSLContext);
+        throw;
+    }
+    SSL_CTX_free(serverSSLContext);
+    SSL_CTX_free(clientSSLContext);
+    cout << "ok" << endl;
+}
+
 void
 allAuthenticationOptionsTests(Test::TestHelper* helper, const string& testDir)
 {
@@ -811,6 +1049,8 @@ allAuthenticationOptionsTests(Test::TestHelper* helper, const string& testDir)
     serverRejectsClientUsingCAFile(helper, testDir);
     serverRejectsClientUsingDefaultSettings(helper, testDir);
     serverRejectsClientUsingValidationCallback(helper, testDir);
+    serverValidatesClientUsingCRLSignerCertificate(helper, testDir);
+    serverRejectsClientUsingExpiredCRLSignerCertificate(helper, testDir);
 
     serverHotCertificateReload(helper, testDir);
 }
