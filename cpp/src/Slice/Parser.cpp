@@ -325,6 +325,24 @@ Slice::DefinitionContext::isSuppressed(WarningCategory category) const
            _suppressedWarnings.find(All) != _suppressedWarnings.end();
 }
 
+const vector<Reference>&
+Slice::DefinitionContext::references() const
+{
+    return _references;
+}
+
+void
+Slice::DefinitionContext::addReference(SourceSpan span, SyntaxTreeBasePtr definition)
+{
+    _references.push_back({std::move(span), std::move(definition)});
+}
+
+void
+Slice::DefinitionContext::destroy()
+{
+    _references.clear();
+}
+
 void
 Slice::DefinitionContext::initSuppressedWarnings()
 {
@@ -719,18 +737,6 @@ const SourceSpan&
 Slice::Contained::nameSpan() const
 {
     return _nameSpan;
-}
-
-const vector<Reference>&
-Slice::Contained::references() const
-{
-    return _references;
-}
-
-void
-Slice::Contained::addReference(SourceSpan span, SyntaxTreeBasePtr definition)
-{
-    _references.push_back({std::move(span), std::move(definition)});
 }
 
 const optional<DocComment>&
@@ -4797,6 +4803,12 @@ Slice::Unit::destroy()
         builtin.second->destroy();
     }
     destroyContents();
+
+    // A definition context holds references to definitions, and each definition holds its definition context.
+    for (auto& [file, definitionContext] : _definitionContextMap)
+    {
+        definitionContext->destroy();
+    }
 
     _contentMap.clear();
     _builtins.clear();

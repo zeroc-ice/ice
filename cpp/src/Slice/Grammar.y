@@ -132,8 +132,9 @@ namespace
     ///                   It is only used to emit a more descriptive error message.
     bool checkIntegerBounds(const IntegerTokPtr& token, const SourceSpan& span, string_view kindString);
 
-    /// Adds a reference at @p span to @p element, unless the name did not resolve and @p definition is null.
-    void addReference(const ContainedPtr& element, const SourceSpan& span, const SyntaxTreeBasePtr& definition);
+    /// Adds a reference at @p span to the definition context of the file being parsed, unless the name did not
+    /// resolve and @p definition is null.
+    void addReference(const SourceSpan& span, const SyntaxTreeBasePtr& definition);
 
     /// Returns the empty span at the end of @p span.
     [[nodiscard]] SourceSpan endOf(const SourceSpan& span);
@@ -477,7 +478,6 @@ exception_def
     auto base = dynamic_pointer_cast<Exception>($3);
     ContainerPtr cont = currentUnit->currentContainer();
     ExceptionPtr ex = cont->createException(ident->v, @2, base);
-    addReference(ex, @3, base);
 
     cont->checkHasChangedMeaning(ident->v, @2, ex);
     currentUnit->pushContainer(ex);
@@ -499,10 +499,8 @@ exception_extends
     ContainerPtr cont = currentUnit->currentContainer();
     ContainedPtr contained = cont->lookupException(scoped->v, &@2);
     cont->checkHasChangedMeaning(scoped->v, @2);
+    addReference(@2, contained);
     $$ = contained;
-
-    // The span of a base exception is its name's, without the 'extends' keyword.
-    @$ = @2;
 }
 | %empty
 {
@@ -517,7 +515,7 @@ type_id
 {
     auto type = dynamic_pointer_cast<Type>($1);
     auto ident = dynamic_pointer_cast<StringTok>($2);
-    $$ = make_shared<TypeStringTok>(type, @1, ident->v);
+    $$ = make_shared<TypeStringTok>(type, ident->v);
 
     // The span of a type ID is its name's, without the type.
     @$ = @2;
@@ -562,7 +560,6 @@ optional_type_id
     auto m = dynamic_pointer_cast<OptionalDefTok>($1);
     auto ts = dynamic_pointer_cast<TypeStringTok>($2);
     m->type = ts->type;
-    m->typeSpan = ts->typeSpan;
     m->name = ts->name;
     m->nameSpan = @2;
 
@@ -581,7 +578,6 @@ optional_type_id
     auto ts = dynamic_pointer_cast<TypeStringTok>($1);
     auto m = make_shared<OptionalDefTok>(-1);
     m->type = ts->type;
-    m->typeSpan = ts->typeSpan;
     m->name = ts->name;
     m->nameSpan = @1;
     $$ = m;
@@ -701,10 +697,6 @@ class_def
     ClassDefPtr cl = cont->createClassDef(ident->v, @1, ident->t, base);
     if (cl)
     {
-        if (base)
-        {
-            addReference(cl, @2, base->declaration());
-        }
         cont->checkHasChangedMeaning(ident->v, @1, cl);
         currentUnit->pushContainer(cl);
         $$ = cl;
@@ -741,6 +733,7 @@ class_extends
     {
         if (auto cl = dynamic_pointer_cast<ClassDecl>(resolvedType))
         {
+            addReference(@2, cl);
             if (ClassDefPtr def = cl->definition())
             {
                 cont->checkHasChangedMeaning(scoped->v, @2);
@@ -756,9 +749,6 @@ class_extends
             currentUnit->error(@2, "'" + scoped->v + "' is not a class");
         }
     }
-
-    // The span of a base class is its name's, without the 'extends' keyword.
-    @$ = @2;
 }
 | %empty
 {
@@ -845,7 +835,6 @@ data_member
     if (dm)
     {
         currentUnit->currentContainer()->checkHasChangedMeaning(def->name, def->nameSpan, dm);
-        addReference(dm, def->typeSpan, def->type);
     }
     $$ = dm;
 }
@@ -891,12 +880,11 @@ data_member
     if (dm)
     {
         currentUnit->currentContainer()->checkHasChangedMeaning(def->name, def->nameSpan, dm);
-        addReference(dm, def->typeSpan, def->type);
         // The initializer holds the definition it names, except an enumerator it could not resolve, which the
         // data member holds. The data member holds no definition for an invalid default value.
         SyntaxTreeBasePtr valueDefinition = value->v ? value->v : dm->defaultValueType();
         // The type of a literal is a built-in type, which the literal does not name.
-        addReference(dm, @3, dynamic_pointer_cast<Contained>(valueDefinition));
+        addReference(@3, dynamic_pointer_cast<Contained>(valueDefinition));
     }
     $$ = dm;
 }
@@ -909,7 +897,6 @@ return_type
 {
     auto m = dynamic_pointer_cast<OptionalDefTok>($1);
     m->type = dynamic_pointer_cast<Type>($2);
-    m->typeSpan = @2;
 
     // It's safe to perform this check in the parser, since we already have enough information to know whether a type
     // can be optional. This is because the only types that can be forward declared (classes/interfaces) have constant
@@ -925,7 +912,6 @@ return_type
 {
     auto m = make_shared<OptionalDefTok>(-1);
     m->type = dynamic_pointer_cast<Type>($1);
-    m->typeSpan = @1;
     $$ = m;
 }
 | ICE_VOID
@@ -968,7 +954,6 @@ operation_preamble
             isIdempotent ? Operation::Idempotent : Operation::Normal);
 
         interface->checkHasChangedMeaning(name, @3, op);
-        addReference(op, returnType->typeSpan, returnType->type);
         currentUnit->pushContainer(op);
         $$ = op;
     }
@@ -1013,10 +998,6 @@ throws
     if (op)
     {
         op->setExceptionList(el->v, @5);
-        for (const auto& reference : el->references)
-        {
-            op->addReference(reference.span, reference.definition);
-        }
     }
 }
 | operation_preamble error ')'
@@ -1036,10 +1017,6 @@ throws
     if (op)
     {
         op->setExceptionList(el->v, @5); // Dummy
-        for (const auto& reference : el->references)
-        {
-            op->addReference(reference.span, reference.definition);
-        }
     }
 }
 ;
@@ -1086,10 +1063,6 @@ interface_def
     InterfaceDefPtr interface = cont->createInterfaceDef(ident->v, @1, bases->v);
     if (interface)
     {
-        for (const auto& reference : bases->references)
-        {
-            interface->addReference(reference.span, reference.definition);
-        }
         cont->checkHasChangedMeaning(ident->v, @1, interface);
         currentUnit->pushContainer(interface);
         $$ = interface;
@@ -1123,7 +1096,6 @@ interface_list
     if (auto interfaceDef = lookupInterfaceByName(scoped->v, @3))
     {
         interfaces->v.push_back(interfaceDef);
-        interfaces->references.push_back({@3, interfaceDef->declaration()});
     }
     $$ = interfaces;
 }
@@ -1134,7 +1106,6 @@ interface_list
     if (auto interfaceDef = lookupInterfaceByName(scoped->v, @1))
     {
         interfaces->v.push_back(interfaceDef);
-        interfaces->references.push_back({@1, interfaceDef->declaration()});
     }
     $$ = interfaces;
 }
@@ -1197,7 +1168,6 @@ exception_list
     if (exception)
     {
         exceptionList->v.push_back(exception);
-        exceptionList->references.push_back({@3, exception});
     }
     $$ = exceptionList;
 }
@@ -1208,7 +1178,6 @@ exception_list
     if (exception)
     {
         exceptionList->v.push_back(exception);
-        exceptionList->references.push_back({@1, exception});
     }
     $$ = exceptionList;
 }
@@ -1226,6 +1195,7 @@ exception
     {
         cont->checkHasChangedMeaning(scoped->v, @1, exception);
     }
+    addReference(@1, exception);
     $$ = exception;
 }
 | keyword
@@ -1238,6 +1208,7 @@ exception
     {
         cont->checkHasChangedMeaning(ident->v, @1, exception);
     }
+    addReference(@1, exception);
     $$ = exception;
 }
 ;
@@ -1251,9 +1222,7 @@ sequence_def
     auto metadata = dynamic_pointer_cast<MetadataListTok>($3);
     auto type = dynamic_pointer_cast<Type>($4);
     ContainerPtr cont = currentUnit->currentContainer();
-    SequencePtr sequence = cont->createSequence(ident->v, @6, type, std::move(metadata->v));
-    addReference(sequence, @4, type);
-    $$ = sequence;
+    $$ = cont->createSequence(ident->v, @6, type, std::move(metadata->v));
 }
 ;
 
@@ -1268,16 +1237,13 @@ dictionary_def
     auto valueMetadata = dynamic_pointer_cast<MetadataListTok>($6);
     auto valueType = dynamic_pointer_cast<Type>($7);
     ContainerPtr cont = currentUnit->currentContainer();
-    DictionaryPtr dictionary = cont->createDictionary(
+    $$ = cont->createDictionary(
         ident->v,
         @9,
         keyType,
         std::move(keyMetadata->v),
         valueType,
         std::move(valueMetadata->v));
-    addReference(dictionary, @4, keyType);
-    addReference(dictionary, @7, valueType);
-    $$ = dictionary;
 }
 ;
 
@@ -1396,7 +1362,6 @@ parameter
     {
         param = op->createParameter(tsp->name, tsp->nameSpan, tsp->type, tsp->isOptional, tsp->tag);
         currentUnit->currentContainer()->checkHasChangedMeaning(tsp->name, tsp->nameSpan, param);
-        addReference(param, tsp->typeSpan, tsp->type);
     }
     $$ = param;
 }
@@ -1476,12 +1441,16 @@ type
 // ----------------------------------------------------------------------
 : ICE_OBJECT '*'
 {
-    $$ = currentUnit->createBuiltin(Builtin::KindObjectProxy);
+    BuiltinPtr type = currentUnit->createBuiltin(Builtin::KindObjectProxy);
+    addReference(@$, type);
+    $$ = type;
 }
 | builtin
 {
     auto typeName = dynamic_pointer_cast<StringTok>($1);
-    $$ = currentUnit->createBuiltin(Builtin::kindFromString(typeName->v).value());
+    BuiltinPtr type = currentUnit->createBuiltin(Builtin::kindFromString(typeName->v).value());
+    addReference(@1, type);
+    $$ = type;
 }
 | scoped_name
 {
@@ -1492,9 +1461,6 @@ type
 {
     auto scoped = dynamic_pointer_cast<StringTok>($1);
     $$ = lookupTypeByName(scoped->v, @1, true);
-
-    // The span of a proxy type is its interface name's, without the '*'.
-    @$ = @1;
 }
 ;
 
@@ -1724,9 +1690,8 @@ const_def
         value->v,
         value->valueAsString,
         @6);
-    addReference(constant, @3, const_type);
     // The type of a literal is a built-in type, which the literal does not name.
-    addReference(constant, @6, dynamic_pointer_cast<Contained>(constant->valueType()));
+    addReference(@6, dynamic_pointer_cast<Contained>(constant->valueType()));
     $$ = constant;
 }
 ;
@@ -1829,15 +1794,16 @@ namespace
         }
 
         cont->checkHasChangedMeaning(name, span);
+        addReference(span, resolvedType);
         return resolvedType;
     }
 
-    void addReference(const ContainedPtr& element, const SourceSpan& span, const SyntaxTreeBasePtr& definition)
+    void addReference(const SourceSpan& span, const SyntaxTreeBasePtr& definition)
     {
-        // A name that did not resolve, a missing base, and a literal have no definition.
+        // A name that did not resolve and a literal have no definition.
         if (definition)
         {
-            element->addReference(span, definition);
+            currentUnit->currentDefinitionContext()->addReference(span, definition);
         }
     }
 
@@ -1848,6 +1814,7 @@ namespace
         if (interfaceDef)
         {
             cont->checkHasChangedMeaning(name, span);
+            addReference(span, interfaceDef->declaration());
         }
         return interfaceDef;
     }

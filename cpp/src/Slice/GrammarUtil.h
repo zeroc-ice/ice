@@ -31,15 +31,9 @@ namespace Slice
 
     struct TypeStringTok final : public GrammarBase
     {
-        TypeStringTok(TypePtr type, SourceSpan typeSpan, std::string name)
-            : type(std::move(type)),
-              typeSpan(std::move(typeSpan)),
-              name(std::move(name))
-        {
-        }
+        TypeStringTok(TypePtr type, std::string name) : type(std::move(type)), name(std::move(name)) {}
 
         const TypePtr type;
-        const SourceSpan typeSpan;
         const std::string name;
     };
 
@@ -65,13 +59,11 @@ namespace Slice
     struct ExceptionListTok final : public GrammarBase
     {
         ExceptionList v;
-        std::vector<Reference> references;
     };
 
     struct InterfaceListTok final : public GrammarBase
     {
         InterfaceList v;
-        std::vector<Reference> references;
     };
 
     struct EnumeratorListTok final : public GrammarBase
@@ -101,7 +93,6 @@ namespace Slice
         explicit OptionalDefTok(int t) : isOptional(t >= 0), tag(t) {}
 
         TypePtr type;
-        SourceSpan typeSpan;
         std::string name;
         SourceSpan nameSpan;
         const bool isOptional{false};
