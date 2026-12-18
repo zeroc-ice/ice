@@ -733,7 +733,6 @@ class_extends
     {
         if (auto cl = dynamic_pointer_cast<ClassDecl>(resolvedType))
         {
-            addReference(@2, cl);
             if (ClassDefPtr def = cl->definition())
             {
                 cont->checkHasChangedMeaning(scoped->v, @2);
@@ -1090,7 +1089,6 @@ interface_list
     auto scoped = dynamic_pointer_cast<StringTok>($3);
     if (auto interfaceDef = lookupInterfaceByName(scoped->v, @3))
     {
-        addReference(@3, interfaceDef->declaration());
         interfaces->v.push_back(interfaceDef);
     }
     $$ = interfaces;
@@ -1101,7 +1099,6 @@ interface_list
     auto scoped = dynamic_pointer_cast<StringTok>($1);
     if (auto interfaceDef = lookupInterfaceByName(scoped->v, @1))
     {
-        addReference(@1, interfaceDef->declaration());
         interfaces->v.push_back(interfaceDef);
     }
     $$ = interfaces;
@@ -1452,16 +1449,12 @@ type
 | scoped_name
 {
     auto scoped = dynamic_pointer_cast<StringTok>($1);
-    TypePtr type = lookupTypeByName(scoped->v, @1, false);
-    addReference(@1, type);
-    $$ = type;
+    $$ = lookupTypeByName(scoped->v, @1, false);
 }
 | scoped_name '*'
 {
     auto scoped = dynamic_pointer_cast<StringTok>($1);
-    TypePtr type = lookupTypeByName(scoped->v, @1, true);
-    addReference(@1, type);
-    $$ = type;
+    $$ = lookupTypeByName(scoped->v, @1, true);
 }
 ;
 

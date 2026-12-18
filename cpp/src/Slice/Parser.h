@@ -550,7 +550,8 @@ namespace Slice
             const std::string& value,
             const SourceSpan& valueSpan);
         // The lookup functions report an error at `span` or `errorSpan` when they find nothing suitable; a null
-        // `errorSpan` reports nothing.
+        // `errorSpan` reports nothing. `lookupType` and `lookupInterfaceDef` also add a reference at `span` to the
+        // current definition context, for the user-defined type they find.
         [[nodiscard]] TypePtr lookupType(const std::string& identifier, const SourceSpan& span);
         [[nodiscard]] TypePtr
         lookupTypeNoBuiltin(const std::string& identifier, const SourceSpan* errorSpan, bool ignoreUndefined = false);
