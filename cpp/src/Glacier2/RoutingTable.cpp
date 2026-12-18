@@ -63,7 +63,9 @@ Glacier2::RoutingTable::add(const ObjectProxySeq& unfiltered, const Current& cur
             current.con->close(ICE_SCOPED_ENUM(ConnectionClose, Forcefully));
             throw ObjectNotExistException(__FILE__, __LINE__);
         }
-        ObjectPrx proxy = (*prx)->ice_twoway()->ice_secure(false)->ice_facet(""); // We add proxies in default form.
+        // We add proxies in default form. They don't need collocation optimization: the router does not forward
+        // requests to its own objects.
+        ObjectPrx proxy = (*prx)->ice_twoway()->ice_secure(false)->ice_facet("")->ice_collocationOptimized(false);
         proxies.push_back(proxy);
     }
 
