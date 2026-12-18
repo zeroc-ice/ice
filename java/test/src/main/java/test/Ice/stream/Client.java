@@ -15,6 +15,7 @@ import com.zeroc.Ice.Util;
 import com.zeroc.Ice.Value;
 
 import test.Ice.stream.Serialize.Small;
+import test.Ice.stream.Serialize.Unlisted;
 import test.Ice.stream.Test.BoolSSHelper;
 import test.Ice.stream.Test.ByteBoolDHelper;
 import test.Ice.stream.Test.ByteSSHelper;
@@ -40,7 +41,10 @@ import test.Ice.stream.Test.StringSSHelper;
 import test.Ice.stream.Test.StringStringDHelper;
 import test.TestHelper;
 
+import java.io.InvalidClassException;
+import java.io.ObjectInputFilter;
 import java.io.PrintWriter;
+import java.io.Serializable;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
@@ -349,6 +353,80 @@ public class Client extends TestHelper {
                 Small small2 =
                     in.readSerializable(Small.class);
                 test(small2.i == 99);
+            }
+
+            {
+                Small small = new Small();
+                small.i = 99;
+                out = new OutputStream(communicator);
+                out.writeSerializable(small);
+                in = new InputStream(communicator, out.finished());
+                byte[] serialized = in.readByteSeq();
+
+                // The encoded size is one byte larger than the serialized object.
+                out = new OutputStream(communicator);
+                out.writeSize(serialized.length + 1);
+                out.writeBlob(serialized);
+                out.writeByte((byte) 0);
+                in = new InputStream(communicator, out.finished());
+                try {
+                    in.readSerializable(Small.class);
+                    test(false);
+                } catch (MarshalException ex) {
+                    // Expected.
+                }
+
+                // The encoded size is one byte smaller than the serialized object, and the missing byte follows.
+                out = new OutputStream(communicator);
+                out.writeSize(serialized.length - 1);
+                out.writeBlob(serialized);
+                in = new InputStream(communicator, out.finished());
+                try {
+                    in.readSerializable(Small.class);
+                    test(false);
+                } catch (MarshalException ex) {
+                    // Expected.
+                }
+            }
+
+            // Android does not provide java.io.ObjectInputFilter.
+            if (!isAndroid()) {
+                var filterInitData = new InitializationData();
+                filterInitData.properties = createTestProperties(args);
+                filterInitData.objectInputFilter =
+                    ObjectInputFilter.Config.createFilter("test.Ice.stream.Serialize.Small;!*");
+
+                try (Communicator filterCommunicator = initialize(filterInitData)) {
+                    Small small = new Small();
+                    small.i = 99;
+                    out = new OutputStream(filterCommunicator);
+                    out.writeSerializable(small);
+                    in = new InputStream(filterCommunicator, out.finished());
+                    test(in.readSerializable(Small.class).i == 99);
+
+                    out = new OutputStream(filterCommunicator);
+                    out.writeSerializable(new Unlisted());
+                    byte[] unlisted = out.finished();
+                    in = new InputStream(filterCommunicator, unlisted);
+                    try {
+                        in.readSerializable(Serializable.class);
+                        test(false);
+                    } catch (MarshalException ex) {
+                        test(ex.getCause() instanceof InvalidClassException);
+                        test(!Unlisted.deserialized);
+                    }
+
+                    // Verify that findClass does not initialize the class it finds when it falls back to Class.forName.
+                    // We clear the context class loader because findClass tries it before this fallback.
+                    ClassLoader contextClassLoader = Thread.currentThread().getContextClassLoader();
+                    Thread.currentThread().setContextClassLoader(null);
+                    try {
+                        test(Util.findClass("test.Ice.stream.Serialize.Unloaded", null) != null);
+                        test(System.getProperty("test.Ice.stream.Serialize.Unloaded.initialized") == null);
+                    } finally {
+                        Thread.currentThread().setContextClassLoader(contextClassLoader);
+                    }
+                }
             }
 
             {

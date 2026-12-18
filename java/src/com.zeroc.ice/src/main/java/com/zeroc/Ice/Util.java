@@ -451,10 +451,11 @@ public final class Util {
             } catch (java.lang.SecurityException ex) {}
         }
 
-        // Try using Class.forName().
+        // Try using Class.forName(), without initializing the class: a caller such as the deserialization of a
+        // java:serializable type can still reject the class it gets, and no code of a rejected class must run.
         try {
             if (c == null) {
-                c = Class.forName(className);
+                c = Class.forName(className, false, Util.class.getClassLoader());
             }
         } catch (ClassNotFoundException ex) {
             // Ignore

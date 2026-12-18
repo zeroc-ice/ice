@@ -3,6 +3,7 @@
 package com.zeroc.Ice;
 
 import java.io.IOException;
+import java.io.ObjectInputFilter;
 import java.io.ObjectStreamClass;
 import java.io.Serializable;
 import java.io.UnsupportedEncodingException;
@@ -594,7 +595,9 @@ public final class InputStream {
     }
 
     /**
-     * Extracts a serializable Java object from the stream.
+     * Extracts a serializable Java object from the stream. The object is deserialized with Java serialization, which
+     * creates instances of the classes named in the encoded data before this method checks the type of the result.
+     * Set {@link InitializationData#objectInputFilter} to restrict what can be deserialized.
      *
      * @param <T> The serializable type.
      * @param cl The class for the serializable type.
@@ -605,11 +608,16 @@ public final class InputStream {
         if (sz == 0) {
             return null;
         }
+        int end = _buf.b.position() + sz;
         ObjectInputStreamWrapper in = null;
         try {
             var w = new InputStreamWrapper(sz, _buf.b);
             in = new ObjectInputStreamWrapper(_instance, w);
-            return cl.cast(in.readObject());
+            T obj = cl.cast(in.readObject());
+            if (_buf.b.position() != end) {
+                throw new MarshalException("the serialized object does not fill the encoded sequence");
+            }
+            return obj;
         } catch (LocalException ex) {
             throw ex;
         } catch (Exception ex) {
@@ -2291,6 +2299,13 @@ public final class InputStream {
             throws IOException {
             super(in);
             _instance = instance;
+
+            ObjectInputFilter filter = instance.initializationData().objectInputFilter;
+            if (filter != null) {
+                // setObjectInputFilter replaces the JVM-wide filter installed by the constructor, so we merge it
+                // with our filter to keep both in effect.
+                setObjectInputFilter(ObjectInputFilter.merge(filter, getObjectInputFilter()));
+            }
         }
 
         @Override
