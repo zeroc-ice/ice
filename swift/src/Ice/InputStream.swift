@@ -1629,24 +1629,21 @@ private class EncapsDecoder11: EncapsDecoder {
         //
         precondition(current.slices.count == current.indirectionTables.count)
 
-        for n in 0..<current.slices.count {
-            //
-            // We use the "instances" list in SliceInfo to hold references
-            // to the target instances. Note that the instances might not have
-            // been read yet in the case of a circular reference to an
-            // enclosing instance.
+        let slicedData = SlicedData(slices: current.slices)
 
-            let sz = current.indirectionTables[n].count
-            current.slices[n].instances = [Ice.Value]()
-            current.slices[n].instances.reserveCapacity(sz)
-            for j in 0..<sz {
-                try addPatchEntry(index: current.indirectionTables[n][j]) { v in
-                    self.current.slices[n].instances.append(v!)
+        // When a referenced instance is not unmarshaled yet, addPatchEntry calls the callback later. The placeholder
+        // holds the position of this instance until then.
+        let placeholder = Value()
+        for (n, indirectionTable) in current.indirectionTables.enumerated() {
+            slicedData.slices[n].instances = [Ice.Value](repeating: placeholder, count: indirectionTable.count)
+            for (j, index) in indirectionTable.enumerated() {
+                try addPatchEntry(index: index) { v in
+                    slicedData.slices[n].instances[j] = v!
                 }
             }
         }
 
-        return SlicedData(slices: current.slices)
+        return slicedData
     }
 
     func push(sliceType: SliceType) {

@@ -3,7 +3,7 @@
 /// Holds class slices that cannot be unmarshaled because their types are not known locally.
 public final class SlicedData {
     /// The slices of the unknown class, in order of most-derived to least-derived.
-    public private(set) var slices: [SliceInfo]
+    public internal(set) var slices: [SliceInfo]
 
     init(slices: [SliceInfo]) {
         self.slices = slices
