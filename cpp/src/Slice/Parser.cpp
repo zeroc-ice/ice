@@ -4669,7 +4669,9 @@ Slice::Unit::currentDefinitionContext() const
 void
 Slice::Unit::pushDefinitionContext()
 {
-    _definitionContextStack.push(make_shared<DefinitionContext>(_currentIncludeLevel));
+    auto definitionContext = make_shared<DefinitionContext>(_currentIncludeLevel);
+    _definitionContexts.push_back(definitionContext);
+    _definitionContextStack.push(std::move(definitionContext));
 }
 
 void
@@ -4806,7 +4808,7 @@ Slice::Unit::destroy()
     destroyContents();
 
     // A definition context holds references to definitions, and each definition holds its definition context.
-    for (auto& [file, definitionContext] : _definitionContextMap)
+    for (auto& definitionContext : _definitionContexts)
     {
         definitionContext->destroy();
     }

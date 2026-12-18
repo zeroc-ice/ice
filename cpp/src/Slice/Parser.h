@@ -1303,6 +1303,8 @@ namespace Slice
         int _currentIncludeLevel{0};
         std::string _topLevelFile;
         std::stack<DefinitionContextPtr> _definitionContextStack;
+        // Every definition context, including the one of each inclusion of a file that is included several times.
+        std::vector<DefinitionContextPtr> _definitionContexts;
         StringList _includeFiles;
         std::stack<ContainerPtr> _containerStack;
         std::map<Builtin::Kind, BuiltinPtr> _builtins;
