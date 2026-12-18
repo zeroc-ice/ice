@@ -1278,11 +1278,11 @@ export class InputStream {
     }
 
     readBool() {
-        try {
-            return this._buf.get() === 1;
-        } catch {
-            throw new MarshalException(endOfBufferMessage);
+        const value = this.readByte();
+        if (value > 1) {
+            throw new MarshalException(`${value} is not a valid bool value`);
         }
+        return value === 1;
     }
 
     readShort() {

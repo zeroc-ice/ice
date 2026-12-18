@@ -15,6 +15,8 @@
 
 #include "DisableWarnings.h"
 
+#include <algorithm>
+
 using namespace std;
 using namespace Ice;
 using namespace IceInternal;
@@ -22,6 +24,23 @@ using namespace IceInternal;
 namespace
 {
     const char* endOfBufferMessage = "attempting to unmarshal past the end of the buffer";
+
+    /// Checks that each element of an encoded bool sequence is 0 or 1.
+    /// @param first The first byte of the sequence.
+    /// @param sz The number of elements in the sequence.
+    /// @throws MarshalException Thrown when an element holds another value.
+    void checkBoolSequence(InputStream::Container::iterator first, int32_t sz)
+    {
+        auto last = first + sz;
+        auto invalid = find_if(first, last, [](std::byte value) { return value > std::byte{1}; });
+        if (invalid != last)
+        {
+            throw MarshalException{
+                __FILE__,
+                __LINE__,
+                to_string(static_cast<int>(*invalid)) + " is not a valid bool value"};
+        }
+    }
 }
 
 void
@@ -510,6 +529,7 @@ Ice::InputStream::read(vector<bool>& v)
     int32_t sz = readAndCheckSeqSize(1);
     if (sz > 0)
     {
+        checkBoolSequence(i, sz);
         v.resize(static_cast<size_t>(sz));
         copy(reinterpret_cast<uint8_t*>(i), reinterpret_cast<uint8_t*>(i) + sz, v.begin());
         i += sz;
@@ -554,6 +574,7 @@ Ice::InputStream::read(pair<const bool*, const bool*>& v)
     int32_t sz = readAndCheckSeqSize(1);
     if (sz > 0)
     {
+        checkBoolSequence(i, sz);
         auto boolArray = ReadBoolHelper<sizeof(bool)>::read(v, sz, i);
         if (boolArray)
         {
