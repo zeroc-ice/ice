@@ -202,9 +202,10 @@ if (typeof process !== 'undefined')
                 const slice = byteBuffer.b.slice(byteBuffer.position, byteBuffer.position + packetSize);
 
                 let sync = true;
-                sync = this._fd.write(createBuffer(slice), null, () =>
+                sync = this._fd.write(createBuffer(slice), null, err =>
                     {
-                        if(!sync)
+                        // A failed write is reported by the socket's error or close event, not as written bytes.
+                        if(!sync && !err)
                         {
                             this._bytesWrittenCallback();
                         }
