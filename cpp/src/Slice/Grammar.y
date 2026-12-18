@@ -1437,7 +1437,7 @@ type
 : ICE_OBJECT '*'
 {
     BuiltinPtr type = currentUnit->createBuiltin(Builtin::KindObjectProxy);
-    addReference(@$, type);
+    addReference(@1, type);
     $$ = type;
 }
 | builtin

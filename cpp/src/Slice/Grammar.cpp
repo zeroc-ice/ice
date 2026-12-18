@@ -3376,7 +3376,7 @@ yyreduce:
 #line 1438 "src/Slice/Grammar.y"
 {
     BuiltinPtr type = currentUnit->createBuiltin(Builtin::KindObjectProxy);
-    addReference((yyloc), type);
+    addReference((yylsp[-1]), type);
     yyval = type;
 }
 #line 3383 "src/Slice/Grammar.cpp"
