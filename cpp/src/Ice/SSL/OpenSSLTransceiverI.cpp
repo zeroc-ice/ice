@@ -30,6 +30,16 @@ extern "C"
 {
     int Ice_SSL_opensslVerifyCallback(int ok, X509_STORE_CTX* ctx)
     {
+        if (X509_STORE_CTX_get0_parent_ctx(ctx))
+        {
+            // With X509_V_FLAG_EXTENDED_CRL_SUPPORT, OpenSSL also calls this callback while it validates a CRL
+            // issuer certificate, with a nested context: a context with a parent and no SSL object. The transceiver
+            // handles only the calls made with the connection's own context; here we return OpenSSL's result
+            // unchanged. When the CRL issuer is not valid, OpenSSL reports X509_V_ERR_CRL_PATH_VALIDATION_ERROR
+            // with the connection's context.
+            return ok;
+        }
+
         auto* ssl = reinterpret_cast<::SSL*>(X509_STORE_CTX_get_ex_data(ctx, SSL_get_ex_data_X509_STORE_CTX_idx()));
         auto* p = reinterpret_cast<OpenSSL::TransceiverI*>(SSL_get_ex_data(ssl, 0));
         return p->verifyCallback(ok, ctx);
