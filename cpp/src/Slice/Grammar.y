@@ -1428,7 +1428,7 @@ type
 // ----------------------------------------------------------------------
 : ICE_OBJECT '*'
 {
-    $$ = currentUnit->createBuiltin(Builtin::KindObjectProxy);
+    $$ = currentUnit->createBuiltin(Builtin::Kind::ObjectProxy);
 }
 | builtin
 {
@@ -1582,7 +1582,7 @@ const_initializer
 // ----------------------------------------------------------------------
 : ICE_INTEGER_LITERAL
 {
-    BuiltinPtr type = currentUnit->createBuiltin(Builtin::KindLong);
+    BuiltinPtr type = currentUnit->createBuiltin(Builtin::Kind::Long);
     auto intVal = dynamic_pointer_cast<IntegerTok>($1);
     ostringstream sstr;
     sstr << intVal->v;
@@ -1591,7 +1591,7 @@ const_initializer
 }
 | ICE_FLOATING_POINT_LITERAL
 {
-    BuiltinPtr type = currentUnit->createBuiltin(Builtin::KindDouble);
+    BuiltinPtr type = currentUnit->createBuiltin(Builtin::Kind::Double);
     auto floatVal = dynamic_pointer_cast<FloatingTok>($1);
     ostringstream sstr;
     sstr << floatVal->v;
@@ -1635,21 +1635,21 @@ const_initializer
 }
 | ICE_STRING_LITERAL
 {
-    BuiltinPtr type = currentUnit->createBuiltin(Builtin::KindString);
+    BuiltinPtr type = currentUnit->createBuiltin(Builtin::Kind::String);
     auto literal = dynamic_pointer_cast<StringTok>($1);
     auto def = make_shared<ConstDefTok>(type, literal->v);
     $$ = def;
 }
 | ICE_FALSE
 {
-    BuiltinPtr type = currentUnit->createBuiltin(Builtin::KindBool);
+    BuiltinPtr type = currentUnit->createBuiltin(Builtin::Kind::Bool);
     auto literal = dynamic_pointer_cast<StringTok>($1);
     auto def = make_shared<ConstDefTok>(type, "false");
     $$ = def;
 }
 | ICE_TRUE
 {
-    BuiltinPtr type = currentUnit->createBuiltin(Builtin::KindBool);
+    BuiltinPtr type = currentUnit->createBuiltin(Builtin::Kind::Bool);
     auto literal = dynamic_pointer_cast<StringTok>($1);
     auto def = make_shared<ConstDefTok>(type, "true");
     $$ = def;

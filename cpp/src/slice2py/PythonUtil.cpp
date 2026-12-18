@@ -73,7 +73,7 @@ Slice::Python::getPythonModuleForDefinition(const SyntaxTreeBasePtr& p)
     {
         static const char* builtinTable[] = {"", "", "", "", "", "", "", "", "Ice.ObjectPrx", "Ice.Value"};
 
-        return builtinTable[builtin->kind()];
+        return builtinTable[static_cast<size_t>(builtin->kind())];
     }
     else
     {
@@ -103,11 +103,11 @@ Slice::Python::getImportAlias(
 {
     if (auto builtin = dynamic_pointer_cast<Builtin>(p))
     {
-        if (builtin->kind() == Builtin::KindObjectProxy)
+        if (builtin->kind() == Builtin::Kind::ObjectProxy)
         {
             return getImportAlias(source, allImports, "Ice.ObjectPrx", "ObjectPrx");
         }
-        else if (builtin->kind() == Builtin::KindValue)
+        else if (builtin->kind() == Builtin::Kind::Value)
         {
             return getImportAlias(source, allImports, "Ice.Value", "Value");
         }
@@ -208,7 +208,7 @@ Slice::Python::getMetaType(const SyntaxTreeBasePtr& p)
             "_Ice_ObjectPrx_t",
             "_Ice_Value_t"};
 
-        return builtinTable[builtin->kind()];
+        return builtinTable[static_cast<size_t>(builtin->kind())];
     }
     else
     {
@@ -251,18 +251,18 @@ Slice::Python::CodeVisitor::typeToTypeHintString(
 
     if (auto builtin = dynamic_pointer_cast<Builtin>(type))
     {
-        if (builtin->kind() == Builtin::KindObjectProxy)
+        if (builtin->kind() == Builtin::Kind::ObjectProxy)
         {
             return getImportAlias(source, "Ice.ObjectPrx", "ObjectPrx") + " | None";
         }
-        else if (builtin->kind() == Builtin::KindValue)
+        else if (builtin->kind() == Builtin::Kind::Value)
         {
             return getImportAlias(source, "Ice.Value", "Value") + " | None";
         }
         else
         {
             static constexpr string_view builtinTable[] = {"int", "bool", "int", "int", "int", "float", "float", "str"};
-            return string{builtinTable[builtin->kind()]};
+            return string{builtinTable[static_cast<size_t>(builtin->kind())]};
         }
     }
     else
@@ -287,8 +287,8 @@ Slice::Python::CodeVisitor::typeToTypeHintString(
             static const char* numpyBuiltinTable[] = {"int8", "bool", "int16", "int32", "int64", "float32", "float64"};
 
             auto elementType = dynamic_pointer_cast<Builtin>(seq->type());
-            bool isByteSequence = elementType && elementType->kind() == Builtin::KindByte;
-            bool isBoolSequence = elementType && elementType->kind() == Builtin::KindBool;
+            bool isByteSequence = elementType && elementType->kind() == Builtin::Kind::Byte;
+            bool isBoolSequence = elementType && elementType->kind() == Builtin::Kind::Bool;
             auto sequenceMetadata = getSequenceMetadata(seq, localMetadata);
             const string metadataDirective = sequenceMetadata ? sequenceMetadata->directive() : "";
 
@@ -304,7 +304,7 @@ Slice::Python::CodeVisitor::typeToTypeHintString(
                     os << " | bytes";
                 }
 
-                if (elementType && elementType->kind() <= Builtin::KindDouble)
+                if (elementType && !elementType->isVariableLength())
                 {
                     os << " | " << getImportAlias(source, "collections.abc", "Buffer");
                 }
@@ -317,10 +317,10 @@ Slice::Python::CodeVisitor::typeToTypeHintString(
                 }
                 else if (metadataDirective == "python:numpy.ndarray")
                 {
-                    assert(elementType && elementType->kind() <= Builtin::KindDouble);
+                    assert(elementType && !elementType->isVariableLength());
                     const string numpyAlias = getImportAlias(source, "numpy");
                     os << " | " << numpyAlias << ".typing.NDArray[" << numpyAlias << "."
-                       << numpyBuiltinTable[elementType->kind()] << "]";
+                       << numpyBuiltinTable[static_cast<size_t>(elementType->kind())] << "]";
                 }
                 else if (sequenceMetadata && metadataDirective == "python:memoryview")
                 {
@@ -343,14 +343,14 @@ Slice::Python::CodeVisitor::typeToTypeHintString(
             }
             else if (metadataDirective == "python:numpy.ndarray")
             {
-                assert(elementType && elementType->kind() <= Builtin::KindDouble);
+                assert(elementType && !elementType->isVariableLength());
                 const string numpyAlias = getImportAlias(source, "numpy");
-                os << numpyAlias << ".typing.NDArray[" << numpyAlias << "." << numpyBuiltinTable[elementType->kind()]
-                   << "]";
+                os << numpyAlias << ".typing.NDArray[" << numpyAlias << "."
+                   << numpyBuiltinTable[static_cast<size_t>(elementType->kind())] << "]";
             }
             else if (metadataDirective == "python:array.array")
             {
-                assert(elementType && elementType->kind() <= Builtin::KindDouble);
+                assert(elementType && !elementType->isVariableLength());
                 const string arrayAlias = getImportAlias(source, "array", "array");
                 // For boolean sequences "python:array.array" is mapped to array.array('b'), whose type-hint
                 // is array.array[int].
@@ -765,7 +765,7 @@ Slice::Python::ImportVisitor::addSequenceImports(
     auto directive = metadata ? metadata->directive() : "";
 
     auto builtin = dynamic_pointer_cast<Builtin>(sequence->type());
-    if (builtin && builtin->kind() <= Builtin::KindDouble && dynamic_pointer_cast<InterfaceDef>(source))
+    if (builtin && !builtin->isVariableLength() && dynamic_pointer_cast<InterfaceDef>(source))
     {
         // Marshaling-direction hints for a numeric sequence accept any Buffer.
         addTypingImport("collections.abc", "Buffer", source);
@@ -841,12 +841,18 @@ Slice::Python::ImportVisitor::addRuntimeImport(
     string name;
     if (auto builtin = dynamic_pointer_cast<Builtin>(definition))
     {
-        if (builtin->kind() != Builtin::KindObjectProxy && builtin->kind() != Builtin::KindValue)
+        switch (builtin->kind())
         {
-            // Builtin types other than ObjectPrx and Value don't need imports.
-            return;
+            case Builtin::Kind::ObjectProxy:
+                name = "ObjectPrx";
+                break;
+            case Builtin::Kind::Value:
+                name = "Value";
+                break;
+            default:
+                // Builtin types other than ObjectPrx and Value don't need imports.
+                return;
         }
-        name = builtin->kind() == Builtin::KindObjectProxy ? "ObjectPrx" : "Value";
     }
     else
     {
@@ -961,11 +967,11 @@ Slice::Python::ImportVisitor::addTypingImport(
 {
     if (auto builtin = dynamic_pointer_cast<Builtin>(type))
     {
-        if (builtin->kind() == Builtin::KindObjectProxy)
+        if (builtin->kind() == Builtin::Kind::ObjectProxy)
         {
             addTypingImport("Ice.ObjectPrx", "ObjectPrx", source);
         }
-        else if (builtin->kind() == Builtin::KindValue)
+        else if (builtin->kind() == Builtin::Kind::Value)
         {
             addTypingImport("Ice.Value", "Value", source);
         }
@@ -1000,7 +1006,7 @@ Slice::Python::ImportVisitor::addRuntimeImportForMetaType(
     const ContainedPtr& source)
 {
     auto builtin = dynamic_pointer_cast<Builtin>(definition);
-    if (builtin && builtin->kind() != Builtin::KindObjectProxy && builtin->kind() != Builtin::KindValue)
+    if (builtin && builtin->isSimpleType())
     {
         // Builtin types other than ObjectPrx and Value don't need imports.
         return;
@@ -1430,17 +1436,17 @@ Slice::Python::CodeVisitor::visitDataMember(const DataMemberPtr& p)
     else if (auto builtin = dynamic_pointer_cast<Builtin>(p->type()))
     {
         static constexpr string_view builtinTable[] = {
-            "0",     // Builtin::KindByte
-            "False", // Builtin::KindBool
-            "0",     // Builtin::KindShort
-            "0",     // Builtin::KindInt
-            "0",     // Builtin::KindLong
-            "0.0",   // Builtin::KindFloat
-            "0.0",   // Builtin::KindDouble
-            R"("")", // Builtin::KindString
-            "None",  // Builtin::KindObjectProxy.
-            "None"}; // Builtin::KindValue.
-        out << " = " << builtinTable[builtin->kind()];
+            "0",     // Builtin::Kind::Byte
+            "False", // Builtin::Kind::Bool
+            "0",     // Builtin::Kind::Short
+            "0",     // Builtin::Kind::Int
+            "0",     // Builtin::Kind::Long
+            "0.0",   // Builtin::Kind::Float
+            "0.0",   // Builtin::Kind::Double
+            R"("")", // Builtin::Kind::String
+            "None",  // Builtin::Kind::ObjectProxy.
+            "None"}; // Builtin::Kind::Value.
+        out << " = " << builtinTable[static_cast<size_t>(builtin->kind())];
     }
     else if (auto enumeration = dynamic_pointer_cast<Enum>(p->type()))
     {
@@ -1453,7 +1459,7 @@ Slice::Python::CodeVisitor::visitDataMember(const DataMemberPtr& p)
     else if (auto seq = dynamic_pointer_cast<Sequence>(p->type()))
     {
         auto elementType = dynamic_pointer_cast<Builtin>(seq->type());
-        bool isByteSequence = elementType && elementType->kind() == Builtin::KindByte;
+        bool isByteSequence = elementType && elementType->kind() == Builtin::Kind::Byte;
         auto sequenceMetadata = getSequenceMetadata(seq, p->getMetadata());
         auto metadataDirective = sequenceMetadata ? sequenceMetadata->directive() : "";
 
@@ -1468,18 +1474,18 @@ Slice::Python::CodeVisitor::visitDataMember(const DataMemberPtr& p)
         }
         else if (metadataDirective == "python:numpy.ndarray")
         {
-            assert(elementType && elementType->kind() <= Builtin::KindDouble);
+            assert(elementType && !elementType->isVariableLength());
             static const char* builtinTable[] = {"int8", "bool", "int16", "int32", "int64", "float32", "float64"};
             const string numpyAlias = getImportAlias(parent, "numpy");
-            out << "lambda: " << numpyAlias << ".empty(0, " << numpyAlias << "." << builtinTable[elementType->kind()]
-                << ")";
+            out << "lambda: " << numpyAlias << ".empty(0, " << numpyAlias << "."
+                << builtinTable[static_cast<size_t>(elementType->kind())] << ")";
         }
         else if (metadataDirective == "python:array.array")
         {
-            assert(elementType && elementType->kind() <= Builtin::KindDouble);
+            assert(elementType && !elementType->isVariableLength());
             static const char* builtinTable[] = {"b", "b", "h", "i", "q", "f", "d"};
             const string arrayAlias = getImportAlias(parent, "array", "array");
-            out << "lambda: " << arrayAlias << "('" << builtinTable[elementType->kind()] << "')";
+            out << "lambda: " << arrayAlias << "('" << builtinTable[static_cast<size_t>(elementType->kind())] << "')";
         }
         else if (metadataDirective == "python:memoryview")
         {
@@ -1492,17 +1498,18 @@ Slice::Python::CodeVisitor::visitDataMember(const DataMemberPtr& p)
 
             // This builtin type integer corresponds to the values of Ice.BuiltinBool, Ice.BuiltinByte, etc.
             static const char* builtinTable[] = {
-                "1", // Builtin::KindByte
-                "0", // Builtin::KindBool
-                "2", // Builtin::KindShort
-                "3", // Builtin::KindInt
-                "4", // Builtin::KindLong
-                "5", // Builtin::KindFloat
-                "6", // Builtin::KindDouble
+                "1", // Builtin::Kind::Byte
+                "0", // Builtin::Kind::Bool
+                "2", // Builtin::Kind::Short
+                "3", // Builtin::Kind::Int
+                "4", // Builtin::Kind::Long
+                "5", // Builtin::Kind::Float
+                "6", // Builtin::Kind::Double
             };
-            assert(elementType->kind() <= Builtin::KindDouble);
+            assert(elementType && !elementType->isVariableLength());
 
-            out << "lambda: " << factoryFunctionAlias << "(None, " << builtinTable[elementType->kind()] << ")";
+            out << "lambda: " << factoryFunctionAlias << "(None, "
+                << builtinTable[static_cast<size_t>(elementType->kind())] << ")";
         }
         else if (isByteSequence)
         {
@@ -2118,22 +2125,22 @@ Slice::Python::CodeVisitor::writeConstantValue(
     {
         switch (builtin->kind())
         {
-            case Builtin::KindBool:
+            case Builtin::Kind::Bool:
             {
                 out << (value == "true" ? "True" : "False");
                 break;
             }
-            case Builtin::KindByte:
-            case Builtin::KindShort:
-            case Builtin::KindInt:
-            case Builtin::KindFloat:
-            case Builtin::KindDouble:
-            case Builtin::KindLong:
+            case Builtin::Kind::Byte:
+            case Builtin::Kind::Short:
+            case Builtin::Kind::Int:
+            case Builtin::Kind::Float:
+            case Builtin::Kind::Double:
+            case Builtin::Kind::Long:
             {
                 out << value;
                 break;
             }
-            case Builtin::KindString:
+            case Builtin::Kind::String:
             {
                 const string controlChars = "\a\b\f\n\r\t\v";
                 const unsigned char cutOff = 0;
@@ -2141,8 +2148,8 @@ Slice::Python::CodeVisitor::writeConstantValue(
                 out << "\"" << toStringLiteral(value, controlChars, "", UCN, cutOff) << "\"";
                 break;
             }
-            case Builtin::KindValue:
-            case Builtin::KindObjectProxy:
+            case Builtin::Kind::Value:
+            case Builtin::Kind::ObjectProxy:
                 assert(false);
         }
     }
@@ -2950,11 +2957,11 @@ Slice::Python::pyLinkFormatter(const string& rawLink, const ContainedPtr&, const
     {
         if (auto builtinTarget = dynamic_pointer_cast<Builtin>(target))
         {
-            if (builtinTarget->kind() == Builtin::KindValue)
+            if (builtinTarget->kind() == Builtin::Kind::Value)
             {
                 result << ":class:`Ice.Value`";
             }
-            else if (builtinTarget->kind() == Builtin::KindObjectProxy)
+            else if (builtinTarget->kind() == Builtin::Kind::ObjectProxy)
             {
                 result << ":class:`Ice.ObjectPrx`";
             }
@@ -3025,7 +3032,7 @@ Slice::Python::validatePythonMetadata(const UnitPtr& unit)
         if (auto sequence = dynamic_pointer_cast<Sequence>(p))
         {
             BuiltinPtr builtin = dynamic_pointer_cast<Builtin>(sequence->type());
-            if (!builtin || !(builtin->isNumericType() || builtin->kind() == Builtin::KindBool))
+            if (!builtin || builtin->isVariableLength())
             {
                 return "the '" + m->directive() +
                        "' metadata can only be applied to sequences of bools, bytes, shorts, ints, longs, floats, "

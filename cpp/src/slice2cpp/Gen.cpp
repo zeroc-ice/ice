@@ -23,25 +23,7 @@ namespace
         BuiltinPtr bp = dynamic_pointer_cast<Builtin>(type);
         if (bp)
         {
-            switch (bp->kind())
-            {
-                case Builtin::KindByte:
-                case Builtin::KindBool:
-                case Builtin::KindShort:
-                case Builtin::KindInt:
-                case Builtin::KindLong:
-                case Builtin::KindFloat:
-                case Builtin::KindDouble:
-                case Builtin::KindValue:
-                case Builtin::KindObjectProxy:
-                {
-                    return true;
-                }
-                default:
-                {
-                    return false;
-                }
-            }
+            return bp->kind() != Builtin::Kind::String;
         }
         else if (
             dynamic_pointer_cast<Enum>(type) || dynamic_pointer_cast<InterfaceDecl>(type) ||
@@ -103,7 +85,7 @@ namespace
         else
         {
             BuiltinPtr bp = dynamic_pointer_cast<Builtin>(type);
-            if (bp && bp->kind() == Builtin::KindString)
+            if (bp && bp->kind() == Builtin::Kind::String)
             {
                 if ((typeContext & TypeContext::UseWstring) != TypeContext::None ||
                     findMetadata(metadata) == "wstring") // wide strings
@@ -117,11 +99,11 @@ namespace
                     out << "\"" << toStringLiteral(value, "\a\b\f\n\r\t\v", "?", Octal, 0) << "\"";
                 }
             }
-            else if (bp && bp->kind() == Builtin::KindLong)
+            else if (bp && bp->kind() == Builtin::Kind::Long)
             {
                 out << "INT64_C(" << value << ")";
             }
-            else if (bp && bp->kind() == Builtin::KindFloat)
+            else if (bp && bp->kind() == Builtin::Kind::Float)
             {
                 out << value;
                 // Append ".0" only when the value is an integer literal, i.e. it has neither a decimal point nor an
@@ -1049,7 +1031,7 @@ Slice::ForwardDeclVisitor::visitSequence(const SequencePtr& p)
     else
     {
         auto builtin = dynamic_pointer_cast<Builtin>(type);
-        if (builtin && builtin->kind() == Builtin::KindByte)
+        if (builtin && builtin->kind() == Builtin::Kind::Byte)
         {
             H << "std::vector<std::byte>;";
         }

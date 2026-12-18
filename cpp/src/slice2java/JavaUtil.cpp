@@ -24,34 +24,6 @@ using namespace std;
 using namespace Slice;
 using namespace IceInternal;
 
-namespace
-{
-    string typeToBufferString(const TypePtr& type)
-    {
-        static const char* builtinBufferTable[] = {
-            "java.nio.ByteBuffer",
-            "???",
-            "java.nio.ShortBuffer",
-            "java.nio.IntBuffer",
-            "java.nio.LongBuffer",
-            "java.nio.FloatBuffer",
-            "java.nio.DoubleBuffer",
-            "???",
-            "???",
-            "???"};
-
-        BuiltinPtr builtin = dynamic_pointer_cast<Builtin>(type);
-        if (!builtin)
-        {
-            return "???";
-        }
-        else
-        {
-            return builtinBufferTable[builtin->kind()];
-        }
-    }
-}
-
 string
 Slice::Java::getResultType(const OperationPtr& op, const string& package, bool object)
 {
@@ -201,7 +173,7 @@ Slice::Java::isValidMethodParameterList(const DataMemberList& members, int addit
     for (const auto& member : members)
     {
         BuiltinPtr builtin = dynamic_pointer_cast<Builtin>(member->type());
-        if (builtin && (builtin->kind() == Builtin::KindLong || builtin->kind() == Builtin::KindDouble))
+        if (builtin && (builtin->kind() == Builtin::Kind::Long || builtin->kind() == Builtin::Kind::Double))
         {
             length += 2;
         }
@@ -216,11 +188,8 @@ Slice::Java::isValidMethodParameterList(const DataMemberList& members, int addit
 bool
 Slice::Java::mapsToJavaBuiltinType(const TypePtr& p)
 {
-    if (auto builtin = dynamic_pointer_cast<Builtin>(p))
-    {
-        return builtin->kind() <= Builtin::KindString;
-    }
-    return false;
+    const auto builtin = dynamic_pointer_cast<Builtin>(p);
+    return builtin && builtin->isSimpleType();
 }
 
 string
@@ -326,31 +295,13 @@ Slice::Java::typeToString(
     BuiltinPtr builtin = dynamic_pointer_cast<Builtin>(type);
     if (builtin)
     {
-        if (optional)
+        if (optional && !builtin->isVariableLength())
         {
-            switch (builtin->kind())
-            {
-                case Builtin::KindByte:
-                case Builtin::KindBool:
-                case Builtin::KindShort:
-                case Builtin::KindInt:
-                case Builtin::KindLong:
-                case Builtin::KindFloat:
-                case Builtin::KindDouble:
-                {
-                    return getUnqualified(builtinOptionalTable[builtin->kind()], package);
-                }
-                case Builtin::KindString:
-                case Builtin::KindObjectProxy:
-                case Builtin::KindValue:
-                {
-                    break;
-                }
-            }
+            return getUnqualified(builtinOptionalTable[static_cast<size_t>(builtin->kind())], package);
         }
-        else
+        else if (!optional)
         {
-            return getUnqualified(builtinTable[builtin->kind()], package);
+            return getUnqualified(builtinTable[static_cast<size_t>(builtin->kind())], package);
         }
     }
 
@@ -404,7 +355,7 @@ Slice::Java::typeToObjectString(const TypePtr& type, const string& package, cons
 
     if (auto builtin = dynamic_pointer_cast<Builtin>(type))
     {
-        return builtinTable[builtin->kind()];
+        return builtinTable[static_cast<size_t>(builtin->kind())];
     }
 
     return typeToString(type, package, metadata, formal, false);
@@ -521,7 +472,19 @@ Slice::Java::getSequenceTypes(
     string prefix = "java:buffer";
     if ((seq->hasMetadata(prefix) || hasMetadata(prefix, metadata)) && !hasMetadata("java:type", metadata))
     {
-        instanceType = formalType = typeToBufferString(seq->type());
+        static const char* builtinBufferTable[] = {
+            "java.nio.ByteBuffer",
+            "???", // bool is not supported as a buffer type
+            "java.nio.ShortBuffer",
+            "java.nio.IntBuffer",
+            "java.nio.LongBuffer",
+            "java.nio.FloatBuffer",
+            "java.nio.DoubleBuffer"};
+
+        BuiltinPtr builtin = dynamic_pointer_cast<Builtin>(seq->type());
+        assert(builtin && builtin->isNumericType());
+
+        instanceType = formalType = builtinBufferTable[static_cast<size_t>(builtin->kind())];
         return true;
     }
 
@@ -602,9 +565,7 @@ Slice::Java::validateJavaMetadata(const UnitPtr& unit)
             if (auto seq = dynamic_pointer_cast<Sequence>(p))
             {
                 auto builtin = dynamic_pointer_cast<Builtin>(seq->type());
-                if (!builtin || (builtin->kind() != Builtin::KindByte && builtin->kind() != Builtin::KindShort &&
-                                 builtin->kind() != Builtin::KindInt && builtin->kind() != Builtin::KindLong &&
-                                 builtin->kind() != Builtin::KindFloat && builtin->kind() != Builtin::KindDouble))
+                if (!builtin || !builtin->isNumericType())
                 {
                     return "the 'java:buffer' metadata can only be applied to sequences of bytes, shorts, ints, longs, "
                            "floats, or doubles";
@@ -689,7 +650,7 @@ Slice::Java::validateJavaMetadata(const UnitPtr& unit)
             if (auto seq = dynamic_pointer_cast<Sequence>(p))
             {
                 auto builtin = dynamic_pointer_cast<Builtin>(seq->type());
-                if (!builtin || builtin->kind() != Builtin::KindByte)
+                if (!builtin || builtin->kind() != Builtin::Kind::Byte)
                 {
                     return "the 'java:serializable' metadata can only be applied to byte sequences (`sequence<byte>`)";
                 }

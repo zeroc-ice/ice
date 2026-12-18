@@ -682,7 +682,7 @@ Slice::TypesVisitor::visitSequence(const SequencePtr& p)
     writeDocSummary(_out, p);
     _out << nl << "public typealias " << name << " = ";
 
-    if (builtin && builtin->kind() == Builtin::KindByte)
+    if (builtin && builtin->kind() == Builtin::Kind::Byte)
     {
         _out << "Foundation.Data";
     }
@@ -691,7 +691,7 @@ Slice::TypesVisitor::visitSequence(const SequencePtr& p)
         _out << "[" << typeToString(type, p, false) << "]";
     }
 
-    if (builtin && builtin->kind() <= Builtin::KindString)
+    if (builtin && builtin->isSimpleType())
     {
         return; // No helpers for sequence of primitive types
     }

@@ -78,7 +78,7 @@ namespace
             {
                 BuiltinPtr builtin = dynamic_pointer_cast<Builtin>(seq->type());
                 string s;
-                if (builtin && builtin->kind() == Builtin::KindByte)
+                if (builtin && builtin->kind() == Builtin::Kind::Byte)
                 {
                     s = "std::byte";
                 }
@@ -150,7 +150,7 @@ namespace
     bool inputParamByValue(const TypePtr& type, const MetadataList& metadata)
     {
         BuiltinPtr builtin = dynamic_pointer_cast<Builtin>(type);
-        if ((builtin && (!builtin->isVariableLength() || builtin->kind() == Builtin::KindString)))
+        if ((builtin && (!builtin->isVariableLength() || builtin->kind() == Builtin::Kind::String)))
         {
             return true;
         }
@@ -440,9 +440,9 @@ Slice::Cpp::isMovable(const TypePtr& type)
     {
         switch (builtin->kind())
         {
-            case Builtin::KindString:
-            case Builtin::KindObjectProxy:
-            case Builtin::KindValue:
+            case Builtin::Kind::String:
+            case Builtin::Kind::ObjectProxy:
+            case Builtin::Kind::Value:
             {
                 return true;
             }
@@ -522,13 +522,13 @@ Slice::Cpp::typeToString(
     BuiltinPtr builtin = dynamic_pointer_cast<Builtin>(type);
     if (builtin)
     {
-        if (builtin->kind() == Builtin::KindString)
+        if (builtin->kind() == Builtin::Kind::String)
         {
             return stringTypeToString(type, metadata, typeCtx);
         }
         else
         {
-            return string{builtinTable[builtin->kind()]};
+            return string{builtinTable[static_cast<size_t>(builtin->kind())]};
         }
     }
 
@@ -1087,7 +1087,7 @@ Slice::Cpp::validateCppMetadata(const UnitPtr& unit)
             }
 
             // Otherwise, the metadata must of been applied to a type reference.
-            if (auto builtin = dynamic_pointer_cast<Builtin>(p); builtin && builtin->kind() == Builtin::KindString)
+            if (auto builtin = dynamic_pointer_cast<Builtin>(p); builtin && builtin->kind() == Builtin::Kind::String)
             {
                 const string& argument = meta->arguments();
                 if (argument != "string" && argument != "wstring")

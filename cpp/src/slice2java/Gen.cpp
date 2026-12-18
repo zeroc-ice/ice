@@ -14,7 +14,7 @@ using namespace IceInternal;
 
 namespace
 {
-    const char* builtinNameTable[] = {"Byte", "Bool", "Short", "Int", "Long", "Float", "Double", "String"};
+    const char* builtinNameTable[] = {"Byte", "Bool", "Short", "Int", "Long", "Float", "Double", "String", "Proxy"};
 
     string sliceModeToIceMode(Operation::Mode opMode)
     {
@@ -60,24 +60,18 @@ namespace
     string ofFactory(const TypePtr& type)
     {
         const BuiltinPtr b = dynamic_pointer_cast<Builtin>(type);
-
-        if (b)
+        if (b && !b->isVariableLength())
         {
-            if (b->kind() == Builtin::KindInt)
+            switch (b->kind())
             {
-                return "java.util.OptionalInt.of";
-            }
-            else if (b->kind() == Builtin::KindLong)
-            {
-                return "java.util.OptionalLong.of";
-            }
-            else if (b->kind() == Builtin::KindDouble)
-            {
-                return "java.util.OptionalDouble.of";
-            }
-            else if (b->kind() < Builtin::KindString)
-            {
-                return "java.util.Optional.of";
+                case Builtin::Kind::Int:
+                    return "java.util.OptionalInt.of";
+                case Builtin::Kind::Long:
+                    return "java.util.OptionalLong.of";
+                case Builtin::Kind::Double:
+                    return "java.util.OptionalDouble.of";
+                default:
+                    return "java.util.Optional.of";
             }
         }
 
@@ -127,33 +121,9 @@ Slice::JavaVisitor::writeMarshalUnmarshalCode(
     }
     else if (auto builtin = dynamic_pointer_cast<Builtin>(type))
     {
-        string typeSuffix;
-        switch (builtin->kind())
-        {
-            case Builtin::KindByte:
-            case Builtin::KindBool:
-            case Builtin::KindShort:
-            case Builtin::KindInt:
-            case Builtin::KindLong:
-            case Builtin::KindFloat:
-            case Builtin::KindDouble:
-            case Builtin::KindString:
-            {
-                typeSuffix = builtinNameTable[builtin->kind()];
-                break;
-            }
-            case Builtin::KindValue:
-            {
-                assert(false); // already handled by 'isClassType' check above.
-                return;
-            }
-            case Builtin::KindObjectProxy:
-            {
-                typeSuffix = "Proxy";
-                break;
-            }
-        }
+        assert(builtin->kind() != Builtin::Kind::Value); // already handled by 'isClassType' check above.
 
+        string typeSuffix = builtinNameTable[static_cast<size_t>(builtin->kind())];
         if (marshal)
         {
             out << nl << stream << ".write" << typeSuffix << "(";
@@ -217,10 +187,10 @@ Slice::JavaVisitor::writeMarshalUnmarshalCode(
         if (isOptional)
         {
             TypePtr elemType = seq->type();
-            BuiltinPtr eltBltin = dynamic_pointer_cast<Builtin>(elemType);
-            if (!hasTypeMetadata(seq, metadata) && mapsToJavaBuiltinType(eltBltin))
+            BuiltinPtr elemBuiltin = dynamic_pointer_cast<Builtin>(elemType);
+            if (!hasTypeMetadata(seq, metadata) && mapsToJavaBuiltinType(elemBuiltin))
             {
-                string bs = builtinNameTable[eltBltin->kind()];
+                string bs = builtinNameTable[static_cast<size_t>(elemBuiltin->kind())];
                 if (marshal)
                 {
                     out << nl << stream << ".write" << bs << "Seq(" << tag << ", " << param << ");";
@@ -597,26 +567,28 @@ Slice::JavaVisitor::writeSequenceMarshalUnmarshalCode(
     static const string bytebuffer = "java:buffer";
     if ((seq->hasMetadata(bytebuffer) || hasMetadata(bytebuffer, metadata)) && !hasMetadata("java:type", metadata))
     {
+        auto builtinSuffix = builtinNameTable[static_cast<size_t>(builtin->kind())];
         if (marshal)
         {
-            out << nl << stream << ".write" << builtinNameTable[builtin->kind()] << "Buffer(" << param << ");";
+            out << nl << stream << ".write" << builtinSuffix << "Buffer(" << param << ");";
         }
         else
         {
-            out << nl << param << " = " << stream << ".read" << builtinNameTable[builtin->kind()] << "Buffer();";
+            out << nl << param << " = " << stream << ".read" << builtinSuffix << "Buffer();";
         }
         return;
     }
 
     if (!hasTypeMetadata(seq, metadata) && mapsToJavaBuiltinType(builtin))
     {
+        auto builtinSuffix = builtinNameTable[static_cast<size_t>(builtin->kind())];
         if (marshal)
         {
-            out << nl << stream << ".write" << builtinNameTable[builtin->kind()] << "Seq(" << param << ");";
+            out << nl << stream << ".write" << builtinSuffix << "Seq(" << param << ");";
         }
         else
         {
-            out << nl << param << " = " << stream << ".read" << builtinNameTable[builtin->kind()] << "Seq();";
+            out << nl << param << " = " << stream << ".read" << builtinSuffix << "Seq();";
         }
         return;
     }
@@ -754,7 +726,7 @@ Slice::JavaVisitor::writeSequenceMarshalUnmarshalCode(
         BuiltinPtr b = dynamic_pointer_cast<Builtin>(type);
         if (mapsToJavaBuiltinType(b))
         {
-            string_view kindName = builtinNameTable[b->kind()];
+            string_view kindName = builtinNameTable[static_cast<size_t>(b->kind())];
             if (marshal)
             {
                 out << nl << stream << ".write" << kindName << "Seq(" << param << ");";
@@ -1787,12 +1759,12 @@ Slice::JavaVisitor::writeConstantValue(
         {
             switch (bp->kind())
             {
-                case Builtin::KindString:
+                case Builtin::Kind::String:
                 {
                     out << "\"" << toStringLiteral(value, "\b\f\n\r\t", "", ShortUCN, 0) << "\"";
                     break;
                 }
-                case Builtin::KindByte:
+                case Builtin::Kind::Byte:
                 {
                     int i = stoi(value);
                     if (i > 127)
@@ -1802,22 +1774,22 @@ Slice::JavaVisitor::writeConstantValue(
                     out << i; // Slice byte runs from 0-255, Java byte runs from -128 - 127.
                     break;
                 }
-                case Builtin::KindLong:
+                case Builtin::Kind::Long:
                 {
                     out << value << "L"; // Need to append "L" modifier for long constants.
                     break;
                 }
-                case Builtin::KindBool:
-                case Builtin::KindShort:
-                case Builtin::KindInt:
-                case Builtin::KindDouble:
-                case Builtin::KindObjectProxy:
-                case Builtin::KindValue:
+                case Builtin::Kind::Bool:
+                case Builtin::Kind::Short:
+                case Builtin::Kind::Int:
+                case Builtin::Kind::Double:
+                case Builtin::Kind::ObjectProxy:
+                case Builtin::Kind::Value:
                 {
                     out << value;
                     break;
                 }
-                case Builtin::KindFloat:
+                case Builtin::Kind::Float:
                 {
                     out << value << "F";
                     break;
@@ -1863,7 +1835,7 @@ Slice::JavaVisitor::writeDataMemberInitializers(Output& out, const DataMemberLis
         else
         {
             BuiltinPtr builtin = dynamic_pointer_cast<Builtin>(t);
-            if (builtin && builtin->kind() == Builtin::KindString)
+            if (builtin && builtin->kind() == Builtin::Kind::String)
             {
                 out << nl << "this." << member->mappedName() << " = \"\";";
             }
@@ -3012,38 +2984,21 @@ Slice::TypesVisitor::visitStructEnd(const StructPtr& p)
         BuiltinPtr b = dynamic_pointer_cast<Builtin>(member->type());
         if (b)
         {
-            switch (b->kind())
+            out << nl << "if (this." << memberName << " != r." << memberName << ')';
+            out << sb;
+            if (b->isVariableLength())
             {
-                case Builtin::KindByte:
-                case Builtin::KindBool:
-                case Builtin::KindShort:
-                case Builtin::KindInt:
-                case Builtin::KindLong:
-                case Builtin::KindFloat:
-                case Builtin::KindDouble:
-                {
-                    out << nl << "if (this." << memberName << " != r." << memberName << ')';
-                    out << sb;
-                    out << nl << "return false;";
-                    out << eb;
-                    break;
-                }
-
-                case Builtin::KindString:
-                case Builtin::KindObjectProxy:
-                case Builtin::KindValue:
-                {
-                    out << nl << "if (this." << memberName << " != r." << memberName << ')';
-                    out << sb;
-                    out << nl << "if (this." << memberName << " == null || r." << memberName << " == null || !this."
-                        << memberName << ".equals(r." << memberName << "))";
-                    out << sb;
-                    out << nl << "return false;";
-                    out << eb;
-                    out << eb;
-                    break;
-                }
+                out << nl << "if (this." << memberName << " == null || r." << memberName << " == null || !this."
+                    << memberName << ".equals(r." << memberName << "))";
+                out << sb;
+                out << nl << "return false;";
+                out << eb;
             }
+            else
+            {
+                out << nl << "return false;";
+            }
+            out << eb;
         }
         else
         {
@@ -3333,7 +3288,7 @@ Slice::TypesVisitor::visitDataMember(const DataMemberPtr& p)
         if (isOptional)
         {
             // Primitives can never be null, so the flag will always be set to true for them.
-            bool isPrimitive = b && b->kind() < Builtin::KindString;
+            bool isPrimitive = b && !b->isVariableLength();
             out << nl << "_" << name << " = " << (isPrimitive ? "true" : name + " != null") << ';';
         }
         out << nl << "this." << name << " = " << name << ';';
@@ -3373,15 +3328,15 @@ Slice::TypesVisitor::visitDataMember(const DataMemberPtr& p)
             out << eb << " else";
             out << sb;
             out << nl << "_" << name << " = true;";
-            if (b && b->kind() == Builtin::KindInt)
+            if (b && b->kind() == Builtin::Kind::Int)
             {
                 out << nl << name << " = v.getAsInt();";
             }
-            else if (b && b->kind() == Builtin::KindLong)
+            else if (b && b->kind() == Builtin::Kind::Long)
             {
                 out << nl << name << " = v.getAsLong();";
             }
-            else if (b && b->kind() == Builtin::KindDouble)
+            else if (b && b->kind() == Builtin::Kind::Double)
             {
                 out << nl << name << " = v.getAsDouble();";
             }
@@ -3399,15 +3354,15 @@ Slice::TypesVisitor::visitDataMember(const DataMemberPtr& p)
             out << sb;
             out << nl << "if (_" << name << ')';
             out << sb;
-            if (b && b->kind() == Builtin::KindInt)
+            if (b && b->kind() == Builtin::Kind::Int)
             {
                 out << nl << "return java.util.OptionalInt.of(" << name << ");";
             }
-            else if (b && b->kind() == Builtin::KindLong)
+            else if (b && b->kind() == Builtin::Kind::Long)
             {
                 out << nl << "return java.util.OptionalLong.of(" << name << ");";
             }
-            else if (b && b->kind() == Builtin::KindDouble)
+            else if (b && b->kind() == Builtin::Kind::Double)
             {
                 out << nl << "return java.util.OptionalDouble.of(" << name << ");";
             }
@@ -3417,15 +3372,15 @@ Slice::TypesVisitor::visitDataMember(const DataMemberPtr& p)
             }
             out << eb << " else";
             out << sb;
-            if (b && b->kind() == Builtin::KindInt)
+            if (b && b->kind() == Builtin::Kind::Int)
             {
                 out << nl << "return java.util.OptionalInt.empty();";
             }
-            else if (b && b->kind() == Builtin::KindLong)
+            else if (b && b->kind() == Builtin::Kind::Long)
             {
                 out << nl << "return java.util.OptionalLong.empty();";
             }
-            else if (b && b->kind() == Builtin::KindDouble)
+            else if (b && b->kind() == Builtin::Kind::Double)
             {
                 out << nl << "return java.util.OptionalDouble.empty();";
             }
@@ -3440,7 +3395,7 @@ Slice::TypesVisitor::visitDataMember(const DataMemberPtr& p)
         //
         // Check for bool type.
         //
-        if (b && b->kind() == Builtin::KindBool)
+        if (b && b->kind() == Builtin::Kind::Bool)
         {
             out << sp;
             writeDeprecatedAnnotation(out, p);

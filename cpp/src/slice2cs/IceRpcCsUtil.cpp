@@ -22,13 +22,13 @@ namespace
     [[nodiscard]] bool isBool(const TypePtr& type)
     {
         BuiltinPtr builtin = dynamic_pointer_cast<Builtin>(type);
-        return builtin && builtin->kind() == Builtin::KindBool;
+        return builtin && builtin->kind() == Builtin::Kind::Bool;
     }
 
     [[nodiscard]] bool isString(const TypePtr& type)
     {
         BuiltinPtr builtin = dynamic_pointer_cast<Builtin>(type);
-        return builtin && builtin->kind() == Builtin::KindString;
+        return builtin && builtin->kind() == Builtin::Kind::String;
     }
 
     // The TagFormat is the OptionalFormat + the OptimizedVSize enumerator.
@@ -71,19 +71,7 @@ Slice::Csharp::isCsValueType(const TypePtr& type)
     BuiltinPtr builtin = dynamic_pointer_cast<Builtin>(type);
     if (builtin)
     {
-        switch (builtin->kind())
-        {
-            case Builtin::KindByte:
-            case Builtin::KindBool:
-            case Builtin::KindShort:
-            case Builtin::KindInt:
-            case Builtin::KindLong:
-            case Builtin::KindFloat:
-            case Builtin::KindDouble:
-                return true;
-            default:
-                return false;
-        }
+        return !builtin->isVariableLength();
     }
 
     return dynamic_pointer_cast<Enum>(type) || dynamic_pointer_cast<Struct>(type) ||
@@ -107,7 +95,7 @@ Slice::Csharp::csFieldType(const TypePtr& type, const string& ns, bool optional)
 
     if (auto builtin = dynamic_pointer_cast<Builtin>(type))
     {
-        return builtinTable[builtin->kind()];
+        return builtinTable[static_cast<size_t>(builtin->kind())];
     }
     else if (auto cl = dynamic_pointer_cast<ClassDecl>(type))
     {
@@ -270,7 +258,8 @@ Slice::Csharp::encodeField(
 
     if (auto builtin = dynamic_pointer_cast<Builtin>(type))
     {
-        out << encoderName << ".Encode" << builtinTable[builtin->kind()] << "(" << fieldName << ")";
+        out << encoderName << ".Encode" << builtinTable[static_cast<size_t>(builtin->kind())] << "(" << fieldName
+            << ")";
     }
     else if (auto cl = dynamic_pointer_cast<ClassDecl>(type))
     {
@@ -465,7 +454,7 @@ Slice::Csharp::decodeField(Output& out, const TypePtr& type, const string& ns)
 
     if (auto builtin = dynamic_pointer_cast<Builtin>(type))
     {
-        out << "decoder.Decode" << builtinTable[builtin->kind()] << "()";
+        out << "decoder.Decode" << builtinTable[static_cast<size_t>(builtin->kind())] << "()";
     }
     else if (auto cl = dynamic_pointer_cast<ClassDecl>(type))
     {
@@ -764,7 +753,7 @@ Slice::Csharp::icerpcLinkFormatter(const string& rawLink, const ContainedPtr& so
     if (auto builtinTarget = dynamic_pointer_cast<Builtin>(target))
     {
         string typeS = csFieldType(builtinTarget, "");
-        if (builtinTarget->kind() == Builtin::KindObjectProxy || builtinTarget->kind() == Builtin::KindValue)
+        if (!builtinTarget->isSimpleType())
         {
             // Remove trailing '?':
             typeS.pop_back();

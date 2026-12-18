@@ -366,18 +366,18 @@ namespace Slice
     class Builtin final : public Type
     {
     public:
-        enum Kind
+        enum class Kind
         {
-            KindByte,
-            KindBool,
-            KindShort,
-            KindInt,
-            KindLong,
-            KindFloat,
-            KindDouble,
-            KindString,
-            KindObjectProxy,
-            KindValue
+            Byte,
+            Bool,
+            Short,
+            Int,
+            Long,
+            Float,
+            Double,
+            String,
+            ObjectProxy,
+            Value
         };
 
         Builtin(UnitPtr unit, Kind kind);
@@ -391,6 +391,9 @@ namespace Slice
 
         [[nodiscard]] bool isNumericType() const;
         [[nodiscard]] bool isIntegralType() const;
+
+        /// Returns true if this is a byte, bool, short, int, long, float, double, or string; false for proxy and class.
+        [[nodiscard]] bool isSimpleType() const;
 
         [[nodiscard]] Kind kind() const;
         [[nodiscard]] std::string kindAsString() const;
