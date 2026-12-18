@@ -295,7 +295,6 @@ namespace Slice
         /// Adds a reference to #references.
         void addReference(SourceSpan span, SyntaxTreeBasePtr definition);
 
-        /// Removes the references, which keep the definitions they refer to alive.
         void destroy();
 
     private:
