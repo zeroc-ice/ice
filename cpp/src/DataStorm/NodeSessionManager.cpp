@@ -404,9 +404,15 @@ NodeSessionManager::connect(const LookupPrx& lookup, const NodePrx& proxy)
             proxy,
             [self = shared_from_this(), lookup](optional<NodePrx> node)
             {
-                // createSession must return a non null proxy.
-                assert(node);
-                self->connected(*node, lookup);
+                if (node)
+                {
+                    self->connected(*node, lookup);
+                }
+                else
+                {
+                    // The node proxy identifies the session: without it, retry like after a failed invocation.
+                    self->disconnected(lookup);
+                }
             },
             [self = shared_from_this(), lookup](exception_ptr) { self->disconnected(lookup); });
     }
