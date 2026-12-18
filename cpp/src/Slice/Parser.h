@@ -17,6 +17,7 @@
 #include <stdio.h>
 #include <string>
 #include <string_view>
+#include <vector>
 
 namespace Slice
 {
@@ -248,6 +249,16 @@ namespace Slice
     // DefinitionContext
     // ----------------------------------------------------------------------
 
+    /// A place in a Slice file where a definition or a built-in type is used.
+    struct Reference
+    {
+        /// The span of the name at that place.
+        SourceSpan span;
+
+        /// The definition or built-in type that is used. It expires when the unit is destroyed.
+        std::weak_ptr<SyntaxTreeBase> definition;
+    };
+
     class DefinitionContext final
     {
     public:
@@ -277,6 +288,13 @@ namespace Slice
 
         [[nodiscard]] bool isSuppressed(WarningCategory category) const;
 
+        /// Returns the references to definitions and to built-in types in this file, in source order: each type, base,
+        /// and thrown exception, and each constant or enumerator used as a value, a tag, or a compact ID.
+        [[nodiscard]] const std::vector<Reference>& references() const;
+
+        /// Adds a reference to #references.
+        void addReference(SourceSpan span, const SyntaxTreeBasePtr& definition);
+
     private:
         void initSuppressedWarnings();
 
@@ -286,6 +304,7 @@ namespace Slice
         std::string _resolvedFilename;
         bool _seenDefinition{false};
         std::set<WarningCategory> _suppressedWarnings;
+        std::vector<Reference> _references;
     };
     using DefinitionContextPtr = std::shared_ptr<DefinitionContext>;
 
@@ -452,7 +471,7 @@ namespace Slice
 
         [[nodiscard]] const std::string& file() const;
         /// Returns the span of this element's name.
-        [[nodiscard]] const SourceSpan& span() const;
+        [[nodiscard]] const SourceSpan& nameSpan() const;
 
         [[nodiscard]] const std::optional<DocComment>& docComment() const;
 
@@ -487,7 +506,7 @@ namespace Slice
 
         ContainerPtr _container;
         std::string _name;
-        SourceSpan _span;
+        SourceSpan _nameSpan;
         std::optional<DocComment> _docComment;
         int _includeLevel;
         DefinitionContextPtr _definitionContext;
@@ -531,7 +550,8 @@ namespace Slice
             const std::string& value,
             const SourceSpan& valueSpan);
         // The lookup functions report an error at `span` or `errorSpan` when they find nothing suitable; a null
-        // `errorSpan` reports nothing.
+        // `errorSpan` reports nothing. `lookupType` and `lookupInterfaceDef` also add a reference at `span` to the
+        // current definition context, for the user-defined type they find.
         [[nodiscard]] TypePtr lookupType(const std::string& identifier, const SourceSpan& span);
         [[nodiscard]] TypePtr
         lookupTypeNoBuiltin(const std::string& identifier, const SourceSpan* errorSpan, bool ignoreUndefined = false);

@@ -132,6 +132,10 @@ namespace
     ///                   It is only used to emit a more descriptive error message.
     bool checkIntegerBounds(const IntegerTokPtr& token, const SourceSpan& span, string_view kindString);
 
+    /// Adds a reference at @p span to the definition context of the file being parsed, unless the name did not
+    /// resolve and @p definition is null.
+    void addReference(const SourceSpan& span, const SyntaxTreeBasePtr& definition);
+
     /// Returns the empty span at the end of @p span.
     [[nodiscard]] SourceSpan endOf(const SourceSpan& span);
 }
@@ -495,6 +499,7 @@ exception_extends
     ContainerPtr cont = currentUnit->currentContainer();
     ContainedPtr contained = cont->lookupException(scoped->v, &@2);
     cont->checkHasChangedMeaning(scoped->v, @2);
+    addReference(@2, contained);
     $$ = contained;
 }
 | %empty
@@ -610,7 +615,7 @@ struct_def
     auto st = dynamic_pointer_cast<Struct>($3);
     if (st->dataMembers().empty())
     {
-        currentUnit->error(st->span(), "struct '" + st->name() + "' must have at least one member");
+        currentUnit->error(st->nameSpan(), "struct '" + st->name() + "' must have at least one member");
     }
     $$ = st;
 }
@@ -969,7 +974,7 @@ operation
             if (!isOutParam && seenOutParam)
             {
                 currentUnit->error(
-                    param->span(),
+                    param->nameSpan(),
                     "parameter '" + param->name() + "': in-parameters cannot come after out-parameters");
             }
             seenOutParam |= isOutParam;
@@ -1184,6 +1189,7 @@ exception
     {
         cont->checkHasChangedMeaning(scoped->v, @1, exception);
     }
+    addReference(@1, exception);
     $$ = exception;
 }
 | keyword
@@ -1196,6 +1202,7 @@ exception
     {
         cont->checkHasChangedMeaning(ident->v, @1, exception);
     }
+    addReference(@1, exception);
     $$ = exception;
 }
 ;
@@ -1252,7 +1259,7 @@ enum_def
     auto enumerators = dynamic_pointer_cast<EnumeratorListTok>($5);
     if (enumerators->v.empty())
     {
-        currentUnit->error(en->span(), "enum '" + en->name() + "' must have at least one enumerator");
+        currentUnit->error(en->nameSpan(), "enum '" + en->name() + "' must have at least one enumerator");
     }
     currentUnit->popContainer();
     $$ = en;
@@ -1428,12 +1435,16 @@ type
 // ----------------------------------------------------------------------
 : ICE_OBJECT '*'
 {
-    $$ = currentUnit->createBuiltin(Builtin::KindObjectProxy);
+    BuiltinPtr type = currentUnit->createBuiltin(Builtin::KindObjectProxy);
+    addReference(@1, type);
+    $$ = type;
 }
 | builtin
 {
     auto typeName = dynamic_pointer_cast<StringTok>($1);
-    $$ = currentUnit->createBuiltin(Builtin::kindFromString(typeName->v).value());
+    BuiltinPtr type = currentUnit->createBuiltin(Builtin::kindFromString(typeName->v).value());
+    addReference(@1, type);
+    $$ = type;
 }
 | scoped_name
 {
@@ -1501,6 +1512,7 @@ integer_constant
     else
     {
         cont->checkHasChangedMeaning(scoped->v, @1);
+        addReference(@1, cl.front());
         if (auto constant = dynamic_pointer_cast<Const>(cl.front()))
         {
             auto b = dynamic_pointer_cast<Builtin>(constant->type());
@@ -1615,11 +1627,13 @@ const_initializer
         if (enumerator)
         {
             currentUnit->currentContainer()->checkHasChangedMeaning(scoped->v, @1, enumerator);
+            addReference(@1, enumerator);
             def = make_shared<ConstDefTok>(enumerator, scoped->v);
         }
         else if (constant)
         {
             currentUnit->currentContainer()->checkHasChangedMeaning(scoped->v, @1, constant);
+            addReference(@1, constant);
             def = make_shared<ConstDefTok>(constant, constant->value());
         }
         else
@@ -1775,6 +1789,15 @@ namespace
 
         cont->checkHasChangedMeaning(name, span);
         return resolvedType;
+    }
+
+    void addReference(const SourceSpan& span, const SyntaxTreeBasePtr& definition)
+    {
+        // A name that did not resolve and a literal have no definition.
+        if (definition)
+        {
+            currentUnit->currentDefinitionContext()->addReference(span, definition);
+        }
     }
 
     InterfaceDefPtr lookupInterfaceByName(const string& name, const SourceSpan& span)
