@@ -880,11 +880,6 @@ data_member
     if (dm)
     {
         currentUnit->currentContainer()->checkHasChangedMeaning(def->name, def->nameSpan, dm);
-        // The initializer holds the definition it names, except an enumerator it could not resolve, which the
-        // data member holds. The data member holds no definition for an invalid default value.
-        SyntaxTreeBasePtr valueDefinition = value->v ? value->v : dm->defaultValueType();
-        // The type of a literal is a built-in type, which the literal does not name.
-        addReference(@3, dynamic_pointer_cast<Contained>(valueDefinition));
     }
     $$ = dm;
 }
@@ -1632,11 +1627,13 @@ const_initializer
         if (enumerator)
         {
             currentUnit->currentContainer()->checkHasChangedMeaning(scoped->v, @1, enumerator);
+            addReference(@1, enumerator);
             def = make_shared<ConstDefTok>(enumerator, scoped->v);
         }
         else if (constant)
         {
             currentUnit->currentContainer()->checkHasChangedMeaning(scoped->v, @1, constant);
+            addReference(@1, constant);
             def = make_shared<ConstDefTok>(constant, constant->value());
         }
         else
@@ -1682,7 +1679,7 @@ const_def
     auto const_type = dynamic_pointer_cast<Type>($3);
     auto ident = dynamic_pointer_cast<StringTok>($4);
     auto value = dynamic_pointer_cast<ConstDefTok>($6);
-    ConstPtr constant = currentUnit->currentContainer()->createConst(
+    $$ = currentUnit->currentContainer()->createConst(
         ident->v,
         @4,
         const_type,
@@ -1690,9 +1687,6 @@ const_def
         value->v,
         value->valueAsString,
         @6);
-    // The type of a literal is a built-in type, which the literal does not name.
-    addReference(@6, dynamic_pointer_cast<Contained>(constant->valueType()));
-    $$ = constant;
 }
 ;
 

@@ -2164,6 +2164,7 @@ Slice::Container::validateConstant(
                 if (lte)
                 {
                     valueType = lte;
+                    unit()->currentDefinitionContext()->addReference(valueSpan, lte);
                 }
                 else
                 {
