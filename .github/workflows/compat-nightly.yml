@@ -16,7 +16,7 @@ on:
 
 # Branch-specific configuration:
 env:
-  STABLE_REF: "v3.8.2-binary-compat"
+  STABLE_REF: "v3.8.3"
 
 permissions:
   contents: read
