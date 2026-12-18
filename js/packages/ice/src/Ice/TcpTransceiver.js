@@ -131,8 +131,9 @@ class TcpTransceiver {
 
         const slice = byteBuffer.b.slice(byteBuffer.position, byteBuffer.position + byteBuffer.remaining);
         let sync = true;
-        sync = this._fd.write(Buffer.from(slice), null, () => {
-            if (!sync) {
+        sync = this._fd.write(Buffer.from(slice), null, err => {
+            // A failed write is reported by the socket's error or close event, not as written bytes.
+            if (!sync && !err) {
                 this._bytesWrittenCallback();
             }
         });
