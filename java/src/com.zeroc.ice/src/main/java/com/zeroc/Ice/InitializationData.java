@@ -5,6 +5,7 @@ package com.zeroc.Ice;
 import com.zeroc.Ice.Instrumentation.CommunicatorObserver;
 import com.zeroc.Ice.SSL.SSLEngineFactory;
 
+import java.io.ObjectInputFilter;
 import java.util.Collections;
 import java.util.List;
 import java.util.function.BiConsumer;
@@ -104,4 +105,23 @@ public final class InitializationData implements Cloneable {
      * Applications can supply a custom slice loader that the Ice runtime will use during unmarshaling.
      */
     public SliceLoader sliceLoader;
+
+    /**
+     * The filter for the Java objects that the communicator deserializes when it unmarshals a {@code sequence<byte>}
+     * with the {@code java:serializable} metadata. This filter decides which classes, and which graph depth, number of
+     * references and array lengths, are accepted; the Ice runtime applies it in addition to the JVM-wide filter.
+     * Unmarshaling data that the filter rejects throws {@link MarshalException}. A class for which the filter returns
+     * {@code UNDECIDED} is accepted: a filter created from a pattern must end with {@code !*} to reject the classes it
+     * does not list. The Ice runtime can call this filter from several threads at the same time.
+     *
+     * <p>When this field is {@code null}, only the JVM-wide filter applies, and without such a filter any
+     * serializable class that the Ice runtime can load is deserialized. Do not use the {@code java:serializable}
+     * metadata with peers you do not trust.
+     *
+     * <p>This field is not available on Android, which does not provide {@code java.io.ObjectInputFilter}: an Android
+     * application must leave it {@code null}, and should not use the {@code java:serializable} metadata.
+     *
+     * @see ObjectInputFilter.Config#createFilter(String)
+     */
+    public ObjectInputFilter objectInputFilter;
 }
