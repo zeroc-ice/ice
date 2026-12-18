@@ -78,7 +78,7 @@ public class CollocatedRequestHandler implements RequestHandler, ResponseHandler
             return;
         }
 
-        if(outAsync instanceof OutgoingAsync)
+        if(outAsync instanceof ProxyOutgoingAsyncBase)
         {
             for(java.util.Map.Entry<Integer, OutgoingAsyncBase> e : _asyncRequests.entrySet())
             {

@@ -690,7 +690,7 @@ public final class ConnectionI extends com.zeroc.IceInternal.EventHandler
             }
         }
 
-        if(outAsync instanceof com.zeroc.IceInternal.OutgoingAsync)
+        if(outAsync instanceof com.zeroc.IceInternal.ProxyOutgoingAsyncBase)
         {
             java.util.Iterator<OutgoingAsyncBase> it2 = _asyncRequests.values().iterator();
             while(it2.hasNext())

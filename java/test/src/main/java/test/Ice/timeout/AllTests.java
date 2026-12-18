@@ -231,6 +231,25 @@ public class AllTests
         }
         {
             //
+            // Expect InvocationTimeoutException from ice_invoke.
+            //
+            com.zeroc.Ice.OutputStream os = new com.zeroc.Ice.OutputStream(communicator);
+            os.startEncapsulation();
+            os.writeInt(500 * mult);
+            os.endEncapsulation();
+            try
+            {
+                timeout.ice_invocationTimeout(100).ice_invoke(
+                    "sleep", com.zeroc.Ice.OperationMode.Normal, os.finished());
+                test(false);
+            }
+            catch(com.zeroc.Ice.InvocationTimeoutException ex)
+            {
+            }
+            obj.ice_ping();
+        }
+        {
+            //
             // Expect success.
             //
             TimeoutPrx to = timeout.ice_invocationTimeout(1000 * mult);
