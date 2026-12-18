@@ -467,12 +467,33 @@ Ice::InputStream::read(pair<const Byte*, const Byte*>& v)
     }
 }
 
+namespace
+{
+
+//
+// Checks that each element of an encoded bool sequence is 0 or 1, and throws MarshalException otherwise.
+//
+void
+checkBoolSequence(InputStream::Container::iterator first, Int sz)
+{
+    for(Int idx = 0; idx < sz; ++idx)
+    {
+        if(first[idx] > 1)
+        {
+            throw MarshalException(__FILE__, __LINE__, "invalid bool value");
+        }
+    }
+}
+
+}
+
 void
 Ice::InputStream::read(vector<bool>& v)
 {
     Int sz = readAndCheckSeqSize(1);
     if(sz > 0)
     {
+        checkBoolSequence(i, sz);
         v.resize(static_cast<size_t>(sz));
         copy(i, i + sz, v.begin());
         i += sz;
@@ -522,6 +543,7 @@ Ice::InputStream::read(pair<const bool*, const bool*>& v)
     Int sz = readAndCheckSeqSize(1);
     if(sz > 0)
     {
+        checkBoolSequence(i, sz);
         auto boolArray = ReadBoolHelper<sizeof(bool)>::read(v, sz, i);
         if(boolArray)
         {
@@ -542,6 +564,7 @@ Ice::InputStream::read(pair<const bool*, const bool*>& v, IceUtil::ScopedArray<b
     Int sz = readAndCheckSeqSize(1);
     if(sz > 0)
     {
+        checkBoolSequence(i, sz);
         result.reset(ReadBoolHelper<sizeof(bool)>::read(v, sz, i));
         i += sz;
     }

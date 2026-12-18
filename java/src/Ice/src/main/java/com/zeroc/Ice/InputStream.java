@@ -1115,7 +1115,7 @@ public class InputStream
     {
         try
         {
-            return _buf.b.get() == 1;
+            return decodeBool(_buf.b.get());
         }
         catch(java.nio.BufferUnderflowException ex)
         {
@@ -1142,6 +1142,29 @@ public class InputStream
     }
 
     /**
+     * Decodes a boolean value.
+     *
+     * @param value The encoded value.
+     * @return The boolean value.
+     * @throws MarshalException If the encoded value is not 0 or 1.
+     **/
+    private static boolean decodeBool(byte value)
+    {
+        if(value == 0)
+        {
+            return false;
+        }
+        else if(value == 1)
+        {
+            return true;
+        }
+        else
+        {
+            throw new MarshalException("invalid bool value");
+        }
+    }
+
+    /**
      * Extracts a sequence of boolean values from the stream.
      *
      * @return The extracted boolean sequence.
@@ -1154,7 +1177,7 @@ public class InputStream
             boolean[] v = new boolean[sz];
             for(int i = 0; i < sz; i++)
             {
-                v[i] = _buf.b.get() == 1;
+                v[i] = decodeBool(_buf.b.get());
             }
             return v;
         }
