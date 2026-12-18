@@ -478,6 +478,13 @@ Ice::SSL::ScopedCertificate::~ScopedCertificate()
 #        pragma GCC diagnostic ignored "-Wold-style-cast"
 #    endif
 
+extern "C"
+{
+    // A password callback that provides no password. Without a callback, OpenSSL can ask for a password on the
+    // terminal when the header of a PEM block says that the block is encrypted.
+    static int Ice_SSL_opensslNoPasswordCallback(char*, int, int, void*) { return -1; }
+}
+
 namespace
 {
     string convertX509NameToString(const X509_NAME* name)
@@ -662,7 +669,7 @@ X509*
 Ice::SSL::decodeCertificate(const string& data)
 {
     BIO* cert = BIO_new_mem_buf(static_cast<void*>(const_cast<char*>(data.data())), static_cast<int>(data.size()));
-    x509_st* x = PEM_read_bio_X509(cert, nullptr, nullptr, nullptr);
+    x509_st* x = PEM_read_bio_X509(cert, nullptr, Ice_SSL_opensslNoPasswordCallback, nullptr);
     BIO_free(cert);
     if (x == nullptr)
     {
