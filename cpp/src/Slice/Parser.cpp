@@ -1645,6 +1645,7 @@ Slice::Container::lookupInterfaceDef(const string& identifier, const SourceSpan&
     {
         if (auto interfaceDecl = dynamic_pointer_cast<InterfaceDecl>(resolvedType))
         {
+            unit()->currentDefinitionContext()->addReference(span, interfaceDecl);
             if (InterfaceDefPtr def = interfaceDecl->definition())
             {
                 return def;

@@ -1809,7 +1809,6 @@ namespace
         if (interfaceDef)
         {
             cont->checkHasChangedMeaning(name, span);
-            addReference(span, interfaceDef->declaration());
         }
         return interfaceDef;
     }
