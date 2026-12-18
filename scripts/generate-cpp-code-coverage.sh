@@ -11,7 +11,7 @@ export CPPFLAGS="-fprofile-instr-generate -fcoverage-mapping"
 export LDFLAGS="-fprofile-instr-generate"
 # Each report counts only the runs meant for it, so each run writes its coverage data to the profiles directory of its
 # report: the Slice compilers also compile some of the Ice sources, and the extensions load the Ice libraries. An Ice
-# source that only the Slice compilers use, such as OutputUtil.cpp, is therefore uncovered in the Ice C++ report.
+# source that only the Slice compilers use is therefore uncovered in the Ice C++ report.
 profiles="${PWD}/coverage/profiles"
 export LLVM_PROFILE_FILE="$profiles/slice/%m.profraw"
 export OPTIMIZE=no
@@ -146,10 +146,11 @@ for object in lib/lib*.dylib lib/*/lib*.so* bin/* $(find test -path '*/build/*' 
 done
 write_report cpp "$@" -ignore-filename-regex="^${PWD}/(test|.*/generated|src/Slice|src/slice2[a-z]+)/" -sources "$PWD"
 
-# The Slice compilers also compile some of the Ice sources, which the Slice report leaves out.
+# The Slice compilers also compile some of the Ice sources. The Slice report leaves them out, except OutputUtil, which
+# the compilers write their generated code with.
 write_report slice -object bin/slice2cpp -object bin/slice2cs -object bin/slice2java -object bin/slice2js \
     -object bin/slice2matlab -object bin/slice2php -object bin/slice2py -object bin/slice2rb -object bin/slice2swift \
-    -sources "$PWD/src/Slice" "$PWD"/src/slice2*
+    -sources "$PWD/src/Slice" "$PWD"/src/slice2* "$PWD"/src/Ice/OutputUtil.*
 
 root=$(cd .. && pwd)
 write_report icepy -object ../python/python/IcePy*.so -sources "$root/python/modules"

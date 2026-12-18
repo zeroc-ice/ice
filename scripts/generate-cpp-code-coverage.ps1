@@ -98,8 +98,9 @@ Write-Host "Merging coverage data..."
 # counts the lines of each class apart. The lcov file has a record for each source file instead, where a line counts
 # once, as with llvm-cov. A method's instantiations share its first line, which keys it. Microsoft.CodeCoverage records
 # whether a line ran, not how often, so each count is the number of copies that ran.
-# The Slice compilers also compile some of the Ice sources, which the Slice data leaves out.
-$sliceSources = "(^|[\\/])src[\\/](Slice|slice2[a-z]+)[\\/]"
+# The Slice compilers also compile some of the Ice sources. The Slice data leaves them out, except OutputUtil, which
+# the compilers write their generated code with.
+$sliceSources = "(^|[\\/])src[\\/](Slice[\\/]|slice2[a-z]+[\\/]|Ice[\\/]OutputUtil\.)"
 foreach ($report in $reports) {
     $files = @{}
     foreach ($class in ([xml](Get-Content coverage\$report\coverage.cobertura.xml -Raw)).SelectNodes("//class")) {
