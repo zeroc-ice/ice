@@ -4156,11 +4156,28 @@ namespace
     InterfaceDefPtr lookupInterfaceByName(const string& name, const SourceSpan& span)
     {
         ContainerPtr cont = currentUnit->currentContainer();
-        InterfaceDefPtr interfaceDef = cont->lookupInterfaceDef(name, span);
-        if (interfaceDef)
+        TypePtr resolvedType = cont->lookupType(name, span);
+        if (resolvedType == nullptr)
         {
-            cont->checkHasChangedMeaning(name, span);
+            return nullptr;
         }
+
+        auto interfaceDecl = dynamic_pointer_cast<InterfaceDecl>(resolvedType);
+        if (!interfaceDecl)
+        {
+            currentUnit->error(span, "'" + name + "' is not an interface");
+            return nullptr;
+        }
+        addReference(span, interfaceDecl);
+
+        InterfaceDefPtr interfaceDef = interfaceDecl->definition();
+        if (!interfaceDef)
+        {
+            currentUnit->error(span, "'" + name + "' has been declared but not defined");
+            return nullptr;
+        }
+
+        cont->checkHasChangedMeaning(name, span);
         return interfaceDef;
     }
 
