@@ -12,7 +12,7 @@ using namespace std;
 using namespace IceGrid;
 
 ServerAdapterI::ServerAdapterI(const NodeIPtr& node,
-                               ServerI* server,
+                               const ServerIPtr& server,
                                const string& serverName,
                                const AdapterPrx& proxy,
                                const string& id,
@@ -34,8 +34,15 @@ ServerAdapterI::~ServerAdapterI()
 void
 ServerAdapterI::activate_async(const AMD_Adapter_activatePtr& cb, const Ice::Current&)
 {
+    ServerIPtr server;
     {
         Lock sync(*this);
+        server = _server;
+        if(!server)
+        {
+            throw Ice::ObjectNotExistException(__FILE__, __LINE__);
+        }
+
         if(_enabled && _proxy)
         {
             //
@@ -50,7 +57,7 @@ ServerAdapterI::activate_async(const AMD_Adapter_activatePtr& cb, const Ice::Cur
             // Nothing else waits for this adapter so we must make sure that this
             // adapter if still activatable.
             //
-            if(!_enabled || !_server->isAdapterActivatable(_id))
+            if(!_enabled || !server->isAdapterActivatable(_id))
             {
                 cb->ice_response(0);
                 return;
@@ -68,8 +75,8 @@ ServerAdapterI::activate_async(const AMD_Adapter_activatePtr& cb, const Ice::Cur
         {
             return;
         }
-        _activateAfterDeactivating = _server->getState(Ice::emptyCurrent) >= Deactivating &&
-            _server->getState(Ice::emptyCurrent) < Destroying;
+        _activateAfterDeactivating = server->getState(Ice::emptyCurrent) >= Deactivating &&
+            server->getState(Ice::emptyCurrent) < Destroying;
     }
 
     //
@@ -79,7 +86,7 @@ ServerAdapterI::activate_async(const AMD_Adapter_activatePtr& cb, const Ice::Cur
     //
     try
     {
-        _server->start(ServerI::OnDemand);
+        server->start(ServerI::OnDemand);
         return;
     }
     catch(const ServerStartException& ex)
@@ -88,11 +95,7 @@ ServerAdapterI::activate_async(const AMD_Adapter_activatePtr& cb, const Ice::Cur
     }
     catch(const Ice::ObjectNotExistException&)
     {
-        //
-        // The server associated to this adapter doesn't exist anymore. Somehow the database is
-        // inconsistent if this happens. The best thing to do is to destroy the adapter.
-        //
-        destroy();
+        activationFailed("server destroyed");
     }
     catch(const Ice::Exception& ex)
     {
@@ -106,6 +109,10 @@ Ice::ObjectPrx
 ServerAdapterI::getDirectProxy(const Ice::Current&) const
 {
     Lock sync(*this);
+    if(!_server)
+    {
+        throw Ice::ObjectNotExistException(__FILE__, __LINE__);
+    }
 
     //
     // Return the adapter direct proxy if it's set. Otherwise, throw. The caller can eventually
@@ -125,6 +132,10 @@ void
 ServerAdapterI::setDirectProxy(const Ice::ObjectPrx& prx, const Ice::Current&)
 {
     Lock sync(*this);
+    if(!_server)
+    {
+        throw Ice::ObjectNotExistException(__FILE__, __LINE__);
+    }
 
     //
     // We don't allow to override an existing proxy by another non
@@ -191,6 +202,8 @@ ServerAdapterI::setDirectProxy(const Ice::ObjectPrx& prx, const Ice::Current&)
 void
 ServerAdapterI::destroy()
 {
+    // Detach first: a request dispatched after this call throws ObjectNotExistException without calling the server.
+    detachServer();
     activationFailed("adapter destroyed");
     try
     {
@@ -203,10 +216,24 @@ ServerAdapterI::destroy()
 }
 
 void
+ServerAdapterI::detachServer()
+{
+    // The last reference to the server is not released with the mutex locked.
+    ServerIPtr server;
+    {
+        Lock sync(*this);
+        server.swap(_server);
+    }
+}
+
+void
 ServerAdapterI::updateEnabled()
 {
     Lock sync(*this);
-    _enabled = _server->isEnabled(Ice::emptyCurrent);
+    if(_server)
+    {
+        _enabled = _server->isEnabled(Ice::emptyCurrent);
+    }
 }
 
 void
