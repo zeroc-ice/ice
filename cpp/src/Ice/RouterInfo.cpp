@@ -7,6 +7,7 @@
 #include "Ice/Router.h"
 #include "Reference.h"
 
+#include <algorithm>
 #include <cassert>
 
 using namespace std;
@@ -191,13 +192,19 @@ IceInternal::RouterInfo::addProxyAsync(
 
     _router->addProxiesAsync(
         proxies,
-        [response = std::move(response), self = shared_from_this(), identity = std::move(identity)](
+        [response = std::move(response), ex, self = shared_from_this(), identity = std::move(identity)](
             const Ice::ObjectProxySeq& evictedProxies)
         {
+            if (find(evictedProxies.begin(), evictedProxies.end(), nullopt) != evictedProxies.end())
+            {
+                ex(make_exception_ptr(
+                    MarshalException{__FILE__, __LINE__, "Router::addProxies returned a null proxy"}));
+                return;
+            }
             self->addAndEvictProxies(identity, evictedProxies);
             response();
         },
-        std::move(ex));
+        ex);
     return false;
 }
 

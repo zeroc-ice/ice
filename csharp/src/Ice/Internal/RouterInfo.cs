@@ -137,6 +137,10 @@ public sealed class RouterInfo : IEquatable<RouterInfo>
             {
                 ObjectPrx[] evictedProxies =
                     await router.addProxiesAsync([new ObjectPrxHelper(reference)]).ConfigureAwait(false);
+                if (System.Array.Exists(evictedProxies, proxy => proxy is null))
+                {
+                    throw new MarshalException("Router::addProxies returned a null proxy");
+                }
                 addAndEvictProxies(identity, evictedProxies);
                 callback.addedProxy();
             }
