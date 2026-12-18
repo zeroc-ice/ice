@@ -332,15 +332,9 @@ Slice::DefinitionContext::references() const
 }
 
 void
-Slice::DefinitionContext::addReference(SourceSpan span, SyntaxTreeBasePtr definition)
+Slice::DefinitionContext::addReference(SourceSpan span, const SyntaxTreeBasePtr& definition)
 {
-    _references.push_back({std::move(span), std::move(definition)});
-}
-
-void
-Slice::DefinitionContext::destroy()
-{
-    _references.clear();
+    _references.push_back({std::move(span), definition});
 }
 
 void
@@ -4670,9 +4664,7 @@ Slice::Unit::currentDefinitionContext() const
 void
 Slice::Unit::pushDefinitionContext()
 {
-    auto definitionContext = make_shared<DefinitionContext>(_currentIncludeLevel);
-    _definitionContexts.push_back(definitionContext);
-    _definitionContextStack.push(std::move(definitionContext));
+    _definitionContextStack.push(make_shared<DefinitionContext>(_currentIncludeLevel));
 }
 
 void
@@ -4807,12 +4799,6 @@ Slice::Unit::destroy()
         builtin.second->destroy();
     }
     destroyContents();
-
-    // A definition context holds references to definitions, and each definition holds its definition context.
-    for (auto& definitionContext : _definitionContexts)
-    {
-        definitionContext->destroy();
-    }
 
     _contentMap.clear();
     _builtins.clear();

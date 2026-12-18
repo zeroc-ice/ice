@@ -255,8 +255,8 @@ namespace Slice
         /// The span of the name at that place.
         SourceSpan span;
 
-        /// The definition or built-in type that is used.
-        SyntaxTreeBasePtr definition;
+        /// The definition or built-in type that is used. It expires when the unit is destroyed.
+        std::weak_ptr<SyntaxTreeBase> definition;
     };
 
     class DefinitionContext final
@@ -293,9 +293,7 @@ namespace Slice
         [[nodiscard]] const std::vector<Reference>& references() const;
 
         /// Adds a reference to #references.
-        void addReference(SourceSpan span, SyntaxTreeBasePtr definition);
-
-        void destroy();
+        void addReference(SourceSpan span, const SyntaxTreeBasePtr& definition);
 
     private:
         void initSuppressedWarnings();
@@ -1303,8 +1301,6 @@ namespace Slice
         int _currentIncludeLevel{0};
         std::string _topLevelFile;
         std::stack<DefinitionContextPtr> _definitionContextStack;
-        // Every definition context, including the one of each inclusion of a file that is included several times.
-        std::vector<DefinitionContextPtr> _definitionContexts;
         StringList _includeFiles;
         std::stack<ContainerPtr> _containerStack;
         std::map<Builtin::Kind, BuiltinPtr> _builtins;
