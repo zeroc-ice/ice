@@ -555,6 +555,7 @@ namespace Slice
         [[nodiscard]] TypePtr
         lookupTypeNoBuiltin(const std::string& identifier, const SourceSpan* errorSpan, bool ignoreUndefined = false);
         [[nodiscard]] ContainedList lookupContained(const std::string& identifier, const SourceSpan* errorSpan);
+        [[nodiscard]] InterfaceDefPtr lookupInterfaceDef(const std::string& identifier, const SourceSpan& span);
         [[nodiscard]] ExceptionPtr lookupException(const std::string& identifier, const SourceSpan* errorSpan);
         [[nodiscard]] ModuleList modules() const;
         [[nodiscard]] InterfaceList interfaces() const;

@@ -1631,6 +1631,33 @@ Slice::Container::lookupContained(const string& identifier, const SourceSpan* er
     }
 }
 
+InterfaceDefPtr
+Slice::Container::lookupInterfaceDef(const string& identifier, const SourceSpan& span)
+{
+    TypePtr resolvedType = lookupType(identifier, span);
+    if (resolvedType)
+    {
+        if (auto interfaceDecl = dynamic_pointer_cast<InterfaceDecl>(resolvedType))
+        {
+            if (InterfaceDefPtr def = interfaceDecl->definition())
+            {
+                return def;
+            }
+            else
+            {
+                unit()->error(span, "'" + identifier + "' has been declared but not defined");
+            }
+        }
+        else
+        {
+            unit()->error(span, "'" + identifier + "' is not an interface");
+        }
+    }
+
+    // If we failed to find a valid interface with the specified name.
+    return nullptr;
+}
+
 ExceptionPtr
 Slice::Container::lookupException(const string& identifier, const SourceSpan* errorSpan)
 {

@@ -1090,6 +1090,7 @@ interface_list
     auto scoped = dynamic_pointer_cast<StringTok>($3);
     if (auto interfaceDef = lookupInterfaceByName(scoped->v, @3))
     {
+        addReference(@3, interfaceDef->declaration());
         interfaces->v.push_back(interfaceDef);
     }
     $$ = interfaces;
@@ -1100,6 +1101,7 @@ interface_list
     auto scoped = dynamic_pointer_cast<StringTok>($1);
     if (auto interfaceDef = lookupInterfaceByName(scoped->v, @1))
     {
+        addReference(@1, interfaceDef->declaration());
         interfaces->v.push_back(interfaceDef);
     }
     $$ = interfaces;
@@ -1450,12 +1452,16 @@ type
 | scoped_name
 {
     auto scoped = dynamic_pointer_cast<StringTok>($1);
-    $$ = lookupTypeByName(scoped->v, @1, false);
+    TypePtr type = lookupTypeByName(scoped->v, @1, false);
+    addReference(@1, type);
+    $$ = type;
 }
 | scoped_name '*'
 {
     auto scoped = dynamic_pointer_cast<StringTok>($1);
-    $$ = lookupTypeByName(scoped->v, @1, true);
+    TypePtr type = lookupTypeByName(scoped->v, @1, true);
+    addReference(@1, type);
+    $$ = type;
 }
 ;
 
@@ -1789,7 +1795,6 @@ namespace
         }
 
         cont->checkHasChangedMeaning(name, span);
-        addReference(span, resolvedType);
         return resolvedType;
     }
 
@@ -1805,28 +1810,11 @@ namespace
     InterfaceDefPtr lookupInterfaceByName(const string& name, const SourceSpan& span)
     {
         ContainerPtr cont = currentUnit->currentContainer();
-        TypePtr resolvedType = cont->lookupType(name, span);
-        if (resolvedType == nullptr)
+        InterfaceDefPtr interfaceDef = cont->lookupInterfaceDef(name, span);
+        if (interfaceDef)
         {
-            return nullptr;
+            cont->checkHasChangedMeaning(name, span);
         }
-
-        auto interfaceDecl = dynamic_pointer_cast<InterfaceDecl>(resolvedType);
-        if (!interfaceDecl)
-        {
-            currentUnit->error(span, "'" + name + "' is not an interface");
-            return nullptr;
-        }
-        addReference(span, interfaceDecl);
-
-        InterfaceDefPtr interfaceDef = interfaceDecl->definition();
-        if (!interfaceDef)
-        {
-            currentUnit->error(span, "'" + name + "' has been declared but not defined");
-            return nullptr;
-        }
-
-        cont->checkHasChangedMeaning(name, span);
         return interfaceDef;
     }
 
