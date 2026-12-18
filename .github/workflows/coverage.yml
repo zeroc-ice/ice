@@ -33,8 +33,14 @@ jobs:
         if: runner.os == 'Linux'
         run: sudo apt-get install -y clang llvm
 
+      - name: Setup PHP
+        uses: ./.github/actions/setup-php
+
       - name: Setup Python
         uses: ./.github/actions/setup-python
+
+      - name: Setup Ruby
+        uses: ./.github/actions/setup-ruby
 
       - name: Install testing dependencies from pip
         run: python3 -m pip install passlib cryptography numpy
@@ -44,22 +50,28 @@ jobs:
         working-directory: ./cpp
         run: ../scripts/generate-cpp-code-coverage.sh
 
-      - name: Write C++ Coverage Summary
+      - name: Write C++ Coverage Summaries
         working-directory: ./cpp
         run: |
-          {
-            echo '```'
-            head -n 2 coverage/report.txt
-            tail -n 1 coverage/report.txt
-            echo '```'
-          } >> "$GITHUB_STEP_SUMMARY"
+          for report in coverage/*/report.txt; do
+            {
+              echo "### $(basename "$(dirname "$report")")"
+              echo '```'
+              head -n 2 "$report"
+              tail -n 1 "$report"
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+          done
 
       # This will perform a full sync of the report to S3 every time the workflow is run since
       # the timestamps will always be different. Using --size-only is not sufficient since the
       # report may be updated without changing the size of the files. S3 does not offer a hash based sync.
-      - name: Sync Coverage Report to S3
-        working-directory: ./cpp/coverage/html
-        run: aws s3 sync . "s3://${AWS_S3_CODE_BUCKET}/ice/3.8/coverage/cpp/${PLATFORM}" --delete
+      - name: Sync Coverage Reports to S3
+        working-directory: ./cpp/coverage
+        run: |
+          for report in */html; do
+            aws s3 sync "$report" "s3://${AWS_S3_CODE_BUCKET}/ice/3.8/coverage/${report%/html}/${PLATFORM}" --delete
+          done
         env:
           AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
@@ -93,23 +105,39 @@ jobs:
       - name: Generate C++ Coverage Report
         uses: danielpalme/ReportGenerator-GitHub-Action@70c37c4d588cff5bf9cf190830c6f01dfcfb884b # 5.6.1
         with:
-          reports: cpp/coverage/lcov.info
-          targetdir: cpp-coverage-report
+          reports: cpp/coverage/cpp/lcov.info
+          targetdir: coverage-reports/cpp
           # The parsers' #line paths are relative to cpp, but the compiler resolves them against the msbuild project
           # directory; ReportGenerator maps such missing files to the source directory.
           sourcedirs: cpp
           reporttypes: Html;TextSummary
           license: ${{ secrets.REPORT_GENERATOR_LICENSE }}
 
-      - name: Write C++ Coverage Summary
+      - name: Generate Slice Coverage Report
+        uses: danielpalme/ReportGenerator-GitHub-Action@70c37c4d588cff5bf9cf190830c6f01dfcfb884b # 5.6.1
+        with:
+          reports: cpp/coverage/slice/lcov.info
+          targetdir: coverage-reports/slice
+          sourcedirs: cpp
+          reporttypes: Html;TextSummary
+          license: ${{ secrets.REPORT_GENERATOR_LICENSE }}
+
+      - name: Write C++ Coverage Summaries
         # Only the totals, which end at the first blank line, as in the Linux and macOS summaries.
         run: |
-          $totals = (Get-Content cpp-coverage-report\Summary.txt -Raw) -split '\r?\n\r?\n', 2
-          '```', $totals[0], '```' | Add-Content $env:GITHUB_STEP_SUMMARY
+          foreach ($report in "cpp", "slice") {
+            $totals = (Get-Content coverage-reports\$report\Summary.txt -Raw) -split '\r?\n\r?\n', 2
+            "### $report", '```', $totals[0], '```' | Add-Content $env:GITHUB_STEP_SUMMARY
+          }
 
-      - name: Sync Coverage Report to S3
-        working-directory: ./cpp-coverage-report
-        run: aws s3 sync . "s3://$env:AWS_S3_CODE_BUCKET/ice/3.8/coverage/cpp/windows" --delete --exclude Summary.txt
+      - name: Sync Coverage Reports to S3
+        working-directory: ./coverage-reports
+        run: |
+          foreach ($report in "cpp", "slice") {
+            aws s3 sync $report "s3://$env:AWS_S3_CODE_BUCKET/ice/3.8/coverage/$report/windows" --delete `
+              --exclude Summary.txt
+            if ($LASTEXITCODE -ne 0) { throw "syncing the $report report failed" }
+          }
         env:
           AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
