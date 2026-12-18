@@ -1,12 +1,14 @@
 <#
 .SYNOPSIS
-Generates a code coverage report for the C++ modules and executables with Microsoft.CodeCoverage.Console.
+Generates the code coverage data of the Ice C++ modules and executables, and of the Slice compilers, with
+Microsoft.CodeCoverage.Console.
 
 .DESCRIPTION
 Builds the C++ source tree in the current working directory with coverage instrumentation, runs every Slice compiler
-on every Slice file, runs the tests, writes the coverage data in Cobertura format to coverage\coverage.cobertura.xml
-and in lcov format to coverage\lcov.info, and cleans the build. The report also counts
-the header code that only the tests use, but not the test code itself.
+on every Slice file, runs the tests, and cleans the build. It writes the coverage data of the Ice modules and
+executables to coverage\cpp, and that of the Slice compilers to coverage\slice, each in Cobertura format to
+coverage.cobertura.xml and in lcov format to lcov.info. The Ice data also counts the header code that only the tests
+use, but not the test code itself.
 
 The Cobertura file reports the code of each module apart, and of each template instantiation in it. The lcov file
 merges these copies, so each source line counts once, and is covered when any copy of it runs.
@@ -28,10 +30,12 @@ $vsPath = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.
 $coverageConsole = "$vsPath\Common7\IDE\Extensions\Microsoft\CodeCoverage.Console"
 if (-not (Test-Path $coverageConsole)) { throw "Microsoft.CodeCoverage.Console not found in $coverageConsole" }
 $settings = "msbuild\coverage.runsettings"
-$session = "cpp-coverage"
+# Each instrumented module reports to the collector of its session. The Slice compilers have their own, since they also
+# compile some of the Ice sources.
+$reports = "cpp", "slice"
 
 Remove-Item coverage -Recurse -Force -ErrorAction SilentlyContinue
-New-Item coverage -ItemType Directory | Out-Null
+foreach ($report in $reports) { New-Item coverage\$report -ItemType Directory | Out-Null }
 
 # The script changes PATH and LINK for its own steps, and puts them back for the shell that runs it.
 $path = $env:PATH
@@ -57,22 +61,27 @@ try {
     $modules += Get-ChildItem test -Recurse -Include *.dll, *.exe -Exclude bzip2*.dll, libexpat*.dll |
         Where-Object { $_.DirectoryName -like "*\x64\Debug" }
     foreach ($module in $modules) {
+        $session = if ($module.Name -like "slice2*.exe") { "slice" } else { "cpp" }
         Microsoft.CodeCoverage.Console instrument --session-id $session --settings $settings --nologo $module.FullName
         if ($LASTEXITCODE -ne 0) { throw "instrumenting $($module.FullName) failed" }
     }
 
     Write-Host "Running tests..."
     # Instrumented modules report to the collector of their session, so the tests run as usual.
-    Microsoft.CodeCoverage.Console collect --session-id $session --server-mode --background --settings $settings `
-        --output coverage\coverage.cobertura.xml --output-format cobertura --nologo
-    if ($LASTEXITCODE -ne 0) { throw "starting the coverage collector failed" }
+    foreach ($report in $reports) {
+        Microsoft.CodeCoverage.Console collect --session-id $report --server-mode --background --settings $settings `
+            --output coverage\$report\coverage.cobertura.xml --output-format cobertura --nologo
+        if ($LASTEXITCODE -ne 0) { throw "starting the $report coverage collector failed" }
+    }
     python ..\scripts\run-slice-compilers.py bin\x64\Debug
     $compilersExitCode = $LASTEXITCODE
     python allTests.py --all --workers=$env:NUMBER_OF_PROCESSORS --platform=x64 --config=Debug
     $testsExitCode = $LASTEXITCODE
-    # Stop the collector before reporting a failure, so it doesn't outlive the script.
-    Microsoft.CodeCoverage.Console shutdown $session --nologo
-    if ($LASTEXITCODE -ne 0) { throw "stopping the coverage collector failed" }
+    # Stop the collectors before reporting a failure, so they don't outlive the script.
+    foreach ($report in $reports) {
+        Microsoft.CodeCoverage.Console shutdown $report --nologo
+        if ($LASTEXITCODE -ne 0) { throw "stopping the $report coverage collector failed" }
+    }
     # The instrumented modules don't load without the coverage runtime, and MSBuild sees them as up to date.
     msbuild /m /p:Platform=x64 /p:Configuration=Debug /t:Clean msbuild\ice.proj
     if ($LASTEXITCODE -ne 0) { throw "msbuild clean failed" }
@@ -89,34 +98,40 @@ Write-Host "Merging coverage data..."
 # counts the lines of each class apart. The lcov file has a record for each source file instead, where a line counts
 # once, as with llvm-cov. A method's instantiations share its first line, which keys it. Microsoft.CodeCoverage records
 # whether a line ran, not how often, so each count is the number of copies that ran.
-$files = @{}
-foreach ($class in ([xml](Get-Content coverage\coverage.cobertura.xml -Raw)).SelectNodes("//class")) {
-    $filename = $class.GetAttribute("filename")
-    if (-not $files.ContainsKey($filename)) {
-        $files[$filename] = @{ Hits = @{}; Methods = @{}; MethodHits = @{} }
+# The Slice compilers also compile some of the Ice sources. The Slice data leaves them out, except OutputUtil, which
+# the compilers write their generated code with.
+$sliceSources = "(^|[\\/])src[\\/](Slice[\\/]|slice2[a-z]+[\\/]|Ice[\\/]OutputUtil\.)"
+foreach ($report in $reports) {
+    $files = @{}
+    foreach ($class in ([xml](Get-Content coverage\$report\coverage.cobertura.xml -Raw)).SelectNodes("//class")) {
+        $filename = $class.GetAttribute("filename")
+        if ($report -eq "slice" -and $filename -notmatch $sliceSources) { continue }
+        if (-not $files.ContainsKey($filename)) {
+            $files[$filename] = @{ Hits = @{}; Methods = @{}; MethodHits = @{} }
+        }
+        $file = $files[$filename]
+        foreach ($line in $class.SelectNodes("lines/line")) {
+            $file.Hits[[int]$line.GetAttribute("number")] += [long]$line.GetAttribute("hits")
+        }
+        foreach ($method in $class.SelectNodes("methods/method")) {
+            $lines = $method.SelectNodes("lines/line")
+            $first = [int]$lines[0].GetAttribute("number")
+            $file.Methods[$first] = $class.GetAttribute("name") + "::" + $method.GetAttribute("name") +
+                $method.GetAttribute("signature")
+            # The first line of a flex or bison function can be a rule that didn't run, so any line counts.
+            $ran = $method.SelectNodes("lines/line[@hits != '0']").Count -gt 0
+            $file.MethodHits[$first] += [int]$ran
+        }
     }
-    $file = $files[$filename]
-    foreach ($line in $class.SelectNodes("lines/line")) {
-        $file.Hits[[int]$line.GetAttribute("number")] += [long]$line.GetAttribute("hits")
+    $lcov = foreach ($filename in $files.Keys | Sort-Object) {
+        $file = $files[$filename]
+        $firstLines = $file.Methods.Keys | Sort-Object
+        "SF:$filename"
+        foreach ($first in $firstLines) { "FN:$first,$($file.Methods[$first])" }
+        foreach ($first in $firstLines) { "FNDA:$($file.MethodHits[$first]),$($file.Methods[$first])" }
+        foreach ($number in $file.Hits.Keys | Sort-Object) { "DA:$number,$($file.Hits[$number])" }
+        "end_of_record"
     }
-    foreach ($method in $class.SelectNodes("methods/method")) {
-        $lines = $method.SelectNodes("lines/line")
-        $first = [int]$lines[0].GetAttribute("number")
-        $file.Methods[$first] = $class.GetAttribute("name") + "::" + $method.GetAttribute("name") +
-            $method.GetAttribute("signature")
-        # The first line of a flex or bison function can be a rule that didn't run, so any line counts.
-        $ran = $method.SelectNodes("lines/line[@hits != '0']").Count -gt 0
-        $file.MethodHits[$first] += [int]$ran
-    }
+    Set-Content coverage\$report\lcov.info $lcov
 }
-$lcov = foreach ($filename in $files.Keys | Sort-Object) {
-    $file = $files[$filename]
-    $firstLines = $file.Methods.Keys | Sort-Object
-    "SF:$filename"
-    foreach ($first in $firstLines) { "FN:$first,$($file.Methods[$first])" }
-    foreach ($first in $firstLines) { "FNDA:$($file.MethodHits[$first]),$($file.Methods[$first])" }
-    foreach ($number in $file.Hits.Keys | Sort-Object) { "DA:$number,$($file.Hits[$number])" }
-    "end_of_record"
-}
-Set-Content coverage\lcov.info $lcov
-Write-Host "Coverage data written to coverage\coverage.cobertura.xml and coverage\lcov.info"
+Write-Host "Coverage data written to coverage\cpp and coverage\slice"
