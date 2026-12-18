@@ -992,11 +992,7 @@ SessionRouterI::getServerBlobject(const string& category) const
 shared_ptr<RouterI>
 SessionRouterI::getRouterImpl(const ConnectionPtr& connection, const Ice::Identity& id, bool close) const
 {
-    //
-    // The connection can be null if the client tries to forward requests to
-    // a proxy which points to the client endpoints (in which case the request
-    // is forwarded with collocation optimization).
-    //
+    // A request dispatched with collocation optimization has no connection, and no session.
     if (_destroy || !connection)
     {
         throw ObjectNotExistException{__FILE__, __LINE__};
