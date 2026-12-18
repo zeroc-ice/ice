@@ -289,7 +289,7 @@ namespace Slice
         [[nodiscard]] bool isSuppressed(WarningCategory category) const;
 
         /// Returns the references to definitions and to built-in types in this file, in source order: each type, base,
-        /// and thrown exception, and each constant or enumerator used as the value of a constant or as a default value.
+        /// and thrown exception, and each constant or enumerator used as a value, a tag, or a compact ID.
         [[nodiscard]] const std::vector<Reference>& references() const;
 
         /// Adds a reference to #references.

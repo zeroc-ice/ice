@@ -1513,6 +1513,7 @@ integer_constant
     else
     {
         cont->checkHasChangedMeaning(scoped->v, @1);
+        addReference(@1, cl.front());
         if (auto constant = dynamic_pointer_cast<Const>(cl.front()))
         {
             auto b = dynamic_pointer_cast<Builtin>(constant->type());
