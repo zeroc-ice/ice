@@ -10,7 +10,8 @@ set -e
 export CPPFLAGS="-fprofile-instr-generate -fcoverage-mapping"
 export LDFLAGS="-fprofile-instr-generate"
 # Each report counts only the runs meant for it, so each run writes its coverage data to the profiles directory of its
-# report: the Slice compilers also compile some of the Ice sources, and the extensions load the Ice libraries.
+# report: the Slice compilers also compile some of the Ice sources, and the extensions load the Ice libraries. An Ice
+# source that only the Slice compilers use, such as OutputUtil.cpp, is therefore uncovered in the Ice C++ report.
 profiles="${PWD}/coverage/profiles"
 export LLVM_PROFILE_FILE="$profiles/slice/%m.profraw"
 export OPTIMIZE=no
@@ -109,6 +110,9 @@ compiler_tests="Slice/(dependencies|errorDetection|headers|unicodePaths|utf8BOM)
 LLVM_PROFILE_FILE="$profiles/cpp/%m.profraw" python3 allTests.py --all --workers="$ncpu" --rfilter="$compiler_tests"
 python3 allTests.py --all --workers="$ncpu" --filter="$compiler_tests"
 (cd ../python && LLVM_PROFILE_FILE="$profiles/icepy/%m.profraw" python3 allTests.py --all --workers="$ncpu")
+# The second Python run compiles the Slice files at runtime, with Ice.loadSlice, instead of using the generated code.
+(cd ../python && LLVM_PROFILE_FILE="$profiles/icepy/%m.profraw" python3 allTests.py --all --workers="$ncpu" \
+    --load-slice)
 (cd ../ruby && LLVM_PROFILE_FILE="$profiles/iceruby/%m.profraw" python3 allTests.py --all --workers="$ncpu")
 (cd ../php && LLVM_PROFILE_FILE="$profiles/icephp/%m.profraw" python3 allTests.py --all --workers="$ncpu")
 if [ "$(uname)" = Darwin ]; then
