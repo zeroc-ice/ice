@@ -39,6 +39,33 @@ namespace
         shared_ptr<CallbackExecutor> _executor;
     };
 
+    // Checks the element specs of an attachElements or attachElementsAck request. The ID of each spec must identify
+    // a key (positive) or a key filter (negative), and each element must have a positive ID and a configuration.
+    // Throws MarshalException when an element spec or one of its elements is invalid.
+    template<typename T> void checkElementSpecs(const T& specs)
+    {
+        for (const auto& spec : specs)
+        {
+            if (spec.id == 0)
+            {
+                throw MarshalException{__FILE__, __LINE__, "received an element spec with an invalid ID"};
+            }
+
+            for (const auto& data : spec.elements)
+            {
+                if (data.id <= 0)
+                {
+                    throw MarshalException{__FILE__, __LINE__, "received an element with an invalid ID"};
+                }
+
+                if (!data.config)
+                {
+                    throw MarshalException{__FILE__, __LINE__, "received an element without a configuration"};
+                }
+            }
+        }
+    }
+
     // Collapses the per-key batches produced by TopicI::attachElementsAck into one DataSamples per writer-reader pair.
     // A multi-key writer produces one batch per key, all under the same writer id and addressed to the same reader
     // (peerId); merging them and ordering the result by sample id lets the reader's policies (SendTime, sampleCount,
@@ -386,6 +413,8 @@ SessionI::announceElements(int64_t topicId, ElementInfoSeq elements, const Curre
 void
 SessionI::attachElements(int64_t topicId, int64_t peerTopicId, ElementSpecSeq elements, bool initialize, const Current&)
 {
+    checkElementSpecs(elements);
+
     lock_guard<mutex> lock(_mutex);
     if (!_session)
     {
@@ -438,6 +467,8 @@ SessionI::attachElements(int64_t topicId, int64_t peerTopicId, ElementSpecSeq el
 void
 SessionI::attachElementsAck(int64_t topicId, int64_t peerTopicId, ElementSpecAckSeq elements, const Current&)
 {
+    checkElementSpecs(elements);
+
     lock_guard<mutex> lock(_mutex);
     if (!_session)
     {
