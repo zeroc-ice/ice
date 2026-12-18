@@ -16,7 +16,6 @@
 #include <Ice/LocalException.h>
 #include <Ice/Properties.h>
 #include <Ice/NetworkProxy.h>
-#include <IceUtil/StringUtil.h>
 
 #include <CoreFoundation/CoreFoundation.h>
 
@@ -32,10 +31,9 @@ IceObjC::StreamConnector::connect()
     UniqueRef<CFStringRef> h(CFStringCreateWithCString(ICE_NULLPTR, _host.c_str(), kCFStringEncodingUTF8));
     if(!h)
     {
-        // The host is not a valid UTF-8 string and can't be resolved. The exception message carries the escaped host
+        // The host is not a valid UTF-8 string and can't be resolved. The exception message carries a placeholder
         // because this message must remain a valid UTF-8 string.
-        throw DNSException(__FILE__, __LINE__, EAI_NONAME,
-                           IceUtilInternal::escapeString(_host, "", IceUtilInternal::ICE_ENUM(ToStringMode, ASCII)));
+        throw DNSException(__FILE__, __LINE__, EAI_NONAME, "<invalid UTF-8>");
     }
     UniqueRef<CFHostRef> host(CFHostCreateWithName(ICE_NULLPTR, h.get()));
     CFStreamCreatePairWithSocketToCFHost(ICE_NULLPTR, host.get(), _port, &readStream.get(), &writeStream.get());
