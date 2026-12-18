@@ -61,7 +61,7 @@ final class CollocatedRequestHandler implements RequestHandler {
             return;
         }
 
-        if (outAsync instanceof OutgoingAsync) {
+        if (outAsync instanceof ProxyOutgoingAsyncBase) {
             for (Map.Entry<Integer, OutgoingAsyncBase> e : _asyncRequests.entrySet()) {
                 if (e.getValue() == outAsync) {
                     _asyncRequests.remove(e.getKey());
