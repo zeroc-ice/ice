@@ -334,7 +334,11 @@ Slice::DefinitionContext::references() const
 void
 Slice::DefinitionContext::addReference(SourceSpan span, const SyntaxTreeBasePtr& definition)
 {
-    _references.push_back({std::move(span), definition});
+    // A name that did not resolve has no definition.
+    if (definition)
+    {
+        _references.push_back({std::move(span), definition});
+    }
 }
 
 void
@@ -1487,12 +1491,10 @@ Slice::Container::lookupType(const string& identifier, const SourceSpan& span)
 
     // Not a builtin type, try to look up a user-defined type.
     TypePtr resolvedType = lookupTypeNoBuiltin(identifier, &span);
-    if (resolvedType)
-    {
-        // We add the reference here, and not in the callers, because a caller rejects a class or interface that is
-        // declared but not defined. The name of such a forward declaration gets a reference too.
-        unit()->currentDefinitionContext()->addReference(span, resolvedType);
-    }
+
+    // We add the reference here, and not in the callers, because a caller rejects a class or interface that is
+    // declared but not defined. The name of such a forward declaration gets a reference too.
+    unit()->currentDefinitionContext()->addReference(span, resolvedType);
     return resolvedType;
 }
 

@@ -132,8 +132,7 @@ namespace
     ///                   It is only used to emit a more descriptive error message.
     bool checkIntegerBounds(const IntegerTokPtr& token, const SourceSpan& span, string_view kindString);
 
-    /// Adds a reference at @p span to the definition context of the file being parsed, unless the name did not
-    /// resolve and @p definition is null.
+    /// Adds a reference at @p span to the definition context of the file being parsed.
     void addReference(const SourceSpan& span, const SyntaxTreeBasePtr& definition);
 
     /// Returns the empty span at the end of @p span.
@@ -1622,18 +1621,17 @@ const_initializer
     }
     else
     {
+        addReference(@1, cl.front());
         auto enumerator = dynamic_pointer_cast<Enumerator>(cl.front());
         auto constant = dynamic_pointer_cast<Const>(cl.front());
         if (enumerator)
         {
             currentUnit->currentContainer()->checkHasChangedMeaning(scoped->v, @1, enumerator);
-            addReference(@1, enumerator);
             def = make_shared<ConstDefTok>(enumerator, scoped->v);
         }
         else if (constant)
         {
             currentUnit->currentContainer()->checkHasChangedMeaning(scoped->v, @1, constant);
-            addReference(@1, constant);
             def = make_shared<ConstDefTok>(constant, constant->value());
         }
         else
@@ -1793,11 +1791,7 @@ namespace
 
     void addReference(const SourceSpan& span, const SyntaxTreeBasePtr& definition)
     {
-        // A name that did not resolve and a literal have no definition.
-        if (definition)
-        {
-            currentUnit->currentDefinitionContext()->addReference(span, definition);
-        }
+        currentUnit->currentDefinitionContext()->addReference(span, definition);
     }
 
     InterfaceDefPtr lookupInterfaceByName(const string& name, const SourceSpan& span)

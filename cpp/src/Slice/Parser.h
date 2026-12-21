@@ -252,7 +252,7 @@ namespace Slice
     /// A place in a Slice file where a definition or a built-in type is used.
     struct Reference
     {
-        /// The span of the name at that place.
+        /// The place in the Slice file where the use occurs.
         SourceSpan span;
 
         /// The definition or built-in type that is used. It expires when the unit is destroyed.
@@ -288,11 +288,10 @@ namespace Slice
 
         [[nodiscard]] bool isSuppressed(WarningCategory category) const;
 
-        /// Returns the references to definitions and to built-in types in this file, in source order: each type, base,
-        /// and thrown exception, and each constant or enumerator used as a value, a tag, or a compact ID.
+        /// Returns the references in this file, in the order the parser resolved them.
         [[nodiscard]] const std::vector<Reference>& references() const;
 
-        /// Adds a reference to #references.
+        /// Adds a reference to #references, unless @p definition is null.
         void addReference(SourceSpan span, const SyntaxTreeBasePtr& definition);
 
     private:
