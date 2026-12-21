@@ -308,7 +308,9 @@ internal class LookupI : LookupDisp_
             //
             try
             {
-                reply.foundObjectByIdAsync(id, proxy);
+                // The reply is for the sender of the lookup: it must not be dispatched to a collocated object.
+                LookupReplyPrxHelper.uncheckedCast(reply.ice_collocationOptimized(false))
+                    .foundObjectByIdAsync(id, proxy);
             }
             catch (Ice.LocalException)
             {
@@ -333,7 +335,9 @@ internal class LookupI : LookupDisp_
             //
             try
             {
-                reply.foundAdapterByIdAsync(adapterId, proxy, isReplicaGroup);
+                // The reply is for the sender of the lookup: it must not be dispatched to a collocated object.
+                LookupReplyPrxHelper.uncheckedCast(reply.ice_collocationOptimized(false))
+                    .foundAdapterByIdAsync(adapterId, proxy, isReplicaGroup);
             }
             catch (Ice.LocalException)
             {
