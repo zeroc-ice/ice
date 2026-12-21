@@ -141,7 +141,9 @@ IcePy::getStringArg(PyObject* p, const string& arg, string& val)
 PyObject*
 IcePy::getAttr(PyObject* obj, const string& attrib, bool allowNone)
 {
-    PyObject* v{PyObject_GetAttrString(obj, attrib.c_str())};
+    // The name is converted with its length, since a C string would end at the first null character it contains.
+    PyObjectHandle name{createString(attrib)};
+    PyObject* v{name.get() ? PyObject_GetAttr(obj, name.get()) : nullptr};
     if (v == Py_None)
     {
         if (!allowNone)
@@ -151,7 +153,7 @@ IcePy::getAttr(PyObject* obj, const string& attrib, bool allowNone)
     }
     else if (!v)
     {
-        PyErr_Clear(); // PyObject_GetAttrString sets an error on failure.
+        PyErr_Clear(); // createString and PyObject_GetAttr set an error on failure.
     }
 
     return v;
