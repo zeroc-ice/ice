@@ -279,8 +279,7 @@ abstract class IPEndpointI extends EndpointI {
 
     private String normalizeHost(String host) {
         if (host != null && host.contains(":") && Network.isNumericAddress(host)) {
-            // Could be an IPv6 address that we need to normalize. We give getByName only a host that Network recognizes
-            // as a numeric address, because it resolves a string that is not an address as a host name.
+            // Could be an IPv6 address that we need to normalize.
             try {
                 var address = InetAddress.getByName(host);
                 host = address.getHostAddress(); // normalized host
