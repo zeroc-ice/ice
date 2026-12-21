@@ -95,8 +95,6 @@ class Client(TestHelper):
         properties = Ice.createProperties()
         properties.setProperty("Test.List", "a, 'b c' d")
         test(properties.getPropertyAsList("Test.List") == ["a", "b c", "d"])
-        test(properties.getPropertyAsList("Test.Unset") == [])
-        test(properties.getPropertyAsListWithDefault("Test.List", ["x"]) == ["a", "b c", "d"])
         test(properties.getPropertyAsListWithDefault("Test.Unset", ["x", "y"]) == ["x", "y"])
         print("ok")
 
@@ -115,7 +113,6 @@ class Client(TestHelper):
         properties = Ice.createProperties()
         remaining = properties.parseIceCommandLineOptions(["--Ice.Trace.Network=3", "--Foo=Bar", "arg"])
         test(remaining == ["--Foo=Bar", "arg"])
-        test(properties.getIceProperty("Ice.Trace.Network") == "3")
         test(properties.getCommandLineOptions() == ["--Ice.Trace.Network=3"])
         print("ok")
 

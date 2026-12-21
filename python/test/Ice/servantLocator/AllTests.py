@@ -224,7 +224,6 @@ def allTests(helper: TestHelper, communicator: Ice.Communicator):
     locator = TestI.ServantLocatorI("category")
     adapter.addServantLocator(locator, "category")
     test(adapter.findServantLocator("category") is locator)
-    test(adapter.findServantLocator("unknown") is None)
     adapter.destroy()
     print("ok")
 

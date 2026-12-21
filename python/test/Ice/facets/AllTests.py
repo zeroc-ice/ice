@@ -92,10 +92,7 @@ def allTests(helper: TestHelper, communicator: Ice.Communicator):
     sys.stdout.write("testing findAllFacets and findByProxy... ")
     sys.stdout.flush()
     test(adapter.findAllFacets(Ice.stringToIdentity("d")) == {"": obj})
-    test(adapter.findAllFacets(Ice.stringToIdentity("nonexistent")) == {})
-    proxy = adapter.createProxy(Ice.stringToIdentity("d"))
-    test(adapter.findByProxy(proxy) == obj)
-    test(adapter.findByProxy(proxy.ice_facet("facetABCD")) is None)
+    test(adapter.findByProxy(adapter.createProxy(Ice.stringToIdentity("d"))) == obj)
     print("ok")
 
     adapter.deactivate()

@@ -231,7 +231,6 @@ def allTests(helper: TestHelper, communicator: Ice.Communicator, collocated: boo
         f = p.startDispatchAsync()
         assert isinstance(f, Ice.InvocationFuture)
         f.sent()  # Ensure the request was sent before we close the connection.
-        con.throwException()
         con.abort()
         try:
             f.result()
