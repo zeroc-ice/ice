@@ -54,7 +54,12 @@ classdef InputStream < handle
                 if pos + sz - 1 > obj.size
                     throw(Ice.MarshalException(obj.endOfBufferMessage));
                 end
-                r = logical(obj.buf(pos:pos + sz - 1));
+                values = obj.buf(pos:pos + sz - 1);
+                invalid = values(values > 1);
+                if ~isempty(invalid)
+                    throw(Ice.MarshalException(sprintf('%d is not a valid bool value', invalid(1))));
+                end
+                r = logical(values);
                 obj.pos = pos + sz;
             end
         end

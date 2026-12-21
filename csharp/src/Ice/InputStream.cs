@@ -740,7 +740,16 @@ public sealed class InputStream
         {
             int sz = readAndCheckSeqSize(1);
             bool[] v = new bool[sz];
-            _buf.b.getBoolSeq(v);
+            for (int i = 0; i < sz; ++i)
+            {
+                byte value = _buf.b.get();
+                v[i] = value switch
+                {
+                    0 => false,
+                    1 => true,
+                    _ => throw new MarshalException($"{value} is not a valid bool value.")
+                };
+            }
             return v;
         }
         catch (InvalidOperationException ex)

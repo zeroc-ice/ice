@@ -323,6 +323,22 @@ public class AllTests : global::Test.AllTests
         }
 
         {
+            // A bool sequence with an element encoded as a byte other than 0 or 1 is rejected.
+            foreach (byte invalid in new byte[] { 2, 0xff })
+            {
+                inS = new Ice.InputStream(communicator, [3, 0, 1, invalid]);
+                try
+                {
+                    Ice.BoolSeqHelper.read(inS);
+                    test(false);
+                }
+                catch (Ice.MarshalException)
+                {
+                }
+            }
+        }
+
+        {
             byte[] arr = { 0x01, 0x11, 0x12, 0x22 };
             outS = new Ice.OutputStream(communicator);
             Ice.ByteSeqHelper.write(outS, arr);
