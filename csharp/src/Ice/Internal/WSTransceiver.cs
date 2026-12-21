@@ -1805,6 +1805,18 @@ internal sealed class WSTransceiver : Transceiver
         {
             throw new ArgumentException($"malformed origin '{origin}'", nameof(origin));
         }
-        return uri.IsDefaultPort ? $"{uri.Scheme}://{uri.Host}" : $"{uri.Scheme}://{uri.Host}:{uri.Port}";
+
+        string host = uri.Host;
+        if (uri.HostNameType == UriHostNameType.Dns
+            && host == "localhost"
+            && !origin.AsSpan(uri.Scheme.Length).Contains("localhost", StringComparison.OrdinalIgnoreCase))
+        {
+            // System.Uri reports the DNS name "loopback" as "localhost". These are two different names, and the other
+            // language mappings keep them different. An origin that passed the checks above holds nothing but a
+            // host and a port after its scheme, so one that does not spell "localhost" there was written "loopback".
+            host = "loopback";
+        }
+
+        return uri.IsDefaultPort ? $"{uri.Scheme}://{host}" : $"{uri.Scheme}://{host}:{uri.Port}";
     }
 }
