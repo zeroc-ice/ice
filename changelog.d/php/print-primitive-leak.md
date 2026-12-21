@@ -1,0 +1,1 @@
+- Fixed a memory leak when converting a Slice struct, class, or exception to a string in PHP.
