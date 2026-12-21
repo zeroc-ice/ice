@@ -11,6 +11,8 @@ import com.zeroc.Ice.InvocationTimeoutException;
 import com.zeroc.Ice.LocalException;
 import com.zeroc.Ice.ObjectAdapter;
 import com.zeroc.Ice.ObjectPrx;
+import com.zeroc.Ice.OperationMode;
+import com.zeroc.Ice.OutputStream;
 
 import test.Ice.timeout.Test.ControllerPrx;
 import test.Ice.timeout.Test.TimeoutPrx;
@@ -140,6 +142,20 @@ public class AllTests {
             } catch (CompletionException ex) {
                 test(ex.getCause() instanceof InvocationTimeoutException);
             }
+            timeout.ice_ping();
+        }
+        {
+            //
+            // Expect InvocationTimeoutException from ice_invoke.
+            //
+            var os = new OutputStream(communicator);
+            os.startEncapsulation();
+            os.writeInt(1000);
+            os.endEncapsulation();
+            try {
+                timeout.ice_invocationTimeout(100).ice_invoke("sleep", OperationMode.Normal, os.finished());
+                test(false);
+            } catch (InvocationTimeoutException ex) {}
             timeout.ice_ping();
         }
         {
