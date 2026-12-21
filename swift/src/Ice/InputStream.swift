@@ -536,18 +536,14 @@ public extension InputStream {
     func read() throws -> [Bool] {
         let sz = try readAndCheckSeqSize(minSize: 1)
 
-        if sz == 0 {
-            return [Bool]()
-        } else if MemoryLayout<Bool>.size == 1, MemoryLayout<Bool>.stride == 1 {
-            // Copy directly from bytes to array
-            var a = [Bool](repeating: false, count: sz)
-            pos += a.withUnsafeMutableBufferPointer { buf in
-                self.data.copyBytes(to: buf, from: self.pos ..< self.pos + sz)
+        let a = try data[pos ..< pos + sz].map { (value: UInt8) throws -> Bool in
+            guard value <= 1 else {
+                throw MarshalException(reason: "invalid bool value")
             }
-            return a
-        } else {
-            fatalError("Unsupported Bool memory layout")
+            return value == 1
         }
+        pos += sz
+        return a
     }
 
     /// Reads an optional sequence of boolean value from the stream.

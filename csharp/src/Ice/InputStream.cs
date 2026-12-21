@@ -1172,7 +1172,15 @@ namespace Ice
             {
                 int sz = readAndCheckSeqSize(1);
                 bool[] v = new bool[sz];
-                _buf.b.getBoolSeq(v);
+                for(int i = 0; i < sz; ++i)
+                {
+                    byte value = _buf.b.get();
+                    if(value > 1)
+                    {
+                        throw new MarshalException("invalid bool value");
+                    }
+                    v[i] = value == 1;
+                }
                 return v;
             }
             catch(InvalidOperationException ex)

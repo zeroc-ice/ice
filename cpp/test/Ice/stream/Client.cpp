@@ -500,6 +500,45 @@ allTests(Test::TestHelper* helper)
     }
 
     {
+        // A bool sequence with an element encoded as a byte other than 0 or 1 is rejected.
+        const Ice::Byte invalidValues[] = { 2, 0xff };
+        for(size_t idx = 0; idx < 2; ++idx)
+        {
+            data.clear();
+            data.push_back(3); // the size of the sequence
+            data.push_back(0);
+            data.push_back(1);
+            data.push_back(invalidValues[idx]);
+            Ice::InputStream in(communicator, data);
+            try
+            {
+                Ice::BoolSeq arr;
+                in.read(arr);
+                test(false);
+            }
+            catch(const Ice::MarshalException&)
+            {
+            }
+
+            Ice::InputStream in2(communicator, data);
+            try
+            {
+                pair<const bool*, const bool*> arr;
+#ifdef ICE_CPP11_MAPPING
+                in2.read(arr);
+#else
+                IceUtil::ScopedArray<bool> result;
+                in2.read(arr, result);
+#endif
+                test(false);
+            }
+            catch(const Ice::MarshalException&)
+            {
+            }
+        }
+    }
+
+    {
         Ice::ByteSeq arr;
         arr.push_back(0x01);
         arr.push_back(0x11);

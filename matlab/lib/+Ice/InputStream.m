@@ -52,7 +52,11 @@ classdef InputStream < handle
                 if pos + sz - 1 > obj.size
                     throw(Ice.UnmarshalOutOfBoundsException());
                 end
-                r = logical(obj.buf(pos:pos + sz - 1));
+                values = obj.buf(pos:pos + sz - 1);
+                if any(values > 1)
+                    throw(Ice.MarshalException('', '', 'invalid bool value'));
+                end
+                r = logical(values);
                 obj.pos = pos + sz;
             end
         end

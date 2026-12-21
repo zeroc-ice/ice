@@ -1154,7 +1154,12 @@ public class InputStream
             boolean[] v = new boolean[sz];
             for(int i = 0; i < sz; i++)
             {
-                v[i] = _buf.b.get() == 1;
+                byte value = _buf.b.get();
+                if(value != 0 && value != 1)
+                {
+                    throw new MarshalException("invalid bool value");
+                }
+                v[i] = value == 1;
             }
             return v;
         }
