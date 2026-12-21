@@ -340,7 +340,9 @@ class LookupI extends _LookupDisp
             //
             try
             {
-               reply.begin_foundObjectById(id, proxy);
+                // The reply is for the sender of the lookup: it must not be dispatched to a collocated object.
+                LookupReplyPrxHelper.uncheckedCast(reply.ice_collocationOptimized(false)).
+                    begin_foundObjectById(id, proxy);
             }
             catch(Ice.LocalException ex)
             {
@@ -367,7 +369,9 @@ class LookupI extends _LookupDisp
             //
             try
             {
-                reply.begin_foundAdapterById(adapterId, proxy, isReplicaGroup.value);
+                // The reply is for the sender of the lookup: it must not be dispatched to a collocated object.
+                LookupReplyPrxHelper.uncheckedCast(reply.ice_collocationOptimized(false)).
+                    begin_foundAdapterById(adapterId, proxy, isReplicaGroup.value);
             }
             catch(Ice.LocalException ex)
             {

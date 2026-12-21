@@ -343,10 +343,11 @@ LookupI::findObjectById(ICE_IN(string) domainId, ICE_IN(Ice::Identity) id, ICE_I
         //
         try
         {
+            // The reply is for the sender of the lookup: it must not be dispatched to a collocated object.
 #ifdef ICE_CPP11_MAPPING
-            reply->foundObjectByIdAsync(id, proxy);
+            reply->ice_collocationOptimized(false)->foundObjectByIdAsync(id, proxy);
 #else
-            reply->begin_foundObjectById(id, proxy);
+            reply->ice_collocationOptimized(false)->begin_foundObjectById(id, proxy);
 #endif
         }
         catch(const Ice::LocalException&)
@@ -374,10 +375,11 @@ LookupI::findAdapterById(ICE_IN(string) domainId, ICE_IN(string) adapterId, ICE_
         //
         try
         {
+            // The reply is for the sender of the lookup: it must not be dispatched to a collocated object.
 #ifdef ICE_CPP11_MAPPING
-            reply->foundAdapterByIdAsync(adapterId, proxy, isReplicaGroup);
+            reply->ice_collocationOptimized(false)->foundAdapterByIdAsync(adapterId, proxy, isReplicaGroup);
 #else
-            reply->begin_foundAdapterById(adapterId, proxy, isReplicaGroup);
+            reply->ice_collocationOptimized(false)->begin_foundAdapterById(adapterId, proxy, isReplicaGroup);
 #endif
         }
         catch(const Ice::LocalException&)
