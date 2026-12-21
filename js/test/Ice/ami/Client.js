@@ -52,6 +52,18 @@
                 test(await p.waitForBatch(2));
             }
 
+            {
+                // Flushing through a twoway fixed proxy sends the batch requests queued on its connection.
+                test(await p.opBatchCount() === 0);
+                const fixed = p.ice_fixed(await p.ice_getConnection());
+                const b1 = fixed.ice_batchOneway();
+                await b1.opBatch();
+                await b1.opBatch();
+                await b1.opBatch();
+                await fixed.ice_flushBatchRequests();
+                test(await p.waitForBatch(3));
+            }
+
             if(await p.ice_getConnection() !== null)
             {
                 test(await p.opBatchCount() == 0);

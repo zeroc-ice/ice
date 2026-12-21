@@ -524,14 +524,15 @@ class ProxyFlushBatch extends ProxyOutgoingAsyncBase
         this._batchRequestNum = prx._getBatchRequestQueue().swap(this._os);
     }
 
-    invokeRemote(connection, response)
+    invokeRemote(connection)
     {
         if(this._batchRequestNum === 0)
         {
             this.sent();
             return AsyncStatus.Sent;
         }
-        return connection.sendAsyncRequest(this, response, this._batchRequestNum);
+        // A batch message has no reply, whatever the invocation mode of the proxy used to flush the batch.
+        return connection.sendAsyncRequest(this, false, this._batchRequestNum);
     }
 
     invoke()
