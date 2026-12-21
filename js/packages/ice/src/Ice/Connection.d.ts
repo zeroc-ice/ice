@@ -36,6 +36,7 @@ declare module "@zeroc/ice" {
              * @param id - The identity for which the proxy is to be created.
              * @returns A proxy that matches the given identity and uses this connection.
              * @throws {@link CommunicatorDestroyedException} - Thrown when the communicator has been destroyed.
+             * @throws `TypeError` - Thrown when the name of the identity is empty.
              *
              * @see {@link setAdapter}
              */

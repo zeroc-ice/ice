@@ -200,6 +200,7 @@ public final class Communicator implements AutoCloseable {
      *
      * @param ident the identity to convert into a string
      * @return the "stringified" identity
+     * @throws IllegalArgumentException if the name of {@code ident} is empty
      */
     public String identityToString(Identity ident) {
         return Util.identityToString(ident, _instance.toStringMode());

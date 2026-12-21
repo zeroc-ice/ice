@@ -101,7 +101,7 @@ public class AllTests : global::Test.AllTests
 
             try
             {
-                adapter.add(obj, Util.stringToIdentity(""));
+                adapter.add(obj, new Identity("", ""));
                 test(false);
             }
             catch (ArgumentException)
