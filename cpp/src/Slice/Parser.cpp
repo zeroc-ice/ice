@@ -325,6 +325,22 @@ Slice::DefinitionContext::isSuppressed(WarningCategory category) const
            _suppressedWarnings.find(All) != _suppressedWarnings.end();
 }
 
+const vector<Reference>&
+Slice::DefinitionContext::references() const
+{
+    return _references;
+}
+
+void
+Slice::DefinitionContext::addReference(SourceSpan span, const SyntaxTreeBasePtr& definition)
+{
+    // A name that did not resolve has no definition.
+    if (definition)
+    {
+        _references.push_back({std::move(span), definition});
+    }
+}
+
 void
 Slice::DefinitionContext::initSuppressedWarnings()
 {
@@ -712,13 +728,13 @@ Slice::Contained::mappedScope(const string& separator, bool leading) const
 const string&
 Slice::Contained::file() const
 {
-    return _span.filename;
+    return _nameSpan.filename;
 }
 
 const SourceSpan&
-Slice::Contained::span() const
+Slice::Contained::nameSpan() const
 {
-    return _span;
+    return _nameSpan;
 }
 
 const optional<DocComment>&
@@ -839,7 +855,7 @@ Slice::Contained::getDeprecationReason() const
 Slice::Contained::Contained(const ContainerPtr& container, string name, SourceSpan span)
     : _container(container),
       _name(std::move(name)),
-      _span(std::move(span))
+      _nameSpan(std::move(span))
 {
     UnitPtr unit = container->unit();
     _docComment = DocComment::createUnparsed(unit->currentDocComment());
@@ -1474,7 +1490,12 @@ Slice::Container::lookupType(const string& identifier, const SourceSpan& span)
     }
 
     // Not a builtin type, try to look up a user-defined type.
-    return lookupTypeNoBuiltin(identifier, &span);
+    TypePtr resolvedType = lookupTypeNoBuiltin(identifier, &span);
+
+    // We add the reference here, and not in the callers, because a caller rejects a class or interface that is
+    // declared but not defined. The name of such a forward declaration gets a reference too.
+    unit()->currentDefinitionContext()->addReference(span, resolvedType);
+    return resolvedType;
 }
 
 TypePtr
@@ -2146,6 +2167,7 @@ Slice::Container::validateConstant(
                 if (lte)
                 {
                     valueType = lte;
+                    unit()->currentDefinitionContext()->addReference(valueSpan, lte);
                 }
                 else
                 {
@@ -3111,7 +3133,7 @@ Slice::Operation::returnParameter(const string& name)
     if (_returnType)
     {
         ParameterPtr returnParam =
-            make_shared<Parameter>(shared_from_this(), name, _span, _returnType, _returnIsOptional, _returnTag);
+            make_shared<Parameter>(shared_from_this(), name, _nameSpan, _returnType, _returnIsOptional, _returnTag);
 
         // Remove xxx:identifier metadata: we don't want to rename the return parameter to be the remapped operation
         // name.
@@ -4196,7 +4218,7 @@ Slice::Parameter::setIsOutParam()
     // Emit an error if this parameter was already marked as 'out' (meaning 'out' was written multiple times in a row).
     if (_isOutParam)
     {
-        unit()->error(_span, "parameter '" + _name + "' was marked 'out' multiple times");
+        unit()->error(_nameSpan, "parameter '" + _name + "' was marked 'out' multiple times");
     }
     _isOutParam = true;
 }
