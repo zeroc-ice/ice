@@ -96,11 +96,10 @@ NodeSessionManager::createOrGet(NodePrx node, const ConnectionPtr& newConnection
     // this node.
     if (!newConnection)
     {
-        throw MarshalException{
-            __FILE__,
-            __LINE__,
-            "received a collocated request to create a node session: check that DataStorm.Node.ConnectTo is not set "
-            "to an endpoint of this node"};
+        const string message = "cannot create a node session from a collocated request: check that "
+                               "DataStorm.Node.ConnectTo is not set to an endpoint of this node";
+        _traceLevels->logger->warning(message);
+        throw DispatchException{__FILE__, __LINE__, ReplyStatus::NotSupported, message};
     }
     assert(newConnection->getAdapter() == instance->getObjectAdapter());
 
@@ -114,11 +113,11 @@ NodeSessionManager::createOrGet(NodePrx node, const ConnectionPtr& newConnection
     // DataStorm.Node.ConnectTo reaches this node through an endpoint the server adapter does not publish.
     if (identity == _nodePrx->ice_getIdentity())
     {
-        throw MarshalException{
-            __FILE__,
-            __LINE__,
-            "received a node proxy with the identity of this node: check that DataStorm.Node.Name is unique and that "
-            "DataStorm.Node.ConnectTo is not set to an endpoint of this node"};
+        const string message =
+            "cannot create a node session for a node with the identity of this node: check that DataStorm.Node.Name is "
+            "unique and that DataStorm.Node.ConnectTo is not set to an endpoint of this node";
+        _traceLevels->logger->warning(message);
+        throw DispatchException{__FILE__, __LINE__, ReplyStatus::NotSupported, message};
     }
 
     unique_lock<mutex> lock(_mutex);
