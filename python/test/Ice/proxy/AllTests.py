@@ -534,6 +534,11 @@ def allTests(helper: TestHelper, communicator: Ice.Communicator) -> Test.MyInter
 
     test(communicator.stringToProxy("foo") == communicator.stringToProxy("foo"))
     test(communicator.stringToProxy("foo") != communicator.stringToProxy("foo2"))
+    test(hash(communicator.stringToProxy("foo")) == hash(communicator.stringToProxy("foo")))
+    test(
+        len({communicator.stringToProxy("foo"), communicator.stringToProxy("foo"), communicator.stringToProxy("foo2")})
+        == 2
+    )
     test(
         cast(Ice.ObjectPrx, communicator.stringToProxy("foo")) < cast(Ice.ObjectPrx, communicator.stringToProxy("foo2"))
     )

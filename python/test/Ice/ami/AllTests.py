@@ -231,9 +231,15 @@ def allTests(helper: TestHelper, communicator: Ice.Communicator, collocated: boo
         f = p.startDispatchAsync()
         assert isinstance(f, Ice.InvocationFuture)
         f.sent()  # Ensure the request was sent before we close the connection.
+        con.throwException()
         con.abort()
         try:
             f.result()
+            test(False)
+        except Ice.ConnectionAbortedException as ex:
+            test(ex.closedByApplication)
+        try:
+            con.throwException()
             test(False)
         except Ice.ConnectionAbortedException as ex:
             test(ex.closedByApplication)
