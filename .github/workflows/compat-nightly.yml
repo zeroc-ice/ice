@@ -7,16 +7,17 @@ on:
 # into the baseline test tree and runs the tests. If the tests pass, the HEAD libraries are binary-compatible with that
 # stable release.
 #
-# STABLE_REF points at a baseline tag rather than the release tag itself: the release tree plus the test changes
-# forced by behavior we changed on purpose since that release. Only test and test-script files differ from the
-# release, so the tests still build against the release's headers and generated code. Cut a new baseline when a
-# release ships.
+# STABLE_REF points at the latest release tag. Move it when a release ships. When we change behavior on purpose and the
+# release's own tests fail against HEAD, point it at a baseline tag instead: the release tree plus the test changes
+# that behavior forces. Only test and test-script files differ from the release, so the tests still build against the
+# release's headers and generated code.
 #
-# Each stable branch (3.7, 3.8) maintains its own copy of this workflow with branch-specific configuration below.
+# dispatch-compat-nightly.yml runs the 3.8 copy of this workflow. GitHub dispatches a workflow only when its file exists
+# on the default branch, so main keeps an identical copy, which never runs there.
 
 # Branch-specific configuration:
 env:
-  STABLE_REF: "v3.8.2-binary-compat"
+  STABLE_REF: "v3.8.3"
 
 permissions:
   contents: read
