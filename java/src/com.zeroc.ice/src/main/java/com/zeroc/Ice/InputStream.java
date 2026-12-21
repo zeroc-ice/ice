@@ -686,7 +686,11 @@ public final class InputStream {
             final int sz = readAndCheckSeqSize(1);
             boolean[] v = new boolean[sz];
             for (int i = 0; i < sz; i++) {
-                v[i] = _buf.b.get() == 1;
+                byte value = _buf.b.get();
+                if (value != 0 && value != 1) {
+                    throw new MarshalException((value & 0xFF) + " is not a valid bool value.");
+                }
+                v[i] = value == 1;
             }
             return v;
         } catch (BufferUnderflowException ex) {

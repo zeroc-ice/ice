@@ -235,6 +235,17 @@ public class Client: TestHelperI, @unchecked Sendable {
         }
 
         do {
+            // A bool sequence with an element encoded as a byte other than 0 or 1 is rejected.
+            for invalid: UInt8 in [2, 0xFF] {
+                inS = Ice.InputStream(communicator: communicator, bytes: Data([3, 0, 1, invalid]))
+                do {
+                    _ = try inS.read() as [Bool]
+                    try test(false)
+                } catch is Ice.MarshalException {}
+            }
+        }
+
+        do {
             let arr = ByteSeq([0x01, 0x11, 0x12, 0x22])
             outS = Ice.OutputStream(communicator: communicator)
             outS.write(arr)
