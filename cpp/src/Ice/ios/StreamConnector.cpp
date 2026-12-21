@@ -7,6 +7,7 @@
 #    include "../Network.h"
 #    include "../NetworkProxy.h"
 #    include "../UniqueRef.h"
+#    include "Ice/LocalExceptions.h"
 #    include "Ice/Properties.h"
 #    include "StreamConnector.h"
 #    include "StreamEndpointI.h"
@@ -24,6 +25,12 @@ IceObjC::StreamConnector::connect()
     UniqueRef<CFReadStreamRef> readStream;
     UniqueRef<CFWriteStreamRef> writeStream;
     UniqueRef<CFStringRef> h(CFStringCreateWithCString(nullptr, _host.c_str(), kCFStringEncodingUTF8));
+    if (!h)
+    {
+        // The host is not a valid UTF-8 string and can't be resolved. The exception message carries a placeholder
+        // because this message must remain a valid UTF-8 string.
+        throw DNSException{__FILE__, __LINE__, EAI_NONAME, "<invalid UTF-8>"};
+    }
     UniqueRef<CFHostRef> host(CFHostCreateWithName(nullptr, h.get()));
     CFStreamCreatePairWithSocketToCFHost(nullptr, host.get(), _port, &readStream.get(), &writeStream.get());
     _instance->setupStreams(readStream.get(), writeStream.get(), false, _host);
