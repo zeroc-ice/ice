@@ -705,13 +705,7 @@ public sealed class InputStream
     {
         try
         {
-            byte value = _buf.b.get();
-            return value switch
-            {
-                0 => false,
-                1 => true,
-                _ => throw new MarshalException($"{value} is not a valid bool value.")
-            };
+            return _buf.b.get() == 1;
         }
         catch (InvalidOperationException ex)
         {
@@ -748,7 +742,13 @@ public sealed class InputStream
             bool[] v = new bool[sz];
             for (int i = 0; i < sz; ++i)
             {
-                v[i] = readBool();
+                byte value = _buf.b.get();
+                v[i] = value switch
+                {
+                    0 => false,
+                    1 => true,
+                    _ => throw new MarshalException($"{value} is not a valid bool value.")
+                };
             }
             return v;
         }

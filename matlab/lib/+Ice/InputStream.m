@@ -38,11 +38,11 @@ classdef InputStream < handle
             if pos > obj.size
                 throw(Ice.MarshalException(obj.endOfBufferMessage));
             end
-            value = obj.buf(pos);
-            if value > 1
-                throw(Ice.MarshalException(sprintf('%d is not a valid bool value', value)));
+            if obj.buf(pos) == 0
+                r = false;
+            else
+                r = true;
             end
-            r = value == 1;
             obj.pos = pos + 1;
         end
         function r = readBoolSeq(obj)

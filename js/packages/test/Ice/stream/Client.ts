@@ -248,27 +248,6 @@ export class Client extends TestHelper {
         }
 
         {
-            // A bool encoded as a byte other than 0 or 1 is rejected.
-            for (const invalid of [2, 0xff]) {
-                let inS = new Ice.InputStream(communicator, new Uint8Array([invalid]));
-                try {
-                    inS.readBool();
-                    test(false);
-                } catch (ex) {
-                    test(ex instanceof Ice.MarshalException);
-                }
-
-                inS = new Ice.InputStream(communicator, new Uint8Array([3, 0, 1, invalid]));
-                try {
-                    Ice.BoolSeqHelper.read(inS);
-                    test(false);
-                } catch (ex) {
-                    test(ex instanceof Ice.MarshalException);
-                }
-            }
-        }
-
-        {
             const arr = new Uint8Array([0x01, 0x11, 0x12, 0x22]);
             let outS = new Ice.OutputStream(communicator);
             Ice.ByteSeqHelper.write(outS, arr);

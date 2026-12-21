@@ -648,26 +648,9 @@ public final class InputStream {
      */
     public boolean readBool() {
         try {
-            return decodeBool(_buf.b.get());
+            return _buf.b.get() == 1;
         } catch (BufferUnderflowException ex) {
             throw new MarshalException(END_OF_BUFFER_MESSAGE, ex);
-        }
-    }
-
-    /**
-     * Decodes a boolean value.
-     *
-     * @param value The encoded value.
-     * @return The boolean value.
-     * @throws MarshalException If the encoded value is not 0 or 1.
-     */
-    private static boolean decodeBool(byte value) {
-        if (value == 0) {
-            return false;
-        } else if (value == 1) {
-            return true;
-        } else {
-            throw new MarshalException((value & 0xFF) + " is not a valid bool value.");
         }
     }
 
@@ -695,7 +678,11 @@ public final class InputStream {
             final int sz = readAndCheckSeqSize(1);
             boolean[] v = new boolean[sz];
             for (int i = 0; i < sz; i++) {
-                v[i] = decodeBool(_buf.b.get());
+                byte value = _buf.b.get();
+                if (value != 0 && value != 1) {
+                    throw new MarshalException((value & 0xFF) + " is not a valid bool value.");
+                }
+                v[i] = value == 1;
             }
             return v;
         } catch (BufferUnderflowException ex) {
