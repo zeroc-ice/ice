@@ -1027,6 +1027,7 @@ IcePHP::PrimitiveInfo::print(zval* zv, IceUtilInternal::Output& out, PrintObject
     }
     zval tmp;
     ZVAL_STR(&tmp, zval_get_string(zv));
+    AutoDestroy destroy(&tmp);
     out << Z_STRVAL(tmp);
 }
 
