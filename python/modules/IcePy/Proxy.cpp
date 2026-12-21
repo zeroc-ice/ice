@@ -183,10 +183,10 @@ proxyRepr(ProxyObject* self, PyObject* /*args*/)
     return createString(str);
 }
 
-extern "C" long
+extern "C" Py_hash_t
 proxyHash(ProxyObject* self)
 {
-    return static_cast<long>(std::hash<Ice::ObjectPrx>{}(*self->proxy));
+    return static_cast<Py_hash_t>(std::hash<Ice::ObjectPrx>{}(*self->proxy));
 }
 
 extern "C" PyObject*
