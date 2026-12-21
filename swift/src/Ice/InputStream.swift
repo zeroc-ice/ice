@@ -515,20 +515,6 @@ public extension InputStream {
     /// - returns: `Bool` - The boolean value read from the stream.
     func read() throws -> Bool {
         let value: UInt8 = try read()
-        return try InputStream.decodeBool(value)
-    }
-
-    /// Decodes a boolean value.
-    ///
-    /// - parameter value: `UInt8` - The encoded value.
-    ///
-    /// - returns: `Bool` - The boolean value.
-    ///
-    /// - throws: `MarshalException` when the encoded value is not 0 or 1.
-    private static func decodeBool(_ value: UInt8) throws -> Bool {
-        guard value <= 1 else {
-            throw MarshalException(reason: "invalid bool value")
-        }
         return value == 1
     }
 
@@ -550,7 +536,12 @@ public extension InputStream {
     func read() throws -> [Bool] {
         let sz = try readAndCheckSeqSize(minSize: 1)
 
-        let a = try data[pos ..< pos + sz].map(InputStream.decodeBool)
+        let a = try data[pos ..< pos + sz].map { (value: UInt8) throws -> Bool in
+            guard value <= 1 else {
+                throw MarshalException(reason: "invalid bool value")
+            }
+            return value == 1
+        }
         pos += sz
         return a
     }

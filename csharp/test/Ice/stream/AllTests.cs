@@ -349,19 +349,9 @@ namespace Ice
                 }
 
                 {
-                    // A bool encoded as a byte other than 0 or 1 is rejected.
+                    // A bool sequence with an element encoded as a byte other than 0 or 1 is rejected.
                     foreach(byte invalid in new byte[] { 2, 0xff })
                     {
-                        inS = new Ice.InputStream(communicator, new byte[] { invalid });
-                        try
-                        {
-                            inS.readBool();
-                            test(false);
-                        }
-                        catch(Ice.MarshalException)
-                        {
-                        }
-
                         inS = new Ice.InputStream(communicator, new byte[] { 3, 0, 1, invalid });
                         try
                         {

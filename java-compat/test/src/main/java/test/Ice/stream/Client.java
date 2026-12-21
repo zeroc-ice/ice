@@ -345,19 +345,9 @@ public class Client extends test.TestHelper
             }
 
             {
-                // A bool encoded as a byte other than 0 or 1 is rejected.
+                // A bool sequence with an element encoded as a byte other than 0 or 1 is rejected.
                 for(byte invalid : new byte[]{2, (byte)0xff})
                 {
-                    in = new Ice.InputStream(comm, new byte[]{invalid});
-                    try
-                    {
-                        in.readBool();
-                        test(false);
-                    }
-                    catch(Ice.MarshalException ex)
-                    {
-                    }
-
                     in = new Ice.InputStream(comm, new byte[]{3, 0, 1, invalid});
                     try
                     {

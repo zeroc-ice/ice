@@ -1119,12 +1119,7 @@ namespace Ice
         {
             try
             {
-                byte value = _buf.b.get();
-                if(value > 1)
-                {
-                    throw new MarshalException("invalid bool value");
-                }
-                return value == 1;
+                return _buf.b.get() == 1;
             }
             catch(InvalidOperationException ex)
             {
@@ -1179,7 +1174,12 @@ namespace Ice
                 bool[] v = new bool[sz];
                 for(int i = 0; i < sz; ++i)
                 {
-                    v[i] = readBool();
+                    byte value = _buf.b.get();
+                    if(value > 1)
+                    {
+                        throw new MarshalException("invalid bool value");
+                    }
+                    v[i] = value == 1;
                 }
                 return v;
             }

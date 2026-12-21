@@ -240,14 +240,8 @@ public class Client: TestHelperI {
         }
 
         do {
-            // A bool encoded as a byte other than 0 or 1 is rejected.
+            // A bool sequence with an element encoded as a byte other than 0 or 1 is rejected.
             for invalid: UInt8 in [2, 0xFF] {
-                inS = Ice.InputStream(communicator: communicator, bytes: Data([invalid]))
-                do {
-                    _ = try inS.read() as Bool
-                    try test(false)
-                } catch is Ice.MarshalException {}
-
                 inS = Ice.InputStream(communicator: communicator, bytes: Data([3, 0, 1, invalid]))
                 do {
                     _ = try inS.read() as [Bool]

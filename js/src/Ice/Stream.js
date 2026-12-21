@@ -1669,12 +1669,14 @@ class InputStream
 
     readBool()
     {
-        const value = this.readByte();
-        if(value > 1)
+        try
         {
-            throw new Ice.MarshalException("invalid bool value");
+            return this._buf.get() === 1;
         }
-        return value === 1;
+        catch(ex)
+        {
+            throw new Ice.UnmarshalOutOfBoundsException();
+        }
     }
 
     readShort()
