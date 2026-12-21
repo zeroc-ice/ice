@@ -27,7 +27,7 @@ IcePy::LoggerWrapper::print(const string& message)
     PyObjectHandle tmp{PyObject_CallMethod(_logger.get(), "print", "s", message.c_str())};
     if (!tmp.get())
     {
-        throwPythonException();
+        PyErr_WriteUnraisable(_logger.get());
     }
 }
 
@@ -39,7 +39,7 @@ IcePy::LoggerWrapper::trace(const string& category, const string& message)
     PyObjectHandle tmp{PyObject_CallMethod(_logger.get(), "trace", "ss", category.c_str(), message.c_str())};
     if (!tmp.get())
     {
-        throwPythonException();
+        PyErr_WriteUnraisable(_logger.get());
     }
 }
 
@@ -51,7 +51,7 @@ IcePy::LoggerWrapper::warning(const string& message)
     PyObjectHandle tmp{PyObject_CallMethod(_logger.get(), "warning", "s", message.c_str())};
     if (!tmp.get())
     {
-        throwPythonException();
+        PyErr_WriteUnraisable(_logger.get());
     }
 }
 
@@ -63,7 +63,7 @@ IcePy::LoggerWrapper::error(const string& message)
     PyObjectHandle tmp{PyObject_CallMethod(_logger.get(), "error", "s", message.c_str())};
     if (!tmp.get())
     {
-        throwPythonException();
+        PyErr_WriteUnraisable(_logger.get());
     }
 }
 
@@ -324,7 +324,7 @@ static PyMethodDef LoggerMethods[] = {
     {"cloneWithPrefix",
      reinterpret_cast<PyCFunction>(loggerCloneWithPrefix),
      METH_VARARGS,
-     PyDoc_STR("cloneWithPrefix(prefix: str, /) -> Logger")},
+     PyDoc_STR("cloneWithPrefix(prefix: str, /) -> Ice.Logger | Logger")},
     {} /* sentinel */
 };
 
