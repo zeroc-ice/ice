@@ -447,8 +447,10 @@ class ConnectionListMap extends HashMap {
     }
 
     forEach(fn) {
-        for (const connections of this.values()) {
-            connections.forEach(fn);
+        // fn can remove the connection from this map: destroying a connection that is not validated yet closes it
+        // synchronously. We iterate over copies to visit every connection.
+        for (const connections of Array.from(this.values())) {
+            connections.slice().forEach(fn);
         }
     }
 }
