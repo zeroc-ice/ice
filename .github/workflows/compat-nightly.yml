@@ -3,15 +3,21 @@ name: Binary Compatibility
 on:
   workflow_dispatch:
 
-# Builds tests from a stable tag and distribution libraries from the branch HEAD, then swaps the HEAD libraries into
-# the stable test tree and runs the tests. If the tests pass, the HEAD libraries are binary-compatible with that stable
-# release.
+# Builds tests from a stable baseline and distribution libraries from the branch HEAD, then swaps the HEAD libraries
+# into the baseline test tree and runs the tests. If the tests pass, the HEAD libraries are binary-compatible with that
+# stable release.
 #
-# Each stable branch (3.7, 3.8) maintains its own copy of this workflow with branch-specific configuration below.
+# STABLE_REF points at the latest release tag. Move it when a release ships. When we change behavior on purpose and the
+# release's own tests fail against HEAD, point it at a baseline tag instead: the release tree plus the test changes
+# that behavior forces. Only test and test-script files differ from the release, so the tests still build against the
+# release's headers and generated code.
+#
+# dispatch-compat-nightly.yml runs the 3.8 copy of this workflow. GitHub dispatches a workflow only when its file exists
+# on the default branch, so main keeps an identical copy, which never runs there.
 
 # Branch-specific configuration:
 env:
-  STABLE_TAG: "v3.8.1"
+  STABLE_REF: "v3.8.3"
 
 permissions:
   contents: read
@@ -31,10 +37,10 @@ jobs:
           path: head
           persist-credentials: false
 
-      - name: Checkout stable (${{ env.STABLE_TAG }})
+      - name: Checkout stable (${{ env.STABLE_REF }})
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ env.STABLE_TAG }}
+          ref: ${{ env.STABLE_REF }}
           path: stable
           persist-credentials: false
 
@@ -182,8 +188,8 @@ jobs:
         shell: bash
 
       # Run the stable test suite against the HEAD libraries.
-      # Exclude IceSSL/configuration because the 3.8.0 test connects to the decommissioned Glacier2 demo proxy on
-      # zeroc.com (removed from HEAD by #5047).
+      # Exclude IceSSL/configuration because its FindCerts cases need the test certificates imported into the OS
+      # certificate store, which this job never does.
       # Exclude Slice/macros because it compares compile-time and runtime Ice versions (Util.intVersion()), which
       # won't match when built and run with different patch versions.
       - name: Run compatibility tests
