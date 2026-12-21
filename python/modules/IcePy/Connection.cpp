@@ -21,39 +21,6 @@ using namespace IcePy;
 
 namespace
 {
-    // P = sizeof(void*), L = sizeof(long)
-    template<int P, int L> struct Hasher;
-
-#ifndef _WIN64
-    //
-    // COMPILERFIX: With Windows 64 the templates below will produce truncation warnings,
-    // we ifdef them out as they are never used with Windows 64.
-    //
-    template<> struct Hasher<4, 4>
-    {
-        long operator()(void* ptr) const { return reinterpret_cast<long>(ptr); }
-    };
-
-    template<> struct Hasher<8, 8>
-    {
-        long operator()(void* ptr) const { return reinterpret_cast<long>(ptr); }
-    };
-#endif
-
-    template<> struct Hasher<8, 4>
-    {
-        long operator()(void* ptr) const
-        {
-            auto v = reinterpret_cast<intptr_t>(ptr);
-
-            // Eliminate lower 4 bits as objects are usually aligned on 16 bytes boundaries,
-            // then eliminate upper bits
-            return (v >> 4) & 0xFFFFFFFF;
-        }
-    };
-
-    long hashPointer(void* ptr) { return Hasher<sizeof(void*), sizeof(long)>()(ptr); }
-
     constexpr const char* connectionAbort_doc = R"(abort() -> None
 
 Aborts this connection.)";
@@ -363,10 +330,10 @@ connectionCompare(ConnectionObject* c1, PyObject* other, int op)
     return result ? Py_True : Py_False;
 }
 
-extern "C" long
+extern "C" Py_hash_t
 connectionHash(ConnectionObject* self)
 {
-    return hashPointer((*self->connection).get());
+    return static_cast<Py_hash_t>(std::hash<Ice::ConnectionPtr>{}(*self->connection));
 }
 
 extern "C" PyObject*
