@@ -89,6 +89,37 @@ NodeSessionManager::init()
 shared_ptr<NodeSessionI>
 NodeSessionManager::createOrGet(NodePrx node, const ConnectionPtr& newConnection, bool forwardAnnouncements)
 {
+    auto instance = _instance.lock();
+    assert(instance);
+
+    // A collocated request has no connection. This happens when DataStorm.Node.ConnectTo is set to an endpoint of
+    // this node.
+    if (!newConnection)
+    {
+        const string message = "cannot create a node session from a collocated request: check that "
+                               "DataStorm.Node.ConnectTo is not set to an endpoint of this node";
+        _traceLevels->logger->warning(message);
+        throw DispatchException{__FILE__, __LINE__, ReplyStatus::NotSupported, message};
+    }
+    assert(newConnection->getAdapter() == instance->getObjectAdapter());
+
+    // The identity of a node has no category. The identities with a category are reserved for the objects this node
+    // registers with the server adapter, where it also registers a forwarder with the identity of the peer node.
+    const Identity& identity = node->ice_getIdentity();
+    assert(identity.category.empty());
+
+    // The node sessions are looked up by identity to select the connection for the requests sent to a node. A peer
+    // presents the identity of this node when it is configured with the same DataStorm.Node.Name, or when
+    // DataStorm.Node.ConnectTo reaches this node through an endpoint the server adapter does not publish.
+    if (identity == _nodePrx->ice_getIdentity())
+    {
+        const string message =
+            "cannot create a node session for a node with the identity of this node: check that DataStorm.Node.Name is "
+            "unique and that DataStorm.Node.ConnectTo is not set to an endpoint of this node";
+        _traceLevels->logger->warning(message);
+        throw DispatchException{__FILE__, __LINE__, ReplyStatus::NotSupported, message};
+    }
+
     unique_lock<mutex> lock(_mutex);
 
     auto p = _sessions.find(node->ice_getIdentity());
@@ -117,11 +148,6 @@ NodeSessionManager::createOrGet(NodePrx node, const ConnectionPtr& newConnection
             return p->second;
         }
     }
-
-    auto instance = _instance.lock();
-    assert(instance);
-
-    assert(newConnection->getAdapter() == instance->getObjectAdapter());
 
     auto session = make_shared<NodeSessionI>(instance, node, newConnection, forwardAnnouncements);
     session->init();
