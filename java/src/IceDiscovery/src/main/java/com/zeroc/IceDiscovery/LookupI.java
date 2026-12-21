@@ -300,7 +300,8 @@ class LookupI implements Lookup
             //
             try
             {
-               reply.foundObjectByIdAsync(id, proxy);
+                // The reply is for the sender of the lookup: it must not be dispatched to a collocated object.
+                reply.ice_collocationOptimized(false).foundObjectByIdAsync(id, proxy);
             }
             catch(com.zeroc.Ice.LocalException ex)
             {
@@ -326,7 +327,9 @@ class LookupI implements Lookup
             //
             try
             {
-                reply.foundAdapterByIdAsync(adapterId, r.returnValue, r.isReplicaGroup);
+                // The reply is for the sender of the lookup: it must not be dispatched to a collocated object.
+                reply.ice_collocationOptimized(false).
+                    foundAdapterByIdAsync(adapterId, r.returnValue, r.isReplicaGroup);
             }
             catch(com.zeroc.Ice.LocalException ex)
             {
