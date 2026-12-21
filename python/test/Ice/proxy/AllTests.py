@@ -769,6 +769,8 @@ def allTests(helper: TestHelper, communicator: Ice.Communicator) -> Test.MyInter
         fixedConnection = cl.ice_connectionId("ice_fixed").ice_getConnection()
         assert fixedConnection is not None
         test(cl.ice_fixed(connection).ice_fixed(fixedConnection).ice_getConnection() == fixedConnection)
+        test(hash(cl.ice_getConnection()) == hash(connection))
+        test(len({connection, cl.ice_getConnection(), fixedConnection}) == 2)
         try:
             cl.ice_datagram().ice_fixed(connection).ice_ping()
         except Ice.NoEndpointException:
