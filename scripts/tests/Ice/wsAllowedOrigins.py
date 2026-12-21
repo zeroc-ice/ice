@@ -92,7 +92,7 @@ class WSAllowedOriginsPortTestCase(ClientServerTestCase):
                 quiet=True,
                 waitForShutdown=False,
                 props={
-                    "TestAdapter.AllowedOrigins": "https://web.example.com,https://api.example.com:443,http://dev.example.com:8080"
+                    "TestAdapter.AllowedOrigins": "https://web.example.com,https://api.example.com:443,http://dev.example.com:8080,http://localhost:8080"
                 },
             ),
         )
@@ -112,6 +112,10 @@ class WSAllowedOriginsPortTestCase(ClientServerTestCase):
                 ("http://dev.example.com", False, "missing non-default port"),
                 ("http://dev.example.com:8081", False, "wrong non-default port"),
                 ("https://web.example.com:8443", False, "extra non-default port"),
+                # The host is compared as written, without resolving aliases.
+                ("http://localhost:8080", True, "exact host"),
+                ("http://loopback:8080", False, "different host name"),
+                ("http://LOOPBACK:8080", False, "different host name in uppercase"),
             ],
         )
         current.writeln("ok")
