@@ -277,7 +277,8 @@ LookupI::findObjectById(string domainId, Ice::Identity id, optional<LookupReplyP
         // Reply to the multicast request using the given proxy.
         try
         {
-            reply->foundObjectByIdAsync(id, proxy, nullptr); // ignore response
+            // The reply is for the sender of the lookup: it must not be dispatched to a collocated object.
+            reply->ice_collocationOptimized(false)->foundObjectByIdAsync(id, proxy, nullptr); // ignore response
         }
         catch (const Ice::LocalException&)
         {
@@ -304,7 +305,9 @@ LookupI::findAdapterById(string domainId, string adapterId, optional<LookupReply
         //
         try
         {
-            reply->foundAdapterByIdAsync(adapterId, proxy, isReplicaGroup, nullptr); // ignore response
+            // The reply is for the sender of the lookup: it must not be dispatched to a collocated object.
+            reply->ice_collocationOptimized(false)
+                ->foundAdapterByIdAsync(adapterId, proxy, isReplicaGroup, nullptr); // ignore response
         }
         catch (const Ice::LocalException&)
         {

@@ -296,7 +296,8 @@ class LookupI implements Lookup {
         if (proxy != null) {
             // Reply to the multicast request using the given proxy.
             try {
-                reply.foundObjectByIdAsync(id, proxy);
+                // The reply is for the sender of the lookup: it must not be dispatched to a collocated object.
+                reply.ice_collocationOptimized(false).foundObjectByIdAsync(id, proxy);
             } catch (LocalException ex) {
                 // Ignore
             }
@@ -314,7 +315,9 @@ class LookupI implements Lookup {
         if (r.returnValue != null) {
             // Reply to the multicast request using the given proxy.
             try {
-                reply.foundAdapterByIdAsync(adapterId, r.returnValue, r.isReplicaGroup);
+                // The reply is for the sender of the lookup: it must not be dispatched to a collocated object.
+                reply.ice_collocationOptimized(false)
+                    .foundAdapterByIdAsync(adapterId, r.returnValue, r.isReplicaGroup);
             } catch (LocalException ex) {
                 // Ignore
             }
