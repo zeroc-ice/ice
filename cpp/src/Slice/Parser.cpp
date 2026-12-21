@@ -486,7 +486,7 @@ Slice::Builtin::unit() const
 bool
 Slice::Builtin::isClassType() const
 {
-    return _kind == KindValue;
+    return _kind == Kind::Value;
 }
 
 size_t
@@ -494,30 +494,28 @@ Slice::Builtin::minWireSize() const
 {
     switch (_kind)
     {
-        case KindBool:
+        case Kind::Bool:
             return 1;
-        case KindByte:
+        case Kind::Byte:
             return 1;
-        case KindShort:
+        case Kind::Short:
             return 2;
-        case KindInt:
+        case Kind::Int:
             return 4;
-        case KindLong:
+        case Kind::Long:
             return 8;
-        case KindFloat:
+        case Kind::Float:
             return 4;
-        case KindDouble:
+        case Kind::Double:
             return 8;
-        case KindString:
+        case Kind::String:
             return 1; // at least one byte for an empty string.
-        case KindObjectProxy:
+        case Kind::ObjectProxy:
             return 2; // at least an empty identity for a nil proxy, that is, 2 bytes.
-        case KindValue:
+        case Kind::Value:
             return 1; // at least one byte (to marshal an index instead of an instance).
-        default:
-            // TODO remove after converting `kind` to an `enum class`.
-            throw logic_error("no min wire size");
     }
+    throw logic_error("invalid builtin kind");
 }
 
 string
@@ -525,24 +523,25 @@ Slice::Builtin::getOptionalFormat() const
 {
     switch (_kind)
     {
-        case KindBool:
-        case KindByte:
+        case Kind::Bool:
+        case Kind::Byte:
             return "F1";
-        case KindShort:
+        case Kind::Short:
             return "F2";
-        case KindInt:
-        case KindFloat:
+        case Kind::Int:
+        case Kind::Float:
             return "F4";
-        case KindLong:
-        case KindDouble:
+        case Kind::Long:
+        case Kind::Double:
             return "F8";
-        case KindString:
+        case Kind::String:
             return "VSize";
-        case KindObjectProxy:
+        case Kind::ObjectProxy:
             return "FSize";
-        default:
+        case Kind::Value:
             throw logic_error("called 'getOptionalFormat' on a Value type");
     }
+    throw logic_error("invalid builtin kind");
 }
 
 bool
@@ -550,9 +549,9 @@ Slice::Builtin::isVariableLength() const
 {
     switch (_kind)
     {
-        case KindString:
-        case KindObjectProxy:
-        case KindValue:
+        case Kind::String:
+        case Kind::ObjectProxy:
+        case Kind::Value:
             return true;
         default:
             return false;
@@ -564,12 +563,12 @@ Slice::Builtin::isNumericType() const
 {
     switch (_kind)
     {
-        case KindByte:
-        case KindShort:
-        case KindInt:
-        case KindLong:
-        case KindFloat:
-        case KindDouble:
+        case Kind::Byte:
+        case Kind::Short:
+        case Kind::Int:
+        case Kind::Long:
+        case Kind::Float:
+        case Kind::Double:
             return true;
         default:
             return false;
@@ -581,14 +580,20 @@ Slice::Builtin::isIntegralType() const
 {
     switch (_kind)
     {
-        case KindByte:
-        case KindShort:
-        case KindInt:
-        case KindLong:
+        case Kind::Byte:
+        case Kind::Short:
+        case Kind::Int:
+        case Kind::Long:
             return true;
         default:
             return false;
     }
+}
+
+bool
+Slice::Builtin::isSimpleType() const
+{
+    return isNumericType() || _kind == Kind::Bool || _kind == Kind::String;
 }
 
 Builtin::Kind
@@ -600,7 +605,7 @@ Slice::Builtin::kind() const
 string
 Slice::Builtin::kindAsString() const
 {
-    return builtinTable[_kind];
+    return builtinTable[static_cast<size_t>(_kind)];
 }
 
 optional<Builtin::Kind>
@@ -609,7 +614,7 @@ Slice::Builtin::kindFromString(string_view str)
     // Object is an alias for Value that we don't put in the builtinTable.
     if (str == "Object")
     {
-        return KindValue;
+        return Kind::Value;
     }
 
     for (size_t i = 0; i < builtinTable.size(); i++)
@@ -1955,7 +1960,7 @@ Slice::Container::validateConstant(
 
     if (b)
     {
-        if (b->usesClasses() || b->kind() == Builtin::KindObjectProxy)
+        if (b->usesClasses() || b->kind() == Builtin::Kind::ObjectProxy)
         {
             if (isConstant)
             {
@@ -2040,7 +2045,7 @@ Slice::Container::validateConstant(
 
         switch (b->kind())
         {
-            case Builtin::KindByte:
+            case Builtin::Kind::Byte:
             {
                 int64_t l = std::stoll(valueString, nullptr, 0);
                 if (l < numeric_limits<uint8_t>::min() || l > numeric_limits<uint8_t>::max())
@@ -2053,7 +2058,7 @@ Slice::Container::validateConstant(
                 }
                 break;
             }
-            case Builtin::KindShort:
+            case Builtin::Kind::Short:
             {
                 int64_t l = std::stoll(valueString, nullptr, 0);
                 if (l < numeric_limits<int16_t>::min() || l > numeric_limits<int16_t>::max())
@@ -2066,7 +2071,7 @@ Slice::Container::validateConstant(
                 }
                 break;
             }
-            case Builtin::KindInt:
+            case Builtin::Kind::Int:
             {
                 int64_t l = std::stoll(valueString, nullptr, 0);
                 if (l < numeric_limits<int32_t>::min() || l > numeric_limits<int32_t>::max())
@@ -2079,11 +2084,8 @@ Slice::Container::validateConstant(
                 }
                 break;
             }
-
             default:
-            {
                 break;
-            }
         }
     }
 
@@ -3893,20 +3895,17 @@ Slice::Dictionary::isLegalKeyType(const TypePtr& type)
     {
         switch (bp->kind())
         {
-            case Builtin::KindByte:
-            case Builtin::KindBool:
-            case Builtin::KindShort:
-            case Builtin::KindInt:
-            case Builtin::KindLong:
-            case Builtin::KindString:
+            case Builtin::Kind::Byte:
+            case Builtin::Kind::Bool:
+            case Builtin::Kind::Short:
+            case Builtin::Kind::Int:
+            case Builtin::Kind::Long:
+            case Builtin::Kind::String:
             {
                 return true;
             }
 
-            case Builtin::KindFloat:
-            case Builtin::KindDouble:
-            case Builtin::KindObjectProxy:
-            case Builtin::KindValue:
+            default:
             {
                 return false;
             }

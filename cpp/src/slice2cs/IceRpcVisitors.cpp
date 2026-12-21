@@ -421,7 +421,7 @@ Slice::IceRpc::TypesVisitor::visitDataMember(const DataMemberPtr& p)
         BuiltinPtr builtin = dynamic_pointer_cast<Builtin>(p->type());
 
         // Don't explicitly initialize to default value.
-        if (!builtin || builtin->kind() == Builtin::KindString || (defaultValue != "0" && defaultValue != "false"))
+        if (!builtin || builtin->kind() == Builtin::Kind::String || (defaultValue != "0" && defaultValue != "false"))
         {
             _out << " = ";
             writeConstantValue(_out, p->type(), p->defaultValueType(), defaultValue, ns, "Value");

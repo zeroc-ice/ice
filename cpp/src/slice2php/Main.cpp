@@ -827,49 +827,19 @@ CodeVisitor::getType(const TypePtr& p)
     BuiltinPtr builtin = dynamic_pointer_cast<Builtin>(p);
     if (builtin)
     {
-        switch (builtin->kind())
-        {
-            case Builtin::KindBool:
-            {
-                return "$IcePHP__t_bool";
-            }
-            case Builtin::KindByte:
-            {
-                return "$IcePHP__t_byte";
-            }
-            case Builtin::KindShort:
-            {
-                return "$IcePHP__t_short";
-            }
-            case Builtin::KindInt:
-            {
-                return "$IcePHP__t_int";
-            }
-            case Builtin::KindLong:
-            {
-                return "$IcePHP__t_long";
-            }
-            case Builtin::KindFloat:
-            {
-                return "$IcePHP__t_float";
-            }
-            case Builtin::KindDouble:
-            {
-                return "$IcePHP__t_double";
-            }
-            case Builtin::KindString:
-            {
-                return "$IcePHP__t_string";
-            }
-            case Builtin::KindValue:
-            {
-                return "$Ice__t_Value";
-            }
-            case Builtin::KindObjectProxy:
-            {
-                return "$Ice__t_ObjectPrx";
-            }
-        }
+        static const char* builtinTable[] = {
+            "$IcePHP__t_byte",
+            "$IcePHP__t_bool",
+            "$IcePHP__t_short",
+            "$IcePHP__t_int",
+            "$IcePHP__t_long",
+            "$IcePHP__t_float",
+            "$IcePHP__t_double",
+            "$IcePHP__t_string",
+            "$Ice__t_ObjectPrx",
+            "$Ice__t_Value"};
+
+        return builtinTable[static_cast<size_t>(builtin->kind())];
     }
 
     InterfaceDeclPtr prx = dynamic_pointer_cast<InterfaceDecl>(p);
@@ -892,32 +862,32 @@ CodeVisitor::writeDefaultValue(const DataMemberPtr& m)
     {
         switch (builtin->kind())
         {
-            case Builtin::KindBool:
+            case Builtin::Kind::Bool:
             {
                 _out << "false";
                 break;
             }
-            case Builtin::KindByte:
-            case Builtin::KindShort:
-            case Builtin::KindInt:
-            case Builtin::KindLong:
+            case Builtin::Kind::Byte:
+            case Builtin::Kind::Short:
+            case Builtin::Kind::Int:
+            case Builtin::Kind::Long:
             {
                 _out << "0";
                 break;
             }
-            case Builtin::KindFloat:
-            case Builtin::KindDouble:
+            case Builtin::Kind::Float:
+            case Builtin::Kind::Double:
             {
                 _out << "0.0";
                 break;
             }
-            case Builtin::KindString:
+            case Builtin::Kind::String:
             {
                 _out << "''";
                 break;
             }
-            case Builtin::KindObjectProxy:
-            case Builtin::KindValue:
+            case Builtin::Kind::ObjectProxy:
+            case Builtin::Kind::Value:
             {
                 _out << "null";
                 break;
@@ -979,17 +949,17 @@ CodeVisitor::writeConstantValue(const TypePtr& type, const SyntaxTreeBasePtr& va
         {
             switch (b->kind())
             {
-                case Builtin::KindBool:
-                case Builtin::KindByte:
-                case Builtin::KindShort:
-                case Builtin::KindInt:
-                case Builtin::KindFloat:
-                case Builtin::KindDouble:
+                case Builtin::Kind::Bool:
+                case Builtin::Kind::Byte:
+                case Builtin::Kind::Short:
+                case Builtin::Kind::Int:
+                case Builtin::Kind::Float:
+                case Builtin::Kind::Double:
                 {
                     _out << value;
                     break;
                 }
-                case Builtin::KindLong:
+                case Builtin::Kind::Long:
                 {
                     int64_t l = std::stoll(value, nullptr, 0); // NOLINT(clang-analyzer-deadcode.DeadStores)
                     // The platform's 'long' type may not be 64 bits, so we store 64-bit values as a string.
@@ -1003,14 +973,14 @@ CodeVisitor::writeConstantValue(const TypePtr& type, const SyntaxTreeBasePtr& va
                     }
                     break;
                 }
-                case Builtin::KindString:
+                case Builtin::Kind::String:
                 {
                     // PHP 7.x also supports an EC6UCN-like notation, see: https://wiki.php.net/rfc/unicode_escape
                     _out << "\"" << toStringLiteral(value, "\f\n\r\t\v\x1b", "$", Octal, 0) << "\"";
                     break;
                 }
-                case Builtin::KindObjectProxy:
-                case Builtin::KindValue:
+                case Builtin::Kind::ObjectProxy:
+                case Builtin::Kind::Value:
                     assert(false);
             }
         }

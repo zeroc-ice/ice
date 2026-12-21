@@ -455,26 +455,26 @@ Slice::JsVisitor::getValue(const TypePtr& type)
     {
         switch (builtin->kind())
         {
-            case Builtin::KindBool:
+            case Builtin::Kind::Bool:
             {
                 return "false";
             }
-            case Builtin::KindByte:
-            case Builtin::KindShort:
-            case Builtin::KindInt:
+            case Builtin::Kind::Byte:
+            case Builtin::Kind::Short:
+            case Builtin::Kind::Int:
             {
                 return "0";
             }
-            case Builtin::KindLong:
+            case Builtin::Kind::Long:
             {
                 return "0n";
             }
-            case Builtin::KindFloat:
-            case Builtin::KindDouble:
+            case Builtin::Kind::Float:
+            case Builtin::Kind::Double:
             {
                 return "0.0";
             }
-            case Builtin::KindString:
+            case Builtin::Kind::String:
             {
                 return "\"\"";
             }
@@ -512,14 +512,14 @@ Slice::JsVisitor::writeConstantValue(const TypePtr& type, const SyntaxTreeBasePt
     else
     {
         BuiltinPtr bp = dynamic_pointer_cast<Builtin>(type);
-        if (bp && bp->kind() == Builtin::KindString)
+        if (bp && bp->kind() == Builtin::Kind::String)
         {
             //
             // For now, we generate strings in ECMAScript 5 format, with two \unnnn for astral characters
             //
             os << "\"" << toStringLiteral(value, "\b\f\n\r\t\v", "", ShortUCN, 0) << "\"";
         }
-        else if (bp && bp->kind() == Builtin::KindLong)
+        else if (bp && bp->kind() == Builtin::Kind::Long)
         {
             os << value << "n";
         }
@@ -783,10 +783,10 @@ Slice::ImportVisitor::visitSequence(const SequencePtr& seq)
     {
         switch (builtin->kind())
         {
-            case Builtin::KindValue:
+            case Builtin::Kind::Value:
                 _seenObjectSeq = true;
                 break;
-            case Builtin::KindObjectProxy:
+            case Builtin::Kind::ObjectProxy:
                 _seenObjectProxySeq = true;
                 break;
             default:
@@ -804,10 +804,10 @@ Slice::ImportVisitor::visitDictionary(const DictionaryPtr& dict)
     {
         switch (builtin->kind())
         {
-            case Builtin::KindValue:
+            case Builtin::Kind::Value:
                 _seenObjectDict = true;
                 break;
-            case Builtin::KindObjectProxy:
+            case Builtin::Kind::ObjectProxy:
                 _seenObjectProxyDict = true;
                 break;
             default:
@@ -1869,7 +1869,7 @@ Slice::TypesVisitor::encodeTypeForOperation(const TypePtr& type)
     BuiltinPtr builtin = dynamic_pointer_cast<Builtin>(type);
     if (builtin)
     {
-        return builtinTable[builtin->kind()];
+        return builtinTable[static_cast<size_t>(builtin->kind())];
     }
 
     InterfaceDeclPtr proxy = dynamic_pointer_cast<InterfaceDecl>(type);
@@ -2157,11 +2157,12 @@ Slice::TypeScriptVisitor::typeToTsString(const TypePtr& type, bool nullable, boo
     BuiltinPtr builtin = dynamic_pointer_cast<Builtin>(type);
     if (builtin)
     {
+        auto builtinTypeString = typeScriptBuiltinTable[static_cast<size_t>(builtin->kind())];
         switch (builtin->kind())
         {
-            case Builtin::KindLong:
+            case Builtin::Kind::Long:
             {
-                t = typeScriptBuiltinTable[builtin->kind()];
+                t = builtinTypeString;
                 // For Slice long parameters we accept both number and bigint.
                 if (forParameter)
                 {
@@ -2169,10 +2170,10 @@ Slice::TypeScriptVisitor::typeToTsString(const TypePtr& type, bool nullable, boo
                 }
                 break;
             }
-            case Builtin::KindObjectProxy:
-            case Builtin::KindValue:
+            case Builtin::Kind::ObjectProxy:
+            case Builtin::Kind::Value:
             {
-                t = _iceImportPrefix + typeScriptBuiltinTable[builtin->kind()];
+                t = _iceImportPrefix + builtinTypeString;
                 if (nullable)
                 {
                     t += " | null";
@@ -2181,7 +2182,7 @@ Slice::TypeScriptVisitor::typeToTsString(const TypePtr& type, bool nullable, boo
             }
             default:
             {
-                t = typeScriptBuiltinTable[builtin->kind()];
+                t = builtinTypeString;
                 break;
             }
         }
@@ -2213,7 +2214,7 @@ Slice::TypeScriptVisitor::typeToTsString(const TypePtr& type, bool nullable, boo
     if (seq)
     {
         builtin = dynamic_pointer_cast<Builtin>(seq->type());
-        if (builtin && builtin->kind() == Builtin::KindByte)
+        if (builtin && builtin->kind() == Builtin::Kind::Byte)
         {
             t = "Uint8Array";
         }
