@@ -356,7 +356,7 @@ public final class ConnectionI extends EventHandler implements Connection, Cance
             }
         }
 
-        if (outAsync instanceof OutgoingAsync) {
+        if (outAsync instanceof ProxyOutgoingAsyncBase) {
             Iterator<OutgoingAsyncBase> it2 = _asyncRequests.values().iterator();
             while (it2.hasNext()) {
                 if (it2.next() == outAsync) {
