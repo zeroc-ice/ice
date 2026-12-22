@@ -1,7 +1,7 @@
 // Copyright (c) ZeroC, Inc.
 
 import { HashMap } from "./HashMap.js";
-import { NoEndpointException } from "./LocalExceptions.js";
+import { MarshalException, NoEndpointException } from "./LocalExceptions.js";
 import { ObjectPrx } from "./ObjectPrx.js";
 
 export class RouterInfo {
@@ -70,6 +70,9 @@ export class RouterInfo {
         // add it to the router.
         if (this._hasRoutingTable && !this._identities.has(identity)) {
             const evictedProxies = await this._router.addProxies([new ObjectPrx(reference)]);
+            if (evictedProxies.includes(null)) {
+                throw new MarshalException("Router::addProxies returned a null proxy");
+            }
             this.addAndEvictProxies(identity, evictedProxies);
         }
     }

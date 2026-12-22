@@ -3,6 +3,7 @@
 package com.zeroc.Ice;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -125,6 +126,8 @@ final class RouterInfo {
                         } else {
                             callback.setException(new UnknownException(ex));
                         }
+                    } else if (Arrays.asList(evictedProxies).contains(null)) {
+                        callback.setException(new MarshalException("Router::addProxies returned a null proxy"));
                     } else {
                         addAndEvictProxies(identity, evictedProxies);
                         callback.addedProxy();
