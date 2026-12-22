@@ -161,6 +161,11 @@ public final class RouterInfo
                         callback.setException(new com.zeroc.Ice.UnknownException(ex));
                     }
                 }
+                else if(java.util.Arrays.asList(evictedProxies).contains(null))
+                {
+                    callback.setException(
+                        new com.zeroc.Ice.MarshalException("Router::addProxies returned a null proxy"));
+                }
                 else
                 {
                     addAndEvictProxies(proxy, evictedProxies);
