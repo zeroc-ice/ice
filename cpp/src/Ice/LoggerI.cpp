@@ -138,16 +138,26 @@ Ice::LoggerI::write(const string& message, bool indent)
 {
     IceUtilInternal::MutexPtrLock<IceUtil::Mutex> sync(outputMutex);
 
-    string s = message;
+    string s;
 
     if(indent)
     {
-        string::size_type idx = 0;
-        while((idx = s.find("\n", idx)) != string::npos)
+        // Append the lines one by one: inserting the indentation in place moves the remainder of the message for
+        // each line.
+        s.reserve(message.size());
+        string::size_type start = 0;
+        string::size_type idx;
+        while((idx = message.find('\n', start)) != string::npos)
         {
-            s.insert(idx + 1, "   ");
-            ++idx;
+            s.append(message, start, idx + 1 - start);
+            s.append("   ");
+            start = idx + 1;
         }
+        s.append(message, start, string::npos);
+    }
+    else
+    {
+        s = message;
     }
 
     if(_out.is_open())

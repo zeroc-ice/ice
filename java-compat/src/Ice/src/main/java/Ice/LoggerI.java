@@ -120,26 +120,22 @@ public class LoggerI implements Logger
     private void
     write(StringBuilder message, boolean indent)
     {
+        String s = message.toString();
         if(indent)
         {
-            int idx = 0;
-            while((idx = message.indexOf("\n", idx)) != -1)
-            {
-                message.insert(idx + 1, "   ");
-                ++idx;
-            }
+            s = s.replace("\n", "\n   ");
         }
-        message.append(_lineSeparator);
+        s += _lineSeparator;
 
         if(_out == null)
         {
-            System.err.print(message.toString());
+            System.err.print(s);
         }
         else
         {
             try
             {
-                _out.write(message.toString().getBytes());
+                _out.write(s.getBytes());
             }
             catch(java.io.IOException ex)
             {
