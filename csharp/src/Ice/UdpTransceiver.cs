@@ -268,11 +268,6 @@ namespace IceInternal
                 }
             }
 
-            if(ret == 0)
-            {
-                throw new Ice.ConnectionLostException();
-            }
-
             if(_state == StateNeedConnect)
             {
                 Debug.Assert(_incoming);
@@ -394,13 +389,6 @@ namespace IceInternal
                     }
                 }
             }
-
-            if(ret == 0)
-            {
-                throw new Ice.ConnectionLostException();
-            }
-
-            Debug.Assert(ret > 0);
 
             if(_state == StateNeedConnect)
             {
