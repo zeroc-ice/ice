@@ -106,14 +106,10 @@ class LoggerI implements Logger {
     }
 
     private void write(StringBuilder message, boolean indent) {
+        String s = message.toString();
         if (indent) {
-            int idx = 0;
-            while ((idx = message.indexOf("\n", idx)) != -1) {
-                message.insert(idx + 1, "   ");
-                ++idx;
-            }
+            s = s.replace("\n", "\n   ");
         }
-        message.append(_lineSeparator);
-        writeMessage(message.toString());
+        writeMessage(s + _lineSeparator);
     }
 }
