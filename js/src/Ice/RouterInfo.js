@@ -111,6 +111,10 @@ class RouterInfo
             return this._router.addProxies([proxy]).then(
                 evictedProxies =>
                 {
+                    if(evictedProxies.indexOf(null) !== -1)
+                    {
+                        throw new Ice.MarshalException("Router::addProxies returned a null proxy");
+                    }
                     this.addAndEvictProxies(proxy, evictedProxies);
                 });
         }

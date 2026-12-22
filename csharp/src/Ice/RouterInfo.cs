@@ -134,7 +134,9 @@ namespace IceInternal
                 }
             }
 
-            addAndEvictProxies(proxy, _router.addProxies(new Ice.ObjectPrx[] { proxy }));
+            Ice.ObjectPrx[] evictedProxies = _router.addProxies(new Ice.ObjectPrx[] { proxy });
+            checkEvictedProxies(evictedProxies);
+            addAndEvictProxies(proxy, evictedProxies);
         }
 
         public bool addProxy(Ice.ObjectPrx proxy, AddProxyCallback callback)
@@ -160,8 +162,14 @@ namespace IceInternal
                 {
                     try
                     {
-                        addAndEvictProxies(proxy, t.Result);
+                        Ice.ObjectPrx[] evictedProxies = t.Result;
+                        checkEvictedProxies(evictedProxies);
+                        addAndEvictProxies(proxy, evictedProxies);
                         callback.addedProxy();
+                    }
+                    catch(Ice.LocalException ex)
+                    {
+                        callback.setException(ex);
                     }
                     catch(System.AggregateException ae)
                     {
@@ -228,6 +236,15 @@ namespace IceInternal
                     }
                 }
                 return _clientEndpoints;
+            }
+        }
+
+        // Throws MarshalException when the result of Router::addProxies contains a null proxy.
+        private static void checkEvictedProxies(Ice.ObjectPrx[] evictedProxies)
+        {
+            if(System.Array.IndexOf(evictedProxies, null) >= 0)
+            {
+                throw new Ice.MarshalException("Router::addProxies returned a null proxy");
             }
         }
 

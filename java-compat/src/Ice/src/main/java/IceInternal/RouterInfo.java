@@ -154,6 +154,11 @@ public final class RouterInfo
                 public void
                 response(Ice.ObjectPrx[] evictedProxies)
                 {
+                    if(java.util.Arrays.asList(evictedProxies).contains(null))
+                    {
+                        callback.setException(new Ice.MarshalException("Router::addProxies returned a null proxy"));
+                        return;
+                    }
                     addAndEvictProxies(proxy, evictedProxies);
                     callback.addedProxy();
                 }

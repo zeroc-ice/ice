@@ -222,6 +222,15 @@ IceInternal::RouterInfo::getServerEndpoints()
 void
 IceInternal::RouterInfo::addProxyResponse(const Ice::ObjectProxySeq& proxies, const AddProxyCookiePtr& cookie)
 {
+    for(Ice::ObjectProxySeq::const_iterator p = proxies.begin(); p != proxies.end(); ++p)
+    {
+        if(!*p)
+        {
+            cookie->cb()->setException(
+                MarshalException(__FILE__, __LINE__, "Router::addProxies returned a null proxy"));
+            return;
+        }
+    }
     addAndEvictProxies(cookie->proxy(), proxies);
     cookie->cb()->addedProxy();
 }
