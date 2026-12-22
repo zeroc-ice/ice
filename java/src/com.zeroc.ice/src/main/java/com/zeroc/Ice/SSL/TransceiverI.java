@@ -196,8 +196,9 @@ final class TransceiverI implements Transceiver {
                     throw new ConnectionLostException();
                 } else if (status == Status.BUFFER_UNDERFLOW
                     || (_appInput.position() == 0 && _netInput.b.position() == 0)) {
+                    int position = _netInput.b.position();
                     int s = _delegate.read(_netInput);
-                    if (s != SocketOperation.None && _netInput.b.position() == 0) {
+                    if (s != SocketOperation.None && _netInput.b.position() == position) {
                         return s;
                     }
                     continue;
