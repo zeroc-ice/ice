@@ -247,11 +247,6 @@ internal sealed class UdpTransceiver : Transceiver
             }
         }
 
-        if (ret == 0)
-        {
-            throw new Ice.ConnectionLostException(_addr);
-        }
-
         Debug.Assert(_state != StateNeedConnect);
 
         buf.resize(ret, true);
@@ -352,11 +347,6 @@ internal sealed class UdpTransceiver : Transceiver
                     throw new Ice.SocketException(ex);
                 }
             }
-        }
-
-        if (ret == 0)
-        {
-            throw new Ice.ConnectionLostException(_addr);
         }
 
         Debug.Assert(_state != StateNeedConnect);
