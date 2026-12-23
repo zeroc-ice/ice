@@ -43,6 +43,15 @@
 #   include <IceSSL/OpenSSL.h>
 #endif
 
+//
+// The CRL signer tests create their certificates with the OpenSSL 3.0 API.
+//
+#if defined(ICE_USE_OPENSSL) && !defined(_WIN32) && OPENSSL_VERSION_NUMBER >= 0x30000000L
+#   define ICE_TEST_OPENSSL_CRL_SIGNER 1
+#   include <openssl/ssl.h>
+#   include <openssl/x509v3.h>
+#endif
+
 using namespace std;
 using namespace Ice;
 
@@ -511,6 +520,183 @@ void verify(const IceSSL::CertificatePtr& cert, const IceSSL::CertificatePtr& ca
     }
     cerr << endl;
 }
+
+#ifdef ICE_TEST_OPENSSL_CRL_SIGNER
+
+//
+// Adds an X.509 v3 extension to a certificate, or to a CRL when the certificate is null. The issuer certificate is
+// the source of the authority key identifier.
+//
+static void
+addExtension(X509* issuer, X509* certificate, X509_CRL* crl, int nid, const char* value)
+{
+    X509V3_CTX context;
+    X509V3_set_ctx(&context, issuer, certificate, 0, crl, 0);
+    X509_EXTENSION* extension = X509V3_EXT_conf_nid(0, &context, nid, value);
+    test(extension);
+    if(certificate)
+    {
+        X509_add_ext(certificate, extension, -1);
+    }
+    else
+    {
+        X509_CRL_add_ext(crl, extension, -1);
+    }
+    X509_EXTENSION_free(extension);
+}
+
+//
+// Creates a certificate; the caller owns it. A null issuer and issuer key create a self-signed certificate. An
+// expired certificate expired one hour ago; otherwise, the certificate expires in one hour.
+//
+static X509*
+createCertificate(const char* commonName, EVP_PKEY* key, X509* issuer, EVP_PKEY* issuerKey, bool ca, bool expired)
+{
+    static long serialNumber = 0;
+
+    X509* certificate = X509_new();
+    X509_set_version(certificate, X509_VERSION_3);
+    ASN1_INTEGER* serial = ASN1_INTEGER_new();
+    ASN1_INTEGER_set(serial, ++serialNumber);
+    X509_set_serialNumber(certificate, serial);
+    ASN1_INTEGER_free(serial);
+    X509_gmtime_adj(X509_getm_notBefore(certificate), -7200);
+    X509_gmtime_adj(X509_getm_notAfter(certificate), expired ? -3600 : 3600);
+    X509_NAME* subject = X509_NAME_new();
+    X509_NAME_add_entry_by_txt(subject, "CN", MBSTRING_ASC, reinterpret_cast<const unsigned char*>(commonName), -1,
+                               -1, 0);
+    X509_set_subject_name(certificate, subject);
+    X509_set_issuer_name(certificate, issuer ? X509_get_subject_name(issuer) : subject);
+    X509_NAME_free(subject);
+    X509_set_pubkey(certificate, key);
+
+    addExtension(issuer ? issuer : certificate, certificate, 0, NID_subject_key_identifier, "hash");
+    addExtension(issuer ? issuer : certificate, certificate, 0, NID_authority_key_identifier, "keyid:always");
+    if(ca)
+    {
+        addExtension(issuer ? issuer : certificate, certificate, 0, NID_basic_constraints, "critical,CA:TRUE");
+    }
+    test(X509_sign(certificate, issuerKey ? issuerKey : key, EVP_sha256()) > 0);
+    return certificate;
+}
+
+//
+// Creates the SSL contexts of a server and a client where the CRL of the CA is not signed with the key of the CA
+// certificate, but with the key of a second certificate that carries the CA's name. The client sends this CRL signer
+// certificate with its own certificate. The server enables X509_V_FLAG_EXTENDED_CRL_SUPPORT, and OpenSSL validates
+// the path of the CRL signer certificate while it verifies the client's certificate. When crlSignerExpired is true,
+// the CRL signer certificate is expired and its path validation fails. The caller owns both contexts.
+//
+static void
+createCRLCheckContexts(bool crlSignerExpired, SSL_CTX*& serverSSLContext, SSL_CTX*& clientSSLContext)
+{
+    const char* caName = "CRL Check CA";
+    EVP_PKEY* caKey = EVP_EC_gen("P-256");
+    X509* caCertificate = createCertificate(caName, caKey, 0, 0, true, false);
+
+    EVP_PKEY* crlSignerKey = EVP_EC_gen("P-256");
+    X509* crlSignerCertificate = createCertificate(caName, crlSignerKey, caCertificate, caKey, false, crlSignerExpired);
+
+    EVP_PKEY* serverKey = EVP_EC_gen("P-256");
+    X509* serverCertificate = createCertificate("CRL Check Server", serverKey, caCertificate, caKey, false, false);
+
+    EVP_PKEY* clientKey = EVP_EC_gen("P-256");
+    X509* clientCertificate = createCertificate("CRL Check Client", clientKey, caCertificate, caKey, false, false);
+
+    // An empty CRL: the client's certificate is not revoked.
+    X509_CRL* crl = X509_CRL_new();
+    X509_CRL_set_version(crl, X509_CRL_VERSION_2);
+    X509_CRL_set_issuer_name(crl, X509_get_subject_name(crlSignerCertificate));
+    ASN1_TIME* lastUpdate = X509_gmtime_adj(0, -3600);
+    ASN1_TIME* nextUpdate = X509_gmtime_adj(0, 3600);
+    X509_CRL_set1_lastUpdate(crl, lastUpdate);
+    X509_CRL_set1_nextUpdate(crl, nextUpdate);
+    ASN1_TIME_free(lastUpdate);
+    ASN1_TIME_free(nextUpdate);
+    addExtension(crlSignerCertificate, 0, crl, NID_authority_key_identifier, "keyid:always");
+    test(X509_CRL_sign(crl, crlSignerKey, EVP_sha256()) > 0);
+
+    serverSSLContext = SSL_CTX_new(TLS_method());
+    SSL_CTX_use_certificate(serverSSLContext, serverCertificate);
+    SSL_CTX_use_PrivateKey(serverSSLContext, serverKey);
+    X509_STORE* store = SSL_CTX_get_cert_store(serverSSLContext);
+    X509_STORE_add_cert(store, caCertificate);
+    // OpenSSL reads the extensions of a CRL when it decodes the CRL: the store needs a decoded copy to see the
+    // authority key identifier.
+    X509_CRL* decodedCRL = X509_CRL_dup(crl);
+    X509_STORE_add_crl(store, decodedCRL);
+    X509_CRL_free(decodedCRL);
+    X509_STORE_set_flags(store, X509_V_FLAG_CRL_CHECK | X509_V_FLAG_EXTENDED_CRL_SUPPORT);
+
+    clientSSLContext = SSL_CTX_new(TLS_method());
+    SSL_CTX_use_certificate(clientSSLContext, clientCertificate);
+    SSL_CTX_use_PrivateKey(clientSSLContext, clientKey);
+    SSL_CTX_add1_chain_cert(clientSSLContext, crlSignerCertificate);
+    X509_STORE_add_cert(SSL_CTX_get_cert_store(clientSSLContext), caCertificate);
+
+    // The contexts hold their own references.
+    X509_CRL_free(crl);
+    X509_free(clientCertificate);
+    EVP_PKEY_free(clientKey);
+    X509_free(serverCertificate);
+    EVP_PKEY_free(serverKey);
+    X509_free(crlSignerCertificate);
+    EVP_PKEY_free(crlSignerKey);
+    X509_free(caCertificate);
+    EVP_PKEY_free(caKey);
+}
+
+//
+// Creates a communicator whose IceSSL plug-in uses the given SSL context. The plug-in takes ownership of the context.
+//
+static CommunicatorPtr
+createCommunicatorWithSSLContext(const Ice::PropertiesPtr& defaultProps, bool p12, SSL_CTX* sslContext)
+{
+    InitializationData initData;
+    initData.properties = createClientProps(defaultProps, p12);
+    initData.properties->setProperty("Ice.InitPlugins", "0");
+    CommunicatorPtr communicator = initialize(initData);
+    PluginManagerPtr pluginManager = communicator->getPluginManager();
+    IceSSL::OpenSSL::PluginPtr plugin = ICE_DYNAMIC_CAST(IceSSL::OpenSSL::Plugin, pluginManager->getPlugin("IceSSL"));
+    test(plugin);
+    plugin->setContext(sslContext);
+    pluginManager->initializePlugins();
+    return communicator;
+}
+
+//
+// Establishes a connection from a client to a server that checks the CRL of the client's CA, both in this process.
+// Returns true when the server accepts the client, and false when it closes the connection.
+//
+static bool
+connectWithCRLSignerCertificate(Test::TestHelper* helper, const Ice::PropertiesPtr& defaultProps, bool p12,
+                                bool crlSignerExpired)
+{
+    SSL_CTX* serverSSLContext = 0;
+    SSL_CTX* clientSSLContext = 0;
+    createCRLCheckContexts(crlSignerExpired, serverSSLContext, clientSSLContext);
+
+    const string endpoint = helper->getTestEndpoint(20, "ssl");
+    CommunicatorPtr serverCommunicator = createCommunicatorWithSSLContext(defaultProps, p12, serverSSLContext);
+    serverCommunicator->createObjectAdapterWithEndpoints("CRLCheckAdapter", endpoint)->activate();
+    CommunicatorPtr clientCommunicator = createCommunicatorWithSSLContext(defaultProps, p12, clientSSLContext);
+
+    bool accepted = true;
+    try
+    {
+        // The server validates the connection only once it has verified the client's certificate.
+        clientCommunicator->stringToProxy("dummy:" + endpoint)->ice_getConnection();
+    }
+    catch(const Ice::ConnectionLostException&)
+    {
+        accepted = false;
+    }
+    clientCommunicator->destroy();
+    serverCommunicator->destroy();
+    return accepted;
+}
+
+#endif
 
 Test::ServerFactoryPrxPtr
 #if !defined(__APPLE__) || TARGET_OS_IPHONE == 0
@@ -3945,6 +4131,16 @@ allTests(Test::TestHelper* helper, const string& /*testDir*/, bool p12)
         cout << "ok" << endl;
 #endif
     }
+
+#ifdef ICE_TEST_OPENSSL_CRL_SIGNER
+    cout << "testing CRL signed with another key of the CA... " << flush;
+    test(connectWithCRLSignerCertificate(helper, defaultProps, p12, false));
+    cout << "ok" << endl;
+
+    cout << "testing CRL signed with an expired certificate... " << flush;
+    test(!connectWithCRLSignerCertificate(helper, defaultProps, p12, true));
+    cout << "ok" << endl;
+#endif
 
     return factory;
 }
