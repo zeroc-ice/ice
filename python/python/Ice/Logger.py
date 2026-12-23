@@ -9,9 +9,8 @@ class Logger(ABC):
 
     Applications can provide their own logger by implementing this abstraction and setting a logger on the communicator.
 
-    The Ice runtime calls :meth:`print`, :meth:`trace`, :meth:`warning` and :meth:`error` from contexts where
-    exceptions cannot be handled. Implementations of these methods must not raise exceptions: a raised exception can
-    terminate the process.
+    The Ice runtime calls :meth:`print`, :meth:`trace`, :meth:`warning`, and :meth:`error` from contexts where
+    exceptions cannot be handled. Implementations of these methods must not raise exceptions.
     """
 
     @abstractmethod
