@@ -818,6 +818,17 @@ export class Client extends TestHelper {
         ).ice_getEndpoints();
         test(!endpts1[0].equals(endpts2[0]));
 
+        // Proxies and endpoints that differ only by their transport are not equal.
+        for (const [plain, secure] of [
+            ["tcp", "ssl"],
+            ["ws", "wss"],
+        ]) {
+            const plainPrx = new Ice.ObjectPrx(communicator, `foo:${plain} -h 127.0.0.1 -p 10000`);
+            const securePrx = new Ice.ObjectPrx(communicator, `foo:${secure} -h 127.0.0.1 -p 10000`);
+            test(!plainPrx.equals(securePrx));
+            test(!plainPrx.ice_getEndpoints()[0].equals(securePrx.ice_getEndpoints()[0]));
+        }
+
         let compObj3 = new Ice.ObjectPrx(communicator, `foo:${defaultProtocol}`);
         compObj3 = compObj3.ice_endpoints(endpts1);
         const endpts3 = compObj3.ice_getEndpoints();
