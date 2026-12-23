@@ -713,6 +713,15 @@
             test(endpts1[0].equals(
                 communicator.stringToProxy(`foo:${defaultProtocol} -h 127.0.0.1 -p 10000`).ice_getEndpoints()[0]));
 
+            // Proxies and endpoints that differ only by their transport are not equal.
+            for(const [plain, secure] of [["tcp", "ssl"], ["ws", "wss"]])
+            {
+                const plainPrx = communicator.stringToProxy(`foo:${plain} -h 127.0.0.1 -p 10000`);
+                const securePrx = communicator.stringToProxy(`foo:${secure} -h 127.0.0.1 -p 10000`);
+                test(!plainPrx.equals(securePrx));
+                test(!plainPrx.ice_getEndpoints()[0].equals(securePrx.ice_getEndpoints()[0]));
+            }
+
             test(compObj1.ice_encodingVersion(Ice.Encoding_1_0).equals(compObj1.ice_encodingVersion(Ice.Encoding_1_0)));
             test(!compObj1.ice_encodingVersion(Ice.Encoding_1_0).equals(
                 compObj1.ice_encodingVersion(Ice.Encoding_1_1)));
