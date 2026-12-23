@@ -90,6 +90,32 @@ class Client(TestHelper):
 
         print("ok")
 
+        sys.stdout.write("testing reading a property as a list... ")
+        sys.stdout.flush()
+        properties = Ice.createProperties()
+        properties.setProperty("Test.List", "a, 'b c' d")
+        test(properties.getPropertyAsList("Test.List") == ["a", "b c", "d"])
+        test(properties.getPropertyAsListWithDefault("Test.Unset", ["x", "y"]) == ["x", "y"])
+        print("ok")
+
+        sys.stdout.write("testing getPropertiesForPrefix and str(properties)... ")
+        sys.stdout.flush()
+        properties = Ice.createProperties()
+        properties.setProperty("Foo.A", "1")
+        properties.setProperty("Foo.B", "2")
+        properties.setProperty("Bar", "3")
+        test(properties.getPropertiesForPrefix("Foo.") == {"Foo.A": "1", "Foo.B": "2"})
+        test(str(properties) == "Bar=3\nFoo.A=1\nFoo.B=2")
+        print("ok")
+
+        sys.stdout.write("testing command-line options... ")
+        sys.stdout.flush()
+        properties = Ice.createProperties()
+        remaining = properties.parseIceCommandLineOptions(["--Ice.Trace.Network=3", "--Foo=Bar", "arg"])
+        test(remaining == ["--Foo=Bar", "arg"])
+        test(properties.getCommandLineOptions() == ["--Ice.Trace.Network=3"])
+        print("ok")
+
         sys.stdout.write("testing load properties exception... ")
         sys.stdout.flush()
         try:

@@ -46,6 +46,15 @@ def allTests(helper: TestHelper, communicator: Ice.Communicator) -> Test.TestInt
     adapter.destroy()
     print("ok")
 
+    sys.stdout.write("testing object adapter hold... ")
+    sys.stdout.flush()
+    adapter = communicator.createObjectAdapterWithEndpoints("TransientTestAdapter", "default")
+    adapter.activate()
+    adapter.hold()
+    adapter.waitForHold()
+    adapter.destroy()
+    print("ok")
+
     sys.stdout.write("testing getCommunicator on a destroyed communicator... ")
     sys.stdout.flush()
     comm = Ice.initialize()

@@ -89,6 +89,12 @@ def allTests(helper: TestHelper, communicator: Ice.Communicator):
     test(fm[""] == obj3)
     print("ok")
 
+    sys.stdout.write("testing findAllFacets and findByProxy... ")
+    sys.stdout.flush()
+    test(adapter.findAllFacets(Ice.stringToIdentity("d")) == {"": obj})
+    test(adapter.findByProxy(adapter.createProxy(Ice.stringToIdentity("d"))) == obj)
+    print("ok")
+
     adapter.deactivate()
 
     db = Ice.ObjectPrx(communicator, f"d:{helper.getTestEndpoint()}")

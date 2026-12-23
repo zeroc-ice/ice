@@ -251,6 +251,7 @@ def allTests(helper: TestHelper, communicator: Ice.Communicator):
     sys.stdout.flush()
     communicator.getProperties().setProperty("Hello.AdapterId", str(uuid.uuid4()))
     adapter = communicator.createObjectAdapterWithEndpoints("Hello", "default")
+    test(adapter.getLocator() == communicator.getDefaultLocator())
 
     id = Ice.Identity()
     id.name = str(uuid.uuid4())
