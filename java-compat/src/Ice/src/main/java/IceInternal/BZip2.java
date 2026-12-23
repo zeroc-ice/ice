@@ -146,9 +146,9 @@ public class BZip2
             }
             is.close();
         }
-        catch(Exception ex)
+        catch(Throwable ex)
         {
-            throw new Ice.CompressionException("bzip2 uncompression failure", ex);
+            throw new Ice.CompressionException("bzip2 uncompression failure: " + ex);
         }
 
         if(r.b.position() != uncompressedSize)
