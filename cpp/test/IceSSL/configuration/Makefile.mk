@@ -4,6 +4,9 @@
 
 $(test)_dependencies = TestCommon IceSSL Ice
 
+# The client creates certificates and SSL contexts with the API of the SSL library.
+$(test)_system_libs = $(IceSSL_system_libs)
+
 #
 # Disable var tracking assignments for Linux with this test
 #
