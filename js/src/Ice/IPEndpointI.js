@@ -162,6 +162,12 @@ class IPEndpointI extends Ice.EndpointI
             return this.type() < p.type() ? -1 : 1;
         }
 
+        // The same class implements the plain and the secure variants of a transport.
+        if(this.type() !== p.type())
+        {
+            return this.type() < p.type() ? -1 : 1;
+        }
+
         if(this._port < p._port)
         {
             return -1;
