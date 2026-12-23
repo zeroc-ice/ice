@@ -3157,6 +3157,10 @@ namespace Ice
                         {
                             readPendingValues();
                         }
+                        else if(_patchMap != null && _patchMap.Count > 0)
+                        {
+                            throw new MarshalException("received a user exception with an unexpected class reference");
+                        }
                         throw userEx;
 
                         // Never reached.

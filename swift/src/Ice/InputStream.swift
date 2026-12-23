@@ -1182,6 +1182,8 @@ private class EncapsDecoder10: EncapsDecoder {
                 try ex._iceRead(from: stream)
                 if usesClasses {
                     try readPendingValues()
+                } else if !patchMap.isEmpty {
+                    throw MarshalException(reason: "received a user exception with an unexpected class reference")
                 }
                 throw ex
             }

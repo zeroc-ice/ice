@@ -337,6 +337,10 @@ class EncapsDecoder10 extends EncapsDecoder
                 {
                     this.readPendingValues();
                 }
+                else if(this._patchMap !== null && this._patchMap.size !== 0)
+                {
+                    throw new Ice.MarshalException("received a user exception with an unexpected class reference");
+                }
                 throw userEx;
 
                 // Never reached.

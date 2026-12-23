@@ -2517,6 +2517,10 @@ public class InputStream
                     {
                         readPendingValues();
                     }
+                    else if(_patchMap != null && !_patchMap.isEmpty())
+                    {
+                        throw new MarshalException("received a user exception with an unexpected class reference");
+                    }
                     throw userEx;
 
                     // Never reached.
