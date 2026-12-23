@@ -1,0 +1,1 @@
+- Fixed a bug where proxies with endpoints of different types, such as `tcp` and `ssl`, could compare as equal.
