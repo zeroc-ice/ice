@@ -1363,15 +1363,19 @@ RegistryI::registerNodes(const NodePrxSeq& nodes)
 
     for (const auto& node : nodes)
     {
-        assert(node->ice_getIdentity().name.find(prefix) != string::npos);
+        const string& name = node->ice_getIdentity().name;
         try
         {
-            _database->getNode(node->ice_getIdentity().name.substr(prefix.size()))->setProxy(*node);
+            if (name.compare(0, prefix.size(), prefix) != 0)
+            {
+                throw NodeNotExistException{name};
+            }
+            _database->getNode(name.substr(prefix.size()))->setProxy(*node);
         }
         catch (const NodeNotExistException&)
         {
             // Ignore, if nothing's deployed on the node we won't need to contact it for locator requests so we don't
-            // need to keep its proxy.
+            // need to keep its proxy. The same applies to a proxy whose identity is not the identity of a node.
             try
             {
                 _database->removeInternalObject(node->ice_getIdentity());
