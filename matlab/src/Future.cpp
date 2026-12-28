@@ -138,6 +138,7 @@ IceMatlab::SimpleFuture::done()
 {
     lock_guard<mutex> lock(_mutex);
     _state = State::Finished;
+    _token = nullptr; // The cancellation function holds the operation, which holds this future through its callbacks.
     _cond.notify_all();
 }
 
