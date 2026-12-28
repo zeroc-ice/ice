@@ -33,12 +33,13 @@ namespace
         {
         }
 
-        optional<TopicPrx> create(string id, const Ice::Current&) final
+        optional<TopicPrx> create(string id, const Ice::Current& current) final
         {
+            bool retried = false;
             while (true)
             {
                 int64_t generation;
-                auto master = getMaster(generation, __FILE__, __LINE__);
+                auto master = getMaster(current, generation, __FILE__, __LINE__);
                 if (master)
                 {
                     try
@@ -52,6 +53,18 @@ namespace
                     }
                     catch (const Ice::TimeoutException&)
                     {
+                        _instance->node()->recovery(generation);
+                        continue;
+                    }
+                    catch (const Ice::UnknownException& ex)
+                    {
+                        // Our coordinator is not the master and refused the update: we look for the master again,
+                        // once.
+                        if (retried || !NodeI::isForwardedUpdateRefusal(ex))
+                        {
+                            throw;
+                        }
+                        retried = true;
                         _instance->node()->recovery(generation);
                         continue;
                     }
@@ -110,10 +123,12 @@ namespace
         }
 
     private:
-        optional<TopicManagerPrx> getMaster(int64_t& generation, const char* file, int line) const
+        optional<TopicManagerPrx>
+        getMaster(const Ice::Current& current, int64_t& generation, const char* file, int line) const
         {
             auto node = _instance->node();
-            return Ice::uncheckedCast<TopicManagerPrx>(node ? node->startUpdate(generation, file, line) : nullopt);
+            return Ice::uncheckedCast<TopicManagerPrx>(
+                node ? node->startUpdate(current, generation, file, line) : nullopt);
         }
 
         const shared_ptr<PersistentInstance> _instance;
