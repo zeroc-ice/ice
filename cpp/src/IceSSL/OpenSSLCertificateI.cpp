@@ -45,6 +45,19 @@ extern "C" typedef void (*FreeFunc)(void*);
 #   define X509_get_extended_key_usage(x)  (x->ex_xkusage)
 #endif
 
+extern "C"
+{
+
+// A password callback that provides no password. Without a callback, OpenSSL can ask for a password on the terminal
+// when the header of a PEM block says that the block is encrypted.
+static int
+IceSSL_opensslNoPasswordCallback(char*, int, int, void*)
+{
+    return -1;
+}
+
+}
+
 namespace
 {
 
@@ -673,7 +686,7 @@ IceSSL::OpenSSL::CertificatePtr
 IceSSL::OpenSSL::Certificate::decode(const std::string& encoding)
 {
     BIO *cert = BIO_new_mem_buf(static_cast<void*>(const_cast<char*>(&encoding[0])), static_cast<int>(encoding.size()));
-    x509_st* x = PEM_read_bio_X509(cert, ICE_NULLPTR, ICE_NULLPTR, ICE_NULLPTR);
+    x509_st* x = PEM_read_bio_X509(cert, ICE_NULLPTR, IceSSL_opensslNoPasswordCallback, ICE_NULLPTR);
     BIO_free(cert);
     if(x == ICE_NULLPTR)
     {
