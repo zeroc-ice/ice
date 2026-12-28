@@ -1,0 +1,1 @@
+- Fixed a memory leak in oneway asynchronous invocations and asynchronous batch flushes in MATLAB.
