@@ -2055,6 +2055,11 @@ Ice::InputStream::EncapsDecoder10::throwException(ICE_IN(ICE_DELEGATE(UserExcept
                 {
                     readPendingValues();
                 }
+                else if(!_patchMap.empty())
+                {
+                    throw MarshalException(__FILE__, __LINE__,
+                                           "received a user exception with an unexpected class reference");
+                }
                 throw;
 
                 // Never reached.
