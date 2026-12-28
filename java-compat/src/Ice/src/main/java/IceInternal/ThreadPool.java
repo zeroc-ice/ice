@@ -402,7 +402,7 @@ public final class ThreadPool
                     }
                     return;
                 }
-                catch(java.lang.Exception ex)
+                catch(java.lang.Throwable ex)
                 {
                     String s = "exception in `" + _prefix + "':\n" + Ex.toString(ex);
                     s += "\nevent handler: " + current._handler.toString();
