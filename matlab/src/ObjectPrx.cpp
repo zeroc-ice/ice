@@ -44,6 +44,12 @@ namespace
         if (_state == State::Running)
         {
             _state = _twoway ? State::Sent : State::Finished;
+            if (!_twoway)
+            {
+                // No other callback follows for a oneway invocation. The cancellation function holds the
+                // invocation, which holds this future through its callbacks.
+                _token = nullptr;
+            }
             _cond.notify_all();
         }
     }
