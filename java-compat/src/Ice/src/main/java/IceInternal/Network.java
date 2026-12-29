@@ -914,7 +914,7 @@ public final class Network
             }
             catch(java.net.UnknownHostException ex)
             {
-                assert(false);
+                throw new Ice.DNSException(0, host, ex);
             }
             return addrs;
         }

@@ -995,6 +995,21 @@ public class AllTests
 
             out.println("ok");
         }
+
+        out.print("testing IPv6 address with an unknown zone... ");
+        out.flush();
+        try
+        {
+            String endpoint = "tcp -h \"fe80::1%nosuchinterface\" -p " + helper.getTestPort(2);
+            communicator.stringToProxy("dummy:" + endpoint).ice_ping();
+            test(false);
+        }
+        catch(Ice.DNSException ex)
+        {
+            // Expected, no network interface of this host has this name.
+        }
+        out.println("ok");
+
         com.shutdown();
     }
 }
