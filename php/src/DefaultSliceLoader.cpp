@@ -18,7 +18,7 @@ IcePHP::DefaultSliceLoader::newClassInstance(string_view typeId) const
     ClassInfoPtr cls =
         typeId == Ice::Value::ice_staticId() ? getClassInfoById("::Ice::UnknownSlicedValue") : getClassInfoById(typeId);
 
-    if (!cls)
+    if (!cls || !cls->defined)
     {
         return nullptr;
     }
