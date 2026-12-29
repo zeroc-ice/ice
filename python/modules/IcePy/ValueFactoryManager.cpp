@@ -283,7 +283,7 @@ IcePy::DefaultValueFactory::create(const string& id)
     //
     ValueInfoPtr info = getValueInfo(id);
 
-    if(!info)
+    if(!info || !info->defined)
     {
         return 0;
     }

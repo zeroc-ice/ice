@@ -324,7 +324,7 @@ IceRuby::DefaultValueFactory::create(const string& id)
     //
     ClassInfoPtr info = getClassInfo(id);
 
-    if(!info)
+    if(!info || !info->defined)
     {
         return 0;
     }
