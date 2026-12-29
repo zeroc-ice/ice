@@ -2160,7 +2160,7 @@ IcePHP::DefaultValueFactory::create(const string& id)
         cls = getClassInfoById(id);
     }
 
-    if(!cls)
+    if(!cls || !cls->defined)
     {
         return 0;
     }
