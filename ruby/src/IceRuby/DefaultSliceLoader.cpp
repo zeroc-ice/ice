@@ -22,7 +22,7 @@ IceRuby::DefaultSliceLoader::newClassInstance(string_view typeId) const
     ClassInfoPtr info =
         typeId == Ice::Value::ice_staticId() ? lookupClassInfo("::Ice::UnknownSlicedValue") : lookupClassInfo(typeId);
 
-    if (!info)
+    if (!info || !info->defined)
     {
         return nullptr;
     }

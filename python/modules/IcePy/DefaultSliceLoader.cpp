@@ -26,7 +26,7 @@ IcePy::DefaultSliceLoader::newClassInstance(string_view typeId) const
     ValueInfoPtr info =
         typeId == Ice::Value::ice_staticId() ? lookupValueInfo("::Ice::UnknownSlicedValue") : lookupValueInfo(typeId);
 
-    if (!info)
+    if (!info || !info->defined)
     {
         return nullptr;
     }
