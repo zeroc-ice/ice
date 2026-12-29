@@ -579,7 +579,7 @@ public final class Network {
             try {
                 addrs.add(new InetSocketAddress(InetAddress.getByName(host), port));
             } catch (UnknownHostException ex) {
-                assert false;
+                throw new DNSException(host, ex);
             }
             return addrs;
         }
