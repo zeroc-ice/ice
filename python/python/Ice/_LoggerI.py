@@ -28,5 +28,8 @@ class LoggerI(Logger):
         return self._impl.getPrefix()
 
     def cloneWithPrefix(self, prefix: str) -> Logger:
-        logger: IcePy.Logger = self._impl.cloneWithPrefix(prefix)
-        return LoggerI(logger)
+        logger = self._impl.cloneWithPrefix(prefix)
+        if isinstance(logger, Logger):
+            return logger
+        else:
+            return LoggerI(logger)

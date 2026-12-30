@@ -12,6 +12,8 @@
 namespace IcePy
 {
     // LoggerWrapper delegates to a Python implementation.
+    // Ice calls the logging methods from destructors and other places where it can't handle an exception, so these
+    // methods report an exception raised by the Python logger to sys.unraisablehook instead of throwing it.
     class LoggerWrapper final : public Ice::Logger
     {
     public:
