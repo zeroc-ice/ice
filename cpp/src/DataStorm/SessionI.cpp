@@ -1737,6 +1737,7 @@ SubscriberSessionI::s(int64_t topicId, int64_t elementId, DataSample dataSample,
                 << "'\n";
             if (_connection)
             {
+                assert(current.con);
                 out << current.con->toString() << "\n" << _connection->toString();
             }
             else
