@@ -413,7 +413,7 @@ IceRuby::OperationI::prepareRequest(
             {
                 throw RubyException(
                     rb_eTypeError,
-                    "invalid value for argument %ld in operation `%s'",
+                    "invalid value for argument %d in operation `%s'",
                     info->pos + 1,
                     _mappedName.c_str());
             }
