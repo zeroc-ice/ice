@@ -52,6 +52,13 @@ namespace
 namespace
 {
     LogUpdate emptyLU = {0, 0};
+
+    // The request context entry carried by the updates a replica forwards to its coordinator.
+    const char* const forwardedContextKey = "_IceStorm.Forwarded";
+
+    const char* const forwardedUpdateRefusal =
+        "forwarded update refused: this replica is not the master; if this error persists, check that the published "
+        "endpoints of the IceStorm.TopicManager adapter are different on each replica";
 }
 
 GroupNodeInfo::GroupNodeInfo(int i) : id(i), llu(emptyLU) {}
@@ -841,7 +848,7 @@ NodeI::ready(
         // Activate the replica here since the replica is now ready
         // for duty.
         setState(NodeState::NodeStateNormal);
-        _coordinatorProxy = coordinator;
+        _coordinatorProxy = coordinator->ice_context({{forwardedContextKey, "1"}});
 
         if (!_checkTask)
         {
@@ -1102,7 +1109,7 @@ NodeI::checkObserverInit(int64_t)
 
 // Notify the node that we're about to start an update.
 optional<Ice::ObjectPrx>
-NodeI::startUpdate(int64_t& generation, const char* file, int line)
+NodeI::startUpdate(const Ice::Current& current, int64_t& generation, const char* file, int line)
 {
     bool majority = _observers->check();
 
@@ -1124,8 +1131,20 @@ NodeI::startUpdate(int64_t& generation, const char* file, int line)
     {
         ++_updateCounter;
     }
+    else if (current.ctx.find(forwardedContextKey) != current.ctx.end())
+    {
+        // Forwarding this update again could send it around forever when the coordinator proxies of the replicas
+        // form a cycle.
+        throw Ice::UnknownException{file, line, forwardedUpdateRefusal};
+    }
     generation = _generation;
     return _coordinatorProxy;
+}
+
+bool
+NodeI::isForwardedUpdateRefusal(const Ice::UnknownException& ex)
+{
+    return string_view{ex.what()} == forwardedUpdateRefusal;
 }
 
 bool

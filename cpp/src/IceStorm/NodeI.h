@@ -48,7 +48,17 @@ namespace IceStormElection
 
         // Notify the node that we're about to start an update.
         void checkObserverInit(std::int64_t);
-        std::optional<Ice::ObjectPrx> startUpdate(std::int64_t&, const char*, int);
+
+        // Returns nullopt when this replica is the master and performs the update itself. Otherwise, returns the
+        // proxy of the coordinator to forward the update to. An update is forwarded only once: when the request
+        // was itself forwarded by another replica, this function throws an UnknownException that
+        // isForwardedUpdateRefusal recognizes.
+        std::optional<Ice::ObjectPrx> startUpdate(const Ice::Current&, std::int64_t&, const char*, int);
+
+        // Returns true when the exception is the refusal of an update that this replica forwarded to its
+        // coordinator: the coordinator is not the master.
+        [[nodiscard]] static bool isForwardedUpdateRefusal(const Ice::UnknownException&);
+
         std::optional<Ice::ObjectPrx> startCachedRead(std::int64_t&, const char*, int);
         void startObserverUpdate(std::int64_t, const char*, int);
         bool updateMaster(const char*, int);

@@ -116,6 +116,7 @@ namespace
         subscribeAndGetPublisher(QoS qos, optional<Ice::ObjectPrx> obj, const Ice::Current& current) override
         {
             checkNotNull(obj, __FILE__, __LINE__, current);
+            bool retried = false;
             while (true)
             {
                 int64_t generation = -1;
@@ -137,6 +138,18 @@ namespace
                         _instance->node()->recovery(generation);
                         continue;
                     }
+                    catch (const Ice::UnknownException& ex)
+                    {
+                        // Our coordinator is not the master and refused the update: we look for the master again,
+                        // once.
+                        if (retried || !NodeI::isForwardedUpdateRefusal(ex))
+                        {
+                            throw;
+                        }
+                        retried = true;
+                        _instance->node()->recovery(generation);
+                        continue;
+                    }
                 }
                 else
                 {
@@ -149,6 +162,7 @@ namespace
         void unsubscribe(optional<Ice::ObjectPrx> subscriber, const Ice::Current& current) override
         {
             checkNotNull(subscriber, __FILE__, __LINE__, current);
+            bool retried = false;
             while (true)
             {
                 int64_t generation = -1;
@@ -167,6 +181,18 @@ namespace
                     }
                     catch (const Ice::TimeoutException&)
                     {
+                        _instance->node()->recovery(generation);
+                        continue;
+                    }
+                    catch (const Ice::UnknownException& ex)
+                    {
+                        // Our coordinator is not the master and refused the update: we look for the master again,
+                        // once.
+                        if (retried || !NodeI::isForwardedUpdateRefusal(ex))
+                        {
+                            throw;
+                        }
+                        retried = true;
                         _instance->node()->recovery(generation);
                         continue;
                     }
@@ -206,6 +232,7 @@ namespace
         void link(optional<TopicPrx> topic, int cost, const Ice::Current& current) override
         {
             checkNotNull(topic, __FILE__, __LINE__, current);
+            bool retried = false;
             while (true)
             {
                 int64_t generation = -1;
@@ -226,6 +253,18 @@ namespace
                         _instance->node()->recovery(generation);
                         continue;
                     }
+                    catch (const Ice::UnknownException& ex)
+                    {
+                        // Our coordinator is not the master and refused the update: we look for the master again,
+                        // once.
+                        if (retried || !NodeI::isForwardedUpdateRefusal(ex))
+                        {
+                            throw;
+                        }
+                        retried = true;
+                        _instance->node()->recovery(generation);
+                        continue;
+                    }
                 }
                 else
                 {
@@ -239,6 +278,7 @@ namespace
         void unlink(optional<TopicPrx> topic, const Ice::Current& current) override
         {
             checkNotNull(topic, __FILE__, __LINE__, current);
+            bool retried = false;
             while (true)
             {
                 int64_t generation = -1;
@@ -256,6 +296,18 @@ namespace
                     }
                     catch (const Ice::TimeoutException&)
                     {
+                        _instance->node()->recovery(generation);
+                        continue;
+                    }
+                    catch (const Ice::UnknownException& ex)
+                    {
+                        // Our coordinator is not the master and refused the update: we look for the master again,
+                        // once.
+                        if (retried || !NodeI::isForwardedUpdateRefusal(ex))
+                        {
+                            throw;
+                        }
+                        retried = true;
                         _instance->node()->recovery(generation);
                         continue;
                     }
@@ -283,6 +335,7 @@ namespace
 
         void destroy(const Ice::Current& current) override
         {
+            bool retried = false;
             while (true)
             {
                 int64_t generation = -1;
@@ -300,6 +353,18 @@ namespace
                     }
                     catch (const Ice::TimeoutException&)
                     {
+                        _instance->node()->recovery(generation);
+                        continue;
+                    }
+                    catch (const Ice::UnknownException& ex)
+                    {
+                        // Our coordinator is not the master and refused the update: we look for the master again,
+                        // once.
+                        if (retried || !NodeI::isForwardedUpdateRefusal(ex))
+                        {
+                            throw;
+                        }
+                        retried = true;
                         _instance->node()->recovery(generation);
                         continue;
                     }
@@ -321,7 +386,7 @@ namespace
             optional<Ice::ObjectPrx> master;
             if (node)
             {
-                master = node->startUpdate(generation, file, line);
+                master = node->startUpdate(current, generation, file, line);
             }
 
             if (master)
