@@ -3,6 +3,7 @@
 import sys
 from typing import cast
 
+import TestI
 from generated.test.Ice.servantLocator import Test
 from TestHelper import TestHelper, test
 
@@ -215,6 +216,15 @@ def allTests(helper: TestHelper, communicator: Ice.Communicator):
         obj.ice_ping()
     except Exception:
         test(False)
+    print("ok")
+
+    sys.stdout.write("testing findServantLocator... ")
+    sys.stdout.flush()
+    adapter = communicator.createObjectAdapter("")
+    locator = TestI.ServantLocatorI("category")
+    adapter.addServantLocator(locator, "category")
+    test(adapter.findServantLocator("category") is locator)
+    adapter.destroy()
     print("ok")
 
     sys.stdout.write("testing invalid locate return values ... ")

@@ -237,6 +237,11 @@ def allTests(helper: TestHelper, communicator: Ice.Communicator, collocated: boo
             test(False)
         except Ice.ConnectionAbortedException as ex:
             test(ex.closedByApplication)
+        try:
+            con.throwException()
+            test(False)
+        except Ice.ConnectionAbortedException as ex:
+            test(ex.closedByApplication)
         p.finishDispatch()
 
         #

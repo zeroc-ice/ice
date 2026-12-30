@@ -206,6 +206,10 @@ def allTests(helper: TestHelper, communicator: Ice.Communicator):
     if defaultHost == "127.0.0.1":
         test(tcpinfo.remoteAddress == defaultHost)
         test(tcpinfo.localAddress == defaultHost)
+        test(
+            connection.toString()
+            == f"local address = 127.0.0.1:{tcpinfo.localPort}\nremote address = 127.0.0.1:{tcpinfo.remotePort}"
+        )
     test(tcpinfo.rcvSize >= 1024)
     test(tcpinfo.sndSize >= 2048)
 
