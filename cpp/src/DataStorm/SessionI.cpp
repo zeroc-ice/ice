@@ -641,12 +641,12 @@ SessionI::initSamples(int64_t topicId, int64_t peerTopicId, DataSamplesSeq initi
                         }
                     }
 
-                    assert(key);
                     if (!key)
                     {
-                        // The batch is addressed to a reader that subscribed to this key, so the session always
-                        // knows it. Abandon the batch rather than build a key-less sample, and leave the reader
-                        // uninitialized so a later redelivery can still initialize it.
+                        // The batch is addressed to a reader that subscribed to this key, so the session knows the
+                        // key unless the peer sent an ID the session holds no subscription for. Abandon the batch
+                        // rather than build a key-less sample, and leave the reader uninitialized so a later
+                        // redelivery can still initialize it.
                         if (_traceLevels->session > 0)
                         {
                             Trace out(_traceLevels->logger, _traceLevels->sessionCat);
@@ -1513,11 +1513,9 @@ SessionI::subscriberInitialized(
         auto keyFactory = element->getTopic()->getKeyFactory();
         for (const auto& sample : samples)
         {
-            // An any-key writer marshals the key inline (keyId 0), as the live data path in s() handles; accept an
-            // inline-key sample for a key subscription too, rather than requiring keyId to map to the subscription
-            // key.
-            assert(sample.keyId == 0 || key == subscriber.findKey(sample.keyId));
-
+            // The key ID of the sample is not used: the sample gets the key the caller provides, or the key marshaled
+            // inline in keyValue when the caller provides none. An any-key writer marshals the key inline (keyId 0),
+            // as the live data path in s() handles, and such a sample is accepted for a key subscription too.
             shared_ptr<Key> sampleKey = key;
             if (!sampleKey)
             {
