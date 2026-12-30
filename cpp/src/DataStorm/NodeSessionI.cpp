@@ -240,7 +240,7 @@ NodeSessionI::destroy()
     lock_guard<mutex> lock(_mutex);
     try
     {
-        if (_publicNode != _node)
+        if (_node->ice_getEndpoints().empty() && _node->ice_getAdapterId().empty())
         {
             // Remove the NodeForwarder object from the object adapter.
             _instance->getObjectAdapter()->remove(_publicNode->ice_getIdentity());
