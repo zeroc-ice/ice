@@ -13,7 +13,7 @@ integrates seamlessly with the Gradle build system.
 - **Automatic Dependency Management**: Detects and handles Slice file dependencies.
 - **Customizable Compiler Arguments**: Supports `-I`, `-D`, and other `slice2java` options.
 - **Automatic Slice Compiler Extraction**: The plugin includes the Slice for Java compiler, `slice2java`, with binaries
-for Linux (x64 and arm64), macOS (x64 and arm64), and Windows (x64).
+for Linux (x64 and arm64), macOS (arm64), and Windows (x64).
 
 ## Installation
 
@@ -40,6 +40,8 @@ plugins {
 ## Configuration
 
 The plugin provides the `slice` extension for configuring Slice compilation settings.
+
+On an Intel Mac, install or build `slice2java` separately and set `toolsPath` to the directory that contains it.
 
 ### Slice Extension Properties
 
