@@ -234,8 +234,7 @@ namespace IceGrid
             {
                 int64_t dbSerial;
                 istringstream is(p->second);
-                is >> dbSerial;
-                return dbSerial;
+                return is >> dbSerial ? dbSerial : -1;
             }
             else
             {
