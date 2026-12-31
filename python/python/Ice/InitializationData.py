@@ -12,7 +12,6 @@ if TYPE_CHECKING:
     from .IcePyTypes import BatchRequest, Connection
     from .Logger import Logger
     from .Properties import Properties
-    from .UserException import UserException
     from .Value import Value
 
 
@@ -49,11 +48,10 @@ class InitializationData:
         An event loop adapter used to run coroutines and wrap futures. If provided, this adapter is responsible for
         executing coroutines returned by Ice asynchronous dispatch methods and for wrapping Ice futures (from Ice
         Async APIs) into futures that can be awaited in the application's event loop.
-    sliceLoader : Callable[[str], Ice.Value | Ice.UserException | None] | None
-        A :class:`~collections.abc.Callable` used to create instances of Slice classes and user exceptions.
-        Applications can supply a custom slice loader that the Ice runtime will use during unmarshaling.
-        The callable receives one argument: a type ID or compact type ID (as a string) and returns a new instance of the
-        corresponding class or exception, or ``None`` if no such class or exception could be found.
+    sliceLoader : Callable[[str], Ice.Value | None] | None
+        A :class:`~collections.abc.Callable` that the Ice runtime uses to create instances of Slice classes during
+        unmarshaling. The callable receives a type ID or compact type ID as a string and returns a new instance of
+        the corresponding class, or ``None`` to let the default Slice loader create the instance.
     """
 
     properties: Properties | None = None
@@ -63,7 +61,7 @@ class InitializationData:
     executor: Callable[[Callable[[], None], Connection | None], None] | None = None
     batchRequestInterceptor: Callable[[BatchRequest, int, int], None] | None = None
     eventLoopAdapter: EventLoopAdapter | None = None
-    sliceLoader: Callable[[str], Value | UserException | None] | None = None
+    sliceLoader: Callable[[str], Value | None] | None = None
 
 
 __all__ = ["InitializationData"]
