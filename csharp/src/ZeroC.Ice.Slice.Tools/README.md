@@ -9,7 +9,7 @@ files (`.cs` files) automatically as part of your build process.
 
 - **Automatic Slice Compilation:** Compiles Slice `.ice` files to C# `.cs` files using the `slice2cs` compiler.
 - **Incremental Build Support:** Only recompiles Slice `.ice` files that have changed or have outdated dependencies.
-- **Bundled Slice-to-CSharp Compilers:** With binaries for Windows (x64), Linux (x64, arm64), and macOS (x64, arm64).
+- **Bundled Slice-to-CSharp Compilers:** With binaries for Windows (x64), Linux (x64, arm64), and macOS (arm64).
 - **Customizable Compilation Options:** Allows configuring include directories, additional options, and output
   directories.
 
