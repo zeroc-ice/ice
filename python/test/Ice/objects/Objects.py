@@ -41,7 +41,7 @@ class DI(Test.D):
         self.postUnmarshalInvoked = True
 
 
-def customSliceLoader(typeId: str) -> Ice.Value | Ice.UserException | None:
+def customSliceLoader(typeId: str) -> Ice.Value | None:
     match typeId:
         case "::Test::B":
             return BI()
