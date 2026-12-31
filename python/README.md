@@ -36,8 +36,12 @@ import VisitorCenter
 
 
 async def main():
-    async with Ice.Communicator(sys.argv, eventLoop=asyncio.get_running_loop()) as communicator:
-        greeter = VisitorCenter.GreeterPrx(communicator, "greeter:tcp -h localhost -p 4061")
+    async with Ice.Communicator(
+        sys.argv, eventLoop=asyncio.get_running_loop()
+    ) as communicator:
+        greeter = VisitorCenter.GreeterPrx(
+            communicator, "greeter:tcp -h localhost -p 4061"
+        )
         greeting = await greeter.greetAsync(getpass.getuser())
         print(greeting)
 
@@ -56,7 +60,9 @@ import sys
 
 def main():
     with Ice.Communicator(sys.argv) as communicator:
-        adapter = communicator.createObjectAdapterWithEndpoints("GreeterAdapter", "tcp -p 4061")
+        adapter = communicator.createObjectAdapterWithEndpoints(
+            "GreeterAdapter", "tcp -p 4061"
+        )
         adapter.add(chatbot.Chatbot(), Ice.Identity(name="greeter"))
 
         adapter.activate()
