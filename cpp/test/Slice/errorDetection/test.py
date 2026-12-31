@@ -25,6 +25,20 @@ class SliceErrorDetectionTestCase(ClientTestCase):
         files = glob.glob("{0}/*.ice".format(testdir))
         files.sort()
         try:
+            current.write("checking command-line macro names... ")
+            macroFile = os.path.join(outdir, "Macros.ice")
+            with open(macroFile, "w") as f:
+                f.write("module Macros { const int value = ID(_N2); }\n")
+
+            for option, name in [("-D1BAD=42", "1BAD"), ("-Ubad-name", "bad-name")]:
+                slice2cpp.run(current, args=[option, macroFile, "--output-dir", "tmp"], exitstatus=1)
+                output = slice2cpp.getOutput(current).strip()
+                if output != f"<command-line>: error: invalid macro name '{name}' for {option[:2]}":
+                    raise RuntimeError(f"unexpected diagnostic for {option}: {output}")
+
+            slice2cpp.run(current, args=["-DID(x)=x", "-D_N2=42", "-UOTHER", macroFile, "--output-dir", "tmp"])
+            current.writeln("ok")
+
             for file in files:
                 current.write(os.path.basename(file) + "... ")
 

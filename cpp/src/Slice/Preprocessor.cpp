@@ -291,6 +291,49 @@ Slice::Preprocessor::normalizeIncludePath(const string& path)
 
 namespace
 {
+    // mcpp reports a bad macro name without a source location, so it can't be parsed as a diagnostic.
+    bool validateMacroNames(const vector<string>& args, const DiagnosticHandler& diagnosticHandler)
+    {
+        bool valid = true;
+        for (size_t i = 0; i < args.size(); ++i)
+        {
+            string_view arg = args[i];
+            // The Slice compilers join options and their arguments, but libSlice callers can pass them separately.
+            if (arg == "-I")
+            {
+                ++i; // The include directory can itself start with -D or -U.
+                continue;
+            }
+
+            string_view option = arg.substr(0, 2);
+            if (option != "-D" && option != "-U")
+            {
+                continue;
+            }
+
+            string_view name = arg.substr(2);
+            if (name.empty() && i + 1 < args.size() && args[i + 1].compare(0, 1, "-") != 0)
+            {
+                name = args[++i];
+            }
+            if (option == "-D")
+            {
+                // Leave function-like macro parameters and the replacement text to mcpp.
+                name = name.substr(0, name.find_first_of("(="));
+            }
+            if (name.empty() || isDigit(name.front()) ||
+                !all_of(name.begin(), name.end(), [](char c) { return isAlpha(c) || isDigit(c) || c == '_'; }))
+            {
+                diagnosticHandler(
+                    {Diagnostic::Severity::Error,
+                     SourceSpan{"<command-line>"},
+                     "invalid macro name '" + string{name} + "' for " + string{option}});
+                valid = false;
+            }
+        }
+        return valid;
+    }
+
     vector<string> baseArgs(vector<string> args, const string& languageArg, const string& fileName)
     {
         // -C keep comments
@@ -320,6 +363,10 @@ FILE*
 Slice::Preprocessor::preprocess(const string& languageArg)
 {
     checkInputFile();
+    if (!validateMacroNames(_args, _diagnosticHandler))
+    {
+        return nullptr;
+    }
 
     // Build arguments list.
     vector<string> args = baseArgs(_args, languageArg, _fileName);
